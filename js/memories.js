@@ -3895,7 +3895,7 @@ function memoryReportsStyleOnce() {
     const style = document.createElement('style');
     style.id = 'memoryReportsStyles';
     style.textContent = `
-      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:10px 0 25px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
+      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:0 0 6px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
@@ -4019,6 +4019,10 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     const iso = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     const displayDate = value => { const d=parseDate(value); return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; };
     const monday = value => { const d=parseDate(value); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; };
+    const currentMonthStart = new Date(todayYear,todayDate.getMonth(),1);
+    const currentWeekStart = monday(todayISO);
+    const clampPickerMonth = () => { if(pickerMonth>currentMonthStart) pickerMonth=new Date(currentMonthStart); };
+
     let pickerMonth = new Date(todayYear,todayDate.getMonth(),1);
     let pickerMode = 'calendar';
     const closePicker = () => { periodPicker.hidden=true; periodDisplay.setAttribute('aria-expanded','false'); };
@@ -4036,35 +4040,112 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     const renderCalendar = () => {
       pickerMode='calendar';const y=pickerMonth.getFullYear(),m=pickerMonth.getMonth();
       const first=new Date(y,m,1),start=new Date(y,m,1);start.setDate(1-((first.getDay()+6)%7));
-      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-move="-1">‹</button><button type="button" class="memory-picker-title" data-action="years">${pickerMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</button><button type="button" class="memory-picker-nav" data-move="1">›</button></div><div class="memory-calendar-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="memory-calendar-weekday">${d}</span>`).join('')}`;
-      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const value=iso(d);const selected=period.value==='Week'?iso(monday($('memRptPeriodWeek').value||todayISO))===iso(monday(value)):($('memRptPeriodDate').value||todayISO)===value;html+=`<button type="button" class="memory-calendar-day ${d.getMonth()!==m?'outside-month':''} ${value===todayISO?'today':''} ${selected?'selected':''}" data-date="${value}">${d.getDate()}</button>`;}
-      html+=`</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="today">Today</button><button type="button" class="memory-picker-action" data-action="month">Choose Month</button><button type="button" class="memory-picker-action" data-action="close">Close</button></div>`;periodPicker.innerHTML=html;
-    };
-    const renderMonths = () => { pickerMode='months';const y=pickerMonth.getFullYear();const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const current=$('memRptPeriodMonth').value||todayISO.slice(0,7);periodPicker.innerHTML=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-year="-1">‹</button><strong>${y}</strong><button type="button" class="memory-picker-nav" data-year="1">›</button></div><div class="memory-month-grid">${months.map((name,i)=>`<button type="button" class="memory-month-choice ${current===`${y}-${String(i+1).padStart(2,'0')}`?'selected':''}" data-month="${String(i+1).padStart(2,'0')}">${name}</button>`).join('')}</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="close">Close</button></div>`; };
-    const renderYears = () => {
-      pickerMode='years';
-      const base=Math.floor(pickerMonth.getFullYear()/12)*12;
-      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-years="-12">‹</button><strong>${base}–${base+11}</strong><button type="button" class="memory-picker-nav" data-years="12">›</button></div><div class="memory-month-grid">`;
-      for(let y=base;y<base+12;y++){html+=`<button type="button" class="memory-month-choice ${y===pickerMonth.getFullYear()?'selected':''}" data-pick-year="${y}">${y}</button>`;}
-      html+='</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="close">Close</button></div>';
+      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-move="-1">‹</button><button type="button" class="memory-picker-title" data-action="years">${pickerMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</button><button type="button" class="memory-picker-nav" data-move="1" ${y===todayYear&&m>=todayDate.getMonth()?'disabled':''}>›</button></div><div class="memory-calendar-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="memory-calendar-weekday">${d}</span>`).join('')}`;
+      for(let i=0;i<42;i++){
+        const d=new Date(start);d.setDate(start.getDate()+i);const value=iso(d);
+        const selected=period.value==='Week'?iso(monday($('memRptPeriodWeek').value||todayISO))===iso(monday(value)):($('memRptPeriodDate').value||todayISO)===value;
+        const future=period.value==='Week'?monday(value)>currentWeekStart:d>todayDate;
+        html+=`<button type="button" class="memory-calendar-day ${d.getMonth()!==m?'outside-month':''} ${value===todayISO?'today':''} ${selected?'selected':''}" data-date="${value}" ${future?'disabled':''}>${d.getDate()}</button>`;
+      }
+      const quickActions = period.value==='Week'
+        ? `<button type="button" class="memory-picker-action" data-action="this-week">This Week</button><button type="button" class="memory-picker-action" data-action="last-week">Last Week</button>`
+        : `<button type="button" class="memory-picker-action" data-action="today">Today</button><button type="button" class="memory-picker-action" data-action="yesterday">Yesterday</button>`;
+      html+=`</div><div class="memory-picker-footer">${quickActions}<button type="button" class="memory-picker-action" data-action="close">Close</button></div>`;
       periodPicker.innerHTML=html;
     };
-    const openPicker = () => { const v=period.value;const current=v==='Month'?($('memRptPeriodMonth').value||todayISO.slice(0,7)+'-01'):v==='Week'?($('memRptPeriodWeek').value||todayISO):($('memRptPeriodDate').value||todayISO);pickerMonth=parseDate(current);pickerMonth.setDate(1);if(v==='Month')renderMonths();else renderCalendar();periodPicker.hidden=false;periodDisplay.setAttribute('aria-expanded','true'); };
+    const renderMonths = () => {
+      pickerMode='months';const y=pickerMonth.getFullYear();const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const current=$('memRptPeriodMonth').value||todayISO.slice(0,7);
+      periodPicker.innerHTML=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-year="-1">‹</button><button type="button" class="memory-picker-title" data-action="years">${y}</button><button type="button" class="memory-picker-nav" data-year="1" ${y>=todayYear?'disabled':''}>›</button></div><div class="memory-month-grid">${names.map((name,i)=>{const future=y>todayYear||(y===todayYear&&i>todayDate.getMonth());return `<button type="button" class="memory-month-choice ${current===`${y}-${String(i+1).padStart(2,'0')}`?'selected':''}" data-month="${String(i+1).padStart(2,'0')}" ${future?'disabled':''}>${name}</button>`;}).join('')}</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="this-month">This Month</button><button type="button" class="memory-picker-action" data-action="previous-month">Previous Month</button><button type="button" class="memory-picker-action" data-action="close">Close</button></div>`;
+    };
+    const renderYears = () => {
+      pickerMode='years';const base=Math.floor(pickerMonth.getFullYear()/12)*12;
+      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-years="-12">‹</button><strong>${base}–${base+11}</strong><button type="button" class="memory-picker-nav" data-years="12" ${base+11>=todayYear?'disabled':''}>›</button></div><div class="memory-month-grid">`;
+      for(let y=base;y<base+12;y++){html+=`<button type="button" class="memory-month-choice ${y===pickerMonth.getFullYear()?'selected':''}" data-pick-year="${y}" ${y>todayYear?'disabled':''}>${y}</button>`;}
+      html+='</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="close">Close</button></div>';periodPicker.innerHTML=html;
+    };
+    const openPicker = () => { const v=period.value;const current=v==='Month'?($('memRptPeriodMonth').value||todayISO.slice(0,7)+'-01'):v==='Week'?($('memRptPeriodWeek').value||todayISO):($('memRptPeriodDate').value||todayISO);pickerMonth=parseDate(current);pickerMonth.setDate(1);clampPickerMonth();if(v==='Month')renderMonths();else renderCalendar();periodPicker.hidden=false;periodDisplay.setAttribute('aria-expanded','true'); };
     periodDisplay.onclick=()=>periodPicker.hidden?openPicker():closePicker();
     periodPicker.addEventListener('click',event=>{
-      const btn=event.target.closest('button');if(!btn)return;
-      if(btn.dataset.move){pickerMonth.setMonth(pickerMonth.getMonth()+Number(btn.dataset.move));renderCalendar();return;}
-      if(btn.dataset.years){pickerMonth.setFullYear(pickerMonth.getFullYear()+Number(btn.dataset.years));renderYears();return;}
+      const btn=event.target.closest('button');
+      if(!btn || btn.disabled) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      if(btn.hasAttribute('data-move')){
+        const move=Number(btn.getAttribute('data-move'));
+        pickerMonth.setMonth(pickerMonth.getMonth()+move);
+        clampPickerMonth();
+        renderCalendar();
+        return;
+      }
+      if(btn.hasAttribute('data-years')){
+        const move=Number(btn.getAttribute('data-years'));
+        pickerMonth.setFullYear(pickerMonth.getFullYear()+move);
+        clampPickerMonth();
+        renderYears();
+        return;
+      }
+      if(btn.hasAttribute('data-year')){
+        const move=Number(btn.getAttribute('data-year'));
+        pickerMonth.setFullYear(Math.min(todayYear,pickerMonth.getFullYear()+move));
+        clampPickerMonth();
+        renderMonths();
+        return;
+      }
       if(btn.dataset.action==='years'){renderYears();return;}
-      if(btn.dataset.pickYear){pickerMonth.setFullYear(Number(btn.dataset.pickYear));if(period.value==='Month')renderMonths();else renderCalendar();return;}
-      if(btn.dataset.year){pickerMonth.setFullYear(pickerMonth.getFullYear()+Number(btn.dataset.year));renderMonths();return;}
+      if(btn.hasAttribute('data-pick-year')){
+        pickerMonth.setFullYear(Math.min(Number(btn.getAttribute('data-pick-year')),todayYear));
+        clampPickerMonth();
+        if(period.value==='Month') renderMonths(); else renderCalendar();
+        return;
+      }
       if(btn.dataset.action==='close'){closePicker();return;}
-      if(btn.dataset.action==='today'){if(period.value==='Week')$('memRptPeriodWeek').value=todayISO;else $('memRptPeriodDate').value=todayISO;pickerMonth=parseDate(todayISO);renderCalendar();updatePeriodDisplay();closePicker();return;}
-      if(btn.dataset.action==='month'){renderMonths();return;}
-      if(btn.dataset.date){if(period.value==='Week')$('memRptPeriodWeek').value=btn.dataset.date;else $('memRptPeriodDate').value=btn.dataset.date;updatePeriodDisplay();closePicker();return;}
-      if(btn.dataset.month){$('memRptPeriodMonth').value=`${pickerMonth.getFullYear()}-${btn.dataset.month}`;updatePeriodDisplay();closePicker();}
+      if(btn.dataset.action==='today' || btn.dataset.action==='this-week'){
+        $('memRptPeriodDate').value=todayISO;
+        $('memRptPeriodWeek').value=todayISO;
+        pickerMonth=new Date(todayYear,todayDate.getMonth(),1);
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.action==='yesterday'){
+        const d=new Date(todayDate);d.setDate(d.getDate()-1);
+        $('memRptPeriodDate').value=iso(d);
+        pickerMonth=new Date(d.getFullYear(),d.getMonth(),1);
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.action==='last-week'){
+        const d=new Date(currentWeekStart);d.setDate(d.getDate()-7);
+        $('memRptPeriodWeek').value=iso(d);
+        pickerMonth=new Date(d.getFullYear(),d.getMonth(),1);
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.action==='this-month'){
+        $('memRptPeriodMonth').value=todayISO.slice(0,7);
+        pickerMonth=new Date(todayYear,todayDate.getMonth(),1);
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.action==='previous-month'){
+        const d=new Date(todayYear,todayDate.getMonth()-1,1);
+        $('memRptPeriodMonth').value=iso(d).slice(0,7);
+        pickerMonth=new Date(d.getFullYear(),d.getMonth(),1);
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.date){
+        const chosen=parseDate(btn.dataset.date);
+        if(chosen>todayDate || (period.value==='Week' && monday(btn.dataset.date)>currentWeekStart)) return;
+        if(period.value==='Week') $('memRptPeriodWeek').value=btn.dataset.date;
+        else $('memRptPeriodDate').value=btn.dataset.date;
+        updatePeriodDisplay();closePicker();return;
+      }
+      if(btn.dataset.month){
+        const mm=Number(btn.dataset.month)-1;
+        if(pickerMonth.getFullYear()>todayYear || (pickerMonth.getFullYear()===todayYear && mm>todayDate.getMonth())) return;
+        $('memRptPeriodMonth').value=`${pickerMonth.getFullYear()}-${btn.dataset.month}`;
+        updatePeriodDisplay();closePicker();
+      }
     });
-    period.onchange=()=>{closePicker();updatePeriodDisplay();};
+    period.onchange=()=>{closePicker();if(period.value==='Year')$('memRptPeriodYear').value=Math.min(Number($('memRptPeriodYear').value)||todayYear,todayYear);updatePeriodDisplay();};
+    $('memRptPeriodYear').max=String(todayYear);
+    $('memRptPeriodYear').addEventListener('change',()=>{const y=Math.min(todayYear,Math.max(1900,Number($('memRptPeriodYear').value)||todayYear));$('memRptPeriodYear').value=String(y);updatePeriodDisplay();});
     type.onchange=()=>{columnsField.hidden=type.value!=='Detailed';};
     type.dispatchEvent(new Event('change'));updatePeriodDisplay();
     document.addEventListener('click',event=>{if(!periodPicker.hidden&&!event.target.closest('#memRptPeriodPicker')&&!event.target.closest('#memRptPeriodDisplay'))closePicker();},{once:false});
