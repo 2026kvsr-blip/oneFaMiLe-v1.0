@@ -3898,7 +3898,7 @@ function memoryReportsStyleOnce() {
       .memory-report-page{max-width:1100px;margin:0 auto;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:0!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
-      .memory-report-page .expense-field{display:flex;flex-direction:column;gap:7px!important;min-width:0;margin:0!important}
+      .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
       .memory-report-page .expense-label{display:block;color:#2d5274;font-weight:400;font-size:12px;line-height:1.15;margin:0!important;white-space:normal}
       .memory-report-page input:not([type=checkbox]):not([type=hidden]),.memory-report-page select{display:block;width:100%;min-width:0;max-width:100%;height:40px!important;min-height:40px!important;padding:6px 9px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit;font-size:14px}
       .memory-report-page .memory-period-label-row{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
@@ -3930,8 +3930,8 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
       .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
       .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
-      .memory-report-page .memory-report-actions{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(calc(100% - 16px),900px);margin:0;padding:8px;background:#fff;box-sizing:border-box;border-top:1px solid #c4d4ff}
-      .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:40px;margin:0;padding:7px 4px;box-sizing:border-box;border:1px solid #2d83c7!important;border-radius:9px!important;background:#e7f3ff!important;color:#145b91!important;font-size:13px;font-weight:500;box-shadow:0 1px 3px rgba(25,95,150,.18)!important}
+      .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;box-sizing:border-box;border-top:1px solid #c4d4ff}
+      .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}
       .memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
@@ -3997,7 +3997,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
               <label><input type="checkbox" id="memRptGroups" checked>My Groups</label>
               <label><input type="checkbox" id="memRptFavourites" checked>Favourites</label>
             </div></div>
-            <div class="expense-field" id="memRptColumnsField"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
+            <div class="expense-field" id="memRptColumnsField" style="grid-column:1"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
           </div>
           <div class="memory-report-actions"><button type="button" id="memRptGenerate">Show Report</button><button type="button" id="memRptBack">← Back</button><button type="button" id="memRptHome">⌂ Home</button></div>
           <div id="memRptStatus" class="memory-report-status" role="status" aria-live="polite"></div>
