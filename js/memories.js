@@ -4337,15 +4337,32 @@ mediaChecks.forEach(cb => {
           if(filters.description&&!String(x.description||'').toLowerCase().includes(filters.description.toLowerCase()))return false;
           if(accessMode==='normal'&&String(x.isSensitive||'').toLowerCase()==='true')return false;
           if(accessMode==='sensitive'&&String(x.isSensitive||'').toLowerCase()!=='true')return false;
-          if(filters.reportAccess==='normal'&&!x._owned&&filters.myGroups===false&&filters.favourites===false)return false;
-          if(!x._owned){const st=String(x.shareType||'').toLowerCase();if(filters.visibleTo==='groups'&&st!=='group')return false;if(filters.visibleTo==='favourites'&&st!=='favourites')return false;}
-          const chosen=filters.mediaTypes||[];if(chosen.length&&!chosen.includes('All')){const has={Photos:countFiles(x.photos)>0,Videos:countFiles(x.videos)>0,'Voice Msg':countFiles(x.voiceMessages)>0,'Text Msg':!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages)};if(!chosen.some(k=>has[k]))return false;}
+          const shareKind=String(x.shareType||'').toLowerCase();
+          if(filters.visibleTo==='groups'&&shareKind!=='group')return false;
+          if(filters.visibleTo==='favourites'&&shareKind!=='favourites')return false;
+          const chosen=filters.mediaTypes||[];
+          if(chosen.length&&!chosen.includes('All')){
+            const has={Photos:countFiles(x.photos)>0,Videos:countFiles(x.videos)>0,'Voice Msg':countFiles(x.voiceMessages)>0,'Text Msg':!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages)};
+            if(!chosen.some(k=>has[k]))return false;
+          }
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
         const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="margin:10px 0;border:1px solid #c4d4ff;border-radius:8px;"><table style="border-collapse:collapse;min-width:760px;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;
         const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
-        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${esc(v)}</td>`;
+        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
+        const mediaFiles=value=>String(value||'').split(/\n|,/).map(v=>v.trim()).filter(Boolean);
+        const safeMediaUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}};
+        const mediaCell=(value,kind)=>{
+          const files=mediaFiles(value);
+          if(!files.length)return '<span style="color:#999">—</span>';
+          return `<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:90px;">${files.map((file,i)=>{
+            const url=safeMediaUrl(file);if(!url)return '';
+            if(kind==='photo')return `<a href="${esc(url)}" target="_blank" rel="noopener" title="Open Photo ${i+1}"><img src="${esc(url)}" alt="Photo ${i+1}" style="width:58px;height:48px;object-fit:cover;border:1px solid #b8cce0;border-radius:5px;"></a>`;
+            const label=kind==='video'?'▶ Video ':'♫ Voice ';
+            return `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:5px 7px;border:1px solid #9bb9d4;border-radius:6px;color:#245b91;text-decoration:none;white-space:nowrap;">${label}${i+1}</a>`;
+          }).join('')}</div>`;
+        };
         let output='';
         if(filters.reportType==='Abstract'){
           const groups={};rows.forEach(x=>{const k=periodKey(x);(groups[k] ||= []).push(x);});
@@ -4355,10 +4372,25 @@ mediaChecks.forEach(cb => {
           const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
           output=table(h,body);
         }else{
-          const limited=['S.No','Date','Title','Memory Type','Category','Place','Photos','Videos','Voice','Description'];
-          const extra=['Visible To','My Family Group','Priority','Sensitive'];const cols=filters.columns==='All'?[...limited,...extra]:limited;
+          const selectedMedia=filters.mediaTypes||[];
+          const showAllMedia=!selectedMedia.length||selectedMedia.includes('All');
+          const mediaColumns=[
+            {key:'Photos',head:'Photos',kind:'photo',field:'photos'},
+            {key:'Videos',head:'Videos',kind:'video',field:'videos'},
+            {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'},
+            {key:'Text Msg',head:'Text Message',kind:'text',field:'description'}
+          ].filter(m=>showAllMedia||selectedMedia.includes(m.key));
+          const baseCols=['S.No','Date','Title','Memory Type','Category','Place'];
+          const cols=[...baseCols,...mediaColumns.map(m=>m.head),'Description','Visible To','My Family Group','Created By','Priority','Sensitive'];
           const h=`<thead><tr>${cols.map(v=>th(v)).join('')}</tr></thead>`;
-          const body=rows.map((x,i)=>{const vals=[i+1,fmtDate(dateOf(x)),x.title,x.memoryType,x.category,x.memoryPlace,countFiles(x.photos),countFiles(x.videos),countFiles(x.voiceMessages),x.description];if(filters.columns==='All')vals.push(x._owned?'Private':(String(x.shareType||'').toLowerCase()==='group'?'My Groups':'My Favourites'),x.familyGroupNames||'',x.priority||'Low',String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No');return `<tr>${vals.map(td).join('')}</tr>`;}).join('');
+          const body=rows.map((x,i)=>{
+            const shareKind=String(x.shareType||'').toLowerCase();
+            const visibleLabel=shareKind==='group'?'My Groups':shareKind==='favourites'?'My Favourites':shareKind==='custom'?'Custom':'Private';
+            const vals=[i+1,fmtDate(dateOf(x)),x.title,x.memoryType,x.category,x.memoryPlace];
+            mediaColumns.forEach(m=>vals.push(m.kind==='text'?esc(x.description||''):mediaCell(x[m.field],m.kind)));
+            vals.push(esc(x.description||''),esc(visibleLabel),esc(x.familyGroupNames||''),esc(x.createdByName||x.createdBy||''),esc(x.priority||'Low'),String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No');
+            return `<tr>${vals.map(v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`).join('')}</tr>`;
+          }).join('');
           output=table(h,body);
         }
         window.memoryReportData={filters,rows};
