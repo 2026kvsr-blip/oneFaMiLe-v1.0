@@ -3927,12 +3927,15 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}
       .memory-report-page .memory-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}
       .memory-report-page .memory-check-field{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;min-width:0}
-      .memory-report-page .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+      .memory-report-page #memRptMediaField .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;width:100%;min-height:38px;padding:7px 9px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;box-sizing:border-box}
       .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
       .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
+      .memory-report-page .memory-report-bottom-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;min-width:0}
+      .memory-report-page .memory-report-bottom-row>.expense-field{min-width:0;width:100%}
+      .memory-report-page .memory-report-bottom-row select{width:100%;min-width:0}
       .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;background:#eaf8fc;box-sizing:border-box;border-top:0}
       .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}.memory-report-page .memory-report-actions #memRptBack,.memory-report-page .memory-report-actions #memRptHome{background:transparent!important}
-      .memory-report-page #memRptColumnsField{grid-column:1!important;grid-row:5!important}.memory-report-page #memRptMediaField{grid-row:6!important;margin-top:6px!important}.memory-report-page #memRptVisibleField{grid-row:7!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
+      .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
       .memory-report-page .memory-custom-grid #memRptTo{grid-row:1;grid-column:2}
@@ -3986,7 +3989,6 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
-            <div class="expense-field" id="memRptColumnsField" style="grid-column:1"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
             <div class="memory-check-field" id="memRptMediaField"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
@@ -3994,10 +3996,22 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
               <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text</label>
               <label><input type="checkbox" name="memRptMedia" value="All">All</label>
             </div></div>
-            <div class="memory-check-field" id="memRptVisibleField"><label class="expense-label">Visible To</label><div class="memory-check-row">
-              <label><input type="checkbox" id="memRptGroups" checked>My Groups</label>
-              <label><input type="checkbox" id="memRptFavourites" checked>Favourites</label>
-            </div></div>
+            <div class="memory-report-bottom-row">
+              <div class="expense-field" id="memRptVisibleField">
+                <label class="expense-label" for="memRptVisibleTo">Visible To</label>
+                <select id="memRptVisibleTo">
+                  <option value="groups">My Groups</option>
+                  <option value="favourites">My Favourites</option>
+                  <option value="all" selected>All</option>
+                </select>
+                <input type="checkbox" id="memRptGroups" checked hidden>
+                <input type="checkbox" id="memRptFavourites" checked hidden>
+              </div>
+              <div class="expense-field" id="memRptColumnsField">
+                <label class="expense-label" for="memRptColumns">Show Columns</label>
+                <select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select>
+              </div>
+            </div>
             
           </div>
           <div class="memory-report-actions"><button type="button" id="memRptGenerate">Show Report</button><button type="button" id="memRptBack">← Back</button><button type="button" id="memRptHome">⌂ Home</button></div>
@@ -4015,6 +4029,11 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     const periodPicker = $('memRptPeriodPicker');
     const periodContext = $('memRptPeriodContext');
     const columnsField = $('memRptColumnsField');
+    const visibleTo = $('memRptVisibleTo');
+    visibleTo.addEventListener('change',()=>{
+      $('memRptGroups').checked = visibleTo.value==='groups' || visibleTo.value==='all';
+      $('memRptFavourites').checked = visibleTo.value==='favourites' || visibleTo.value==='all';
+    });
     const parseDate = value => { const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(); };
     const iso = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     const displayDate = value => { const d=parseDate(value); return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; };
