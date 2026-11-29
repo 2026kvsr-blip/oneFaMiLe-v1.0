@@ -74,9 +74,9 @@ align-items: stretch !important;
             font: inherit;
         }
 .memory-page #memoryDescription {
-    height: 72px !important;
-    min-height: 72px !important;
-    max-height: 72px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     resize: vertical;
 }
        .memory-page .expense-field input[type="file"] {
@@ -120,7 +120,8 @@ align-items: stretch !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     width: 100% !important;
-    margin-top: 10px !important;
+    margin-top: 5px !important;
+    margin-bottom: 0 !important;
     box-sizing: border-box !important;
 }
 .memory-page .memory-priority-privacy-row .expense-field {
@@ -138,8 +139,8 @@ align-items: stretch !important;
     font-weight: 400 !important;
 }
         .memory-page.memory-form-view > .expense-title {
-            margin-top: -50px !important;
-            margin-bottom: 10px !important;
+            margin-top: -70px !important;
+            margin-bottom: 6px !important;
             padding-top: 0 !important;
             position: relative !important;
             z-index: 1 !important;
@@ -764,9 +765,9 @@ color: #2d5274 !important;
 
 .memory-page .memory-description-input-wrap textarea {
     width: 100% !important;
-    height: 72px !important;
-    min-height: 72px !important;
-    max-height: 72px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     padding-right: 42px !important;
     box-sizing: border-box !important;
 }
@@ -793,7 +794,7 @@ color: #2d5274 !important;
 .memory-page .memory-sharing-line {
     display: block !important;
     width: 100% !important;
-    margin-top: 10px !important;
+    margin-top: 3px !important;
     padding: 5px 7px;
     border: 1px solid #c4d4ff;
     border-radius: 9px;
