@@ -3895,7 +3895,7 @@ function memoryReportsStyleOnce() {
     const style = document.createElement('style');
     style.id = 'memoryReportsStyles';
     style.textContent = `
-      .memory-report-page{max-width:1100px;margin:0 auto;padding:0 8px;box-sizing:border-box}
+      .memory-report-page{max-width:1100px;margin:0 auto;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:0!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:7px!important;min-width:0;margin:0!important}
@@ -3930,7 +3930,7 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
       .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
       .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
-      .memory-report-page .memory-report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:24px}
+      .memory-report-page .memory-report-actions{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(calc(100% - 16px),900px);margin:0;padding:8px;background:#fff;box-sizing:border-box;border-top:1px solid #c4d4ff}
       .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:40px;margin:0;padding:7px 4px;box-sizing:border-box;border:1px solid #2d83c7!important;border-radius:9px!important;background:#e7f3ff!important;color:#145b91!important;font-size:13px;font-weight:500;box-shadow:0 1px 3px rgba(25,95,150,.18)!important}
       .memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
@@ -3985,7 +3985,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
             <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
-            <div class="expense-field" style="grid-column:1/-1"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
+            <div class="expense-field"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
             <div class="memory-check-field"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
