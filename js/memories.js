@@ -3894,7 +3894,7 @@ function memoryReportsStyleOnce() {
     const style = document.createElement('style');
     style.id = 'memoryReportsStyles';
     style.textContent = `
-      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:20 0 20px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
+      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:24 0 24px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
@@ -3926,9 +3926,29 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}
       .memory-report-page .memory-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}
       .memory-report-page .memory-check-field{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;min-width:0}
-      .memory-report-page #memRptMediaField .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;width:100%;min-height:38px;padding:7px 9px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;box-sizing:border-box}
-      .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
-      .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
+.memory-report-page #memRptMediaField .memory-check-row{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:3px;
+    width:100%;
+    min-height:38px;
+    padding:7px 6px;
+    border:1px solid #9bb9d4;
+    border-radius:8px;
+    background:#fff;
+    box-sizing:border-box
+}
+.memory-report-page .memory-check-row label{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    color:#2d5274;
+    font-size:12px;
+    white-space:nowrap
+}
+.memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
       .memory-report-page .memory-report-bottom-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;min-width:0}
       .memory-report-page .memory-report-bottom-row>.expense-field{min-width:0;width:100%}
       .memory-report-page .memory-report-bottom-row select{width:100%;min-width:0}
