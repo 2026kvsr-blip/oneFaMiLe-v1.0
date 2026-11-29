@@ -47,7 +47,7 @@ align-items: stretch !important;
         }
 
         .memory-page .expense-label {
-            font-weight: 600;
+            font-weight: 400 !important;
             color: #2d5274;
             display: block;
             white-space: normal;
@@ -126,6 +126,16 @@ align-items: stretch !important;
 .memory-page .memory-priority-privacy-row .expense-field {
     min-width: 0 !important;
     width: 100% !important;
+    gap: 0 !important;
+    align-items: stretch !important;
+}
+.memory-page .memory-priority-privacy-row .expense-label {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+    font-weight: 400 !important;
 }
         .memory-page.memory-form-view > .expense-title {
             margin-top: -50px !important;
