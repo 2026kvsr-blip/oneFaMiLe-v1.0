@@ -3972,6 +3972,17 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-report-bottom-row select{width:100%;min-width:0}
       .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;background:#eaf8fc;box-sizing:border-box;border-top:0}
       .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}.memory-report-page .memory-report-actions #memRptBack,.memory-report-page .memory-report-actions #memRptHome{background:transparent!important}
+      .memory-report-view #memoryReportOutput{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible!important}
+      .memory-report-view .memory-report-table-scroll{display:block;width:100%;max-width:100%;overflow-x:scroll!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;scrollbar-width:auto;scrollbar-color:#8aa8c2 #edf3f8}
+      .memory-report-view .memory-report-table-scroll::-webkit-scrollbar{height:10px}
+      .memory-report-view .memory-report-table-scroll::-webkit-scrollbar-track{background:#edf3f8;border-radius:8px}
+      .memory-report-view .memory-report-table-scroll::-webkit-scrollbar-thumb{background:#8aa8c2;border-radius:8px}
+      .memory-report-view .memory-report-table-scroll table{width:max-content!important;min-width:100%!important;max-width:none!important}
+      .memory-report-view .expense-report-actions{display:flex!important;align-items:stretch!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;width:100%!important;box-sizing:border-box!important;margin-top:12px!important}
+      .memory-report-view .expense-report-actions>.expense-download-wrap,.memory-report-view .expense-report-actions>button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+      .memory-report-view .expense-report-actions>.expense-download-wrap>button{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+      .memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{height:42px!important;padding:8px 4px!important;border:1.5px solid #2477c8!important;border-radius:8px!important;background:transparent!important;background-color:transparent!important;color:#2477c8!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap!important}
+      @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
@@ -4332,7 +4343,7 @@ mediaChecks.forEach(cb => {
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
-        const table=(heads,body)=>`<div style="overflow-x:auto;margin:10px 0;border:1px solid #c4d4ff;border-radius:8px;"><table style="border-collapse:collapse;width:100%;min-width:760px;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;
+        const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="margin:10px 0;border:1px solid #c4d4ff;border-radius:8px;"><table style="border-collapse:collapse;min-width:760px;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;
         const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
         const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${esc(v)}</td>`;
         let output='';
@@ -4367,6 +4378,7 @@ mediaChecks.forEach(cb => {
                 </div>
               </div>
               <button type="button" id="memoryReportBack" class="expense-secondary">← Back</button>
+              <button type="button" id="memoryReportHome" class="expense-secondary">⌂ Home</button>
             </div>
           </div>
         </div>`;
@@ -4399,6 +4411,11 @@ mediaChecks.forEach(cb => {
         }
         const reportBack=document.getElementById('memoryReportBack');
         if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
+        const reportHome=document.getElementById('memoryReportHome');
+        if(reportHome)reportHome.onclick=()=>{
+          if(typeof window.showHome==='function')window.showHome();
+          else if(typeof showHome==='function')showHome();
+        };
       }catch(error){status.textContent=error.message||'Unable to load Memories.';}finally{run.disabled=false;}
     };
 }
