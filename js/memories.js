@@ -3899,16 +3899,16 @@ function memoryReportsStyleOnce() {
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:7px!important;min-width:0;margin:0!important}
-      .memory-report-page .expense-label{display:block;color:#2d5274;font-weight:400;font-size:12px;line-height:1.2;margin:0!important;white-space:normal}
-      .memory-report-page input:not([type=checkbox]):not([type=hidden]),.memory-report-page select{display:block;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;padding:6px 9px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit}
-      .memory-report-page .memory-period-label-row{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:center;gap:0;width:100%}
+      .memory-report-page .expense-label{display:block;color:#2d5274;font-weight:400;font-size:12px;line-height:1.15;margin:0!important;white-space:normal}
+      .memory-report-page input:not([type=checkbox]):not([type=hidden]),.memory-report-page select{display:block;width:100%;min-width:0;max-width:100%;height:40px!important;min-height:40px!important;padding:6px 9px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit;font-size:14px}
+      .memory-report-page .memory-period-label-row{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
       .memory-report-page .memory-period-context{text-align:right!important;justify-self:end!important}
-      .memory-report-page .memory-period-controls{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);width:100%;min-width:0;align-items:end}
-      .memory-report-page .memory-period-controls.is-full{grid-template-columns:minmax(0,1fr)}
+      .memory-report-page .memory-period-controls{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);width:100%;min-width:0;align-items:end;gap:0}
+      .memory-report-page .memory-period-controls.is-full{grid-template-columns:minmax(0,1fr);height:40px}.memory-report-page .memory-period-controls.is-full .memory-period-value{display:none}
       .memory-report-page #memRptPeriod{width:100%;height:40px;min-width:0;padding:0 4px!important;text-align:center;text-align-last:center;appearance:none;background-image:none!important;border-radius:8px 0 0 8px;border-right:0}
       .memory-report-page .memory-period-controls.is-full #memRptPeriod{border-radius:8px;text-align:left;text-align-last:left;padding:0 10px!important}
       .memory-report-page .memory-period-value{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:40px;z-index:5}
-      .memory-report-page .memory-period-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:40px;min-width:0;margin:0;padding:0 4px;border:1px solid #9bb9d4;border-radius:0 8px 8px 0;background:#fff;color:#222;font:inherit;font-size:16px;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+      .memory-report-page .memory-period-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:40px;min-width:0;margin:0;padding:0 3px;border:1px solid #9bb9d4;border-radius:0 8px 8px 0;background:#fff;color:#222;font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer;box-sizing:border-box}
       .memory-report-page .memory-period-value input[type=number]{height:40px!important;text-align:center;border-radius:0 8px 8px 0!important;border-left:1px solid #9bb9d4!important}
       .memory-report-page .memory-period-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:100000;width:290px;max-width:calc(100vw - 32px);padding:10px;border:1px solid #9bb9d4;border-radius:9px;background:#fff;color:#222;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:14px;text-align:center;box-sizing:border-box}
       .memory-report-page .memory-period-picker[hidden],.memory-report-page [hidden]{display:none!important}
@@ -3930,13 +3930,15 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
       .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
       .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
-      .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d7e2ee;box-shadow:0 -3px 12px rgba(0,0,0,.08);box-sizing:border-box}
-      .memory-report-page .memory-report-actions button{display:block;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;margin:0;padding:0 6px;box-sizing:border-box;flex:none;font-size:14px;white-space:nowrap}
-      .memory-report-page{padding-bottom:76px}
+      .memory-report-page .memory-report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:24px}
+      .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:40px;margin:0;padding:7px 4px;box-sizing:border-box;border:1px solid #2d83c7!important;border-radius:9px!important;background:#e7f3ff!important;color:#145b91!important;font-size:13px;font-weight:500;box-shadow:0 1px 3px rgba(25,95,150,.18)!important}
       .memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
+      .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
       .memory-report-page .memory-custom-grid #memRptTo{grid-row:1;grid-column:2}
-      @media(max-width:600px){.memory-report-page .expense-panel{padding:12px}.memory-report-page .expense-filter-grid{column-gap:8px!important;row-gap:9px!important}.memory-report-page .memory-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.memory-report-page .memory-calendar-day{height:34px}}
+      .memory-report-page .memory-custom-grid #memRptFrom,.memory-report-page .memory-custom-grid #memRptTo{height:40px!important;min-height:40px!important;font-size:14px!important}
+      .memory-report-page .memory-custom-grid .expense-field{gap:4px!important}
+      @media(max-width:600px){.memory-report-page .expense-panel{padding:12px}.memory-report-page .expense-filter-grid{column-gap:8px!important;row-gap:7px!important}.memory-report-page .memory-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.memory-report-page .memory-calendar-day{height:34px}.memory-report-page .memory-period-trigger{font-size:11px}.memory-report-page .memory-report-actions{gap:6px}.memory-report-page .memory-report-actions button{font-size:12px;padding:6px 2px}}
     `;
     document.head.appendChild(style);
 }
@@ -3983,8 +3985,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
             <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
-            <div class="expense-field"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
-            <div class="expense-field" id="memRptColumnsField"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
+            <div class="expense-field" style="grid-column:1/-1"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
             <div class="memory-check-field"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
@@ -3996,8 +3997,9 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
               <label><input type="checkbox" id="memRptGroups" checked>My Groups</label>
               <label><input type="checkbox" id="memRptFavourites" checked>Favourites</label>
             </div></div>
+            <div class="expense-field" id="memRptColumnsField"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
           </div>
-          <div class="memory-report-actions"><button type="button" class="expense-primary" id="memRptGenerate">Show Report</button><button type="button" class="expense-secondary" id="memRptBack">← Back</button><button type="button" class="expense-secondary" id="memRptHome">⌂ Home</button></div>
+          <div class="memory-report-actions"><button type="button" id="memRptGenerate">Show Report</button><button type="button" id="memRptBack">← Back</button><button type="button" id="memRptHome">⌂ Home</button></div>
           <div id="memRptStatus" class="memory-report-status" role="status" aria-live="polite"></div>
         </div>
         <div id="memRptResults"></div>
@@ -4055,7 +4057,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     type.dispatchEvent(new Event('change'));updatePeriodDisplay();
     document.addEventListener('click',event=>{if(!periodPicker.hidden&&!event.target.closest('#memRptPeriodPicker')&&!event.target.closest('#memRptPeriodDisplay'))closePicker();},{once:false});
     $('memRptBack').onclick=backFunction;
-    $('memRptHome').onclick=()=>{ if(typeof homeBtn!=='undefined' && homeBtn) homeBtn.click(); };
+    $('memRptHome').onclick=()=>{ if(typeof showHome==='function') showHome(); }; 
     $('memRptGenerate').onclick=async()=>{
       const token=sessionStorage.getItem('sessionToken')||'';
       if(!token){showMessage('Please login again.','warning',3000);return;}
