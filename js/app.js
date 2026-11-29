@@ -5052,43 +5052,61 @@ document.getElementById("memoryReports").onclick = ()=>{
         'normal'
     );
 };
-    document.getElementById("memorySearch").onclick = ()=>{
+const memoryReportsBtn = document.getElementById("memoryReports");
 
-    memoryReportsFilterPageNew(
-        ()=>memoriesBtn.click(),
-        true
-    );
+if(memoryReportsBtn){
+    memoryReportsBtn.onclick = ()=>{
+        memoryReportsFilterPageNew(
+            ()=>memoriesBtn.click(),
+            false,
+            'normal'
+        );
+    };
+}
 
-};
-document.getElementById("memorySensitive").onclick = ()=>{
+const memorySearchBtn = document.getElementById("memorySearch");
 
-    openSensitive(
+if(memorySearchBtn){
+    memorySearchBtn.onclick = ()=>{
+        memoryReportsFilterPageNew(
+            ()=>memoriesBtn.click(),
+            true
+        );
+    };
+}
 
-        "Memory",
+const memorySensitiveBtn = document.getElementById("memorySensitive");
 
-        "Sensitive Reports",
+if(memorySensitiveBtn){
+    memorySensitiveBtn.onclick = ()=>{
+        openSensitive(
+            "Memory",
+            "Sensitive Reports",
+            ()=>memoriesBtn.click()
+        );
+    };
+}
 
-        ()=>memoriesBtn.click()
+const memoryAllBtn = document.getElementById("memoryAll");
 
-    );
+if(memoryAllBtn){
+    memoryAllBtn.onclick = ()=>{
+        openSensitive(
+            "Memory",
+            "All Reports",
+            ()=>memoriesBtn.click()
+        );
+    };
+}
 
-};
+const memoryBackBtn = document.getElementById("memoryBack");
 
-document.getElementById("memoryAll").onclick = ()=>{
+if(memoryBackBtn){
+    memoryBackBtn.onclick = ()=>{
+        showHome();
+    };
+}
 
-    openSensitive(
-
-        "Memory",
-
-        "All Reports",
-
-        ()=>memoriesBtn.click()
-
-    );
-
-};
-
-document.getElementById("memoryBack").onclick = showHome;
 
 };
 
