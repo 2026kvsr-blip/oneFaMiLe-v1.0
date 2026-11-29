@@ -5563,7 +5563,7 @@ font-size:13px;
 margin:10px;
 font-weight:500;">
 </div>
-<div align="center">
+<div align="center" style="padding-bottom:90px;">
 
 <button
 id="verifyPass"
@@ -5573,17 +5573,45 @@ Verify
 
 </button>
 
-<br><br>
+</div>
 
-<br><br>
+${moduleName === "Memory" ? `
+<div style="
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+box-sizing:border-box;
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:8px;
+padding:12px 14px;
+background:#ffffff;
+border-top:1px solid #c9dff0;
+z-index:9999;
+">
 
-<button
-id="passBack"
-class="back-btn">
-
-← Back
-
+<button id="memorySensitiveShow"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
+Verify
 </button>
+
+<button id="passBack"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
+← Back
+</button>
+
+<button id="memorySensitiveHome"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
+⌂ Home
+</button>
+
+</div>
+` : `
+<div align="center">
+<button id="passBack" class="back-btn">← Back</button>
+</div>
+`}
 
 </div>
 
@@ -5697,6 +5725,12 @@ lockState.sensitive.attempts = 0;
 
     
     document.getElementById("passBack").onclick = backFunction;
+    const memoryHomeBtn =
+document.getElementById("memorySensitiveHome");
+
+if(memoryHomeBtn){
+    memoryHomeBtn.onclick = showHome;
+}
 }
 
 
@@ -5963,7 +5997,7 @@ document.getElementById("catReports").onclick = ()=>{
     const backFunction = () =>
         reportCategory(module, fromBottomReports);
 
-   if (module === "Memories") {
+ if (module === "Memories") {
     memoryReportsFilterPageNew(backFunction, false);
 } else {
     reportsLayout(module + " Reports", backFunction);
