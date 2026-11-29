@@ -3884,7 +3884,6 @@ document.addEventListener("click", function(event) {
 
 });
 
-
 /* ==========================================================
    MEMORIES REPORTS + CUSTOM SEARCH
    Kept in memories.js so app.js only needs small route changes.
