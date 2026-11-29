@@ -4033,7 +4033,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
             <div class="expense-field"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
-            <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+            <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
             <div class="expense-field" id="memRptDescriptionField"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Enter any part of Description"></div>
             <div class="memory-check-field" id="memRptMediaField"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
@@ -4283,15 +4283,59 @@ mediaChecks.forEach(cb => {
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
       if(customSearch&&from&&to&&from>to){showMessage('From Date cannot be later than To Date.','warning',3000);return;}
-      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,mediaTypes:Array.from(document.querySelectorAll('input[name="memRptMedia"]:checked')).map(cb=>cb.value),myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
+      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,mediaTypes:Array.from(document.querySelectorAll('input[name="memRptMedia"]:checked')).map(cb=>cb.value),myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,visibleTo:$('memRptVisibleTo').value,description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
       const status=$('memRptStatus'),resultBox=$('memRptResults'),run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
       try{
         const api='https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
         const params=new URLSearchParams({action:'getMemoryReports',sessionToken:token});
         const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
         const data=await response.json();if(data.status!=='success')throw new Error(data.message||'Unable to load Memories.');
-        window.memoryReportData={filters,myMemories:data.myMemories||[],sharedMemories:data.sharedMemories||[]};
-        status.textContent='';resultBox.innerHTML='<div style="text-align:center;color:#245b91;padding:12px;">Memories loaded: '+(window.memoryReportData.myMemories.length+window.memoryReportData.sharedMemories.length)+'<br><small>Report filtering and display are not yet connected to the loaded records.</small></div>';
+        const allRows=[...(data.myMemories||[]).map(x=>({...x,_owned:true})),...(data.sharedMemories||[]).map(x=>({...x,_owned:false}))];
+        const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+        const dateOf=x=>{const v=String(x.memoryDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';};
+        const countFiles=v=>String(v||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).length;
+        const dateObj=v=>{const a=v.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+        const weekStart=v=>{const d=dateObj(v);d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+        const periodKey=x=>{const d=dateOf(x);if(!d)return 'Undated';if(filters.customSearch)return d;switch(period.value){case 'Date':return d;case 'Week':return weekStart(d);case 'Month':return d.slice(0,7);case 'Year':return d.slice(0,4);default:return 'All';}};
+        let rows=allRows.filter(x=>{
+          const d=dateOf(x); if(filters.customSearch){if(filters.fromDate&&(!d||d<filters.fromDate))return false;if(filters.toDate&&(!d||d>filters.toDate))return false;}
+          else if(period.value==='Date'&&d!==filters.periodDate)return false;
+          else if(period.value==='Week'&&weekStart(d)!==weekStart(filters.periodWeek))return false;
+          else if(period.value==='Month'&&d.slice(0,7)!==filters.periodMonth)return false;
+          else if(period.value==='Year'&&d.slice(0,4)!==String(filters.periodYear))return false;
+          if(filters.title&&!String(x.title||'').toLowerCase().includes(filters.title.toLowerCase()))return false;
+          if(filters.memoryType&&String(x.memoryType||'')!==filters.memoryType)return false;
+          if(filters.category&&String(x.category||'')!==filters.category)return false;
+          if(filters.place&&!String(x.memoryPlace||'').toLowerCase().includes(filters.place.toLowerCase()))return false;
+          if(filters.priority&&String(x.priority||'Low')!==filters.priority)return false;
+          if(filters.description&&!String(x.description||'').toLowerCase().includes(filters.description.toLowerCase()))return false;
+          if(accessMode==='normal'&&String(x.isSensitive||'').toLowerCase()==='true')return false;
+          if(accessMode==='sensitive'&&String(x.isSensitive||'').toLowerCase()!=='true')return false;
+          if(filters.reportAccess==='normal'&&!x._owned&&filters.myGroups===false&&filters.favourites===false)return false;
+          if(!x._owned){const st=String(x.shareType||'').toLowerCase();if(filters.visibleTo==='groups'&&st!=='group')return false;if(filters.visibleTo==='favourites'&&st!=='favourites')return false;}
+          const chosen=filters.mediaTypes||[];if(chosen.length&&!chosen.includes('All')){const has={Photos:countFiles(x.photos)>0,Videos:countFiles(x.videos)>0,'Voice Msg':countFiles(x.voiceMessages)>0,'Text Msg':!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages)};if(!chosen.some(k=>has[k]))return false;}
+          return true;
+        });
+        const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
+        const table=(heads,body)=>`<div style="overflow-x:auto;margin:10px 0;border:1px solid #c4d4ff;border-radius:8px;"><table style="border-collapse:collapse;width:100%;min-width:760px;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;
+        const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
+        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${esc(v)}</td>`;
+        let output='';
+        if(filters.reportType==='Abstract'){
+          const groups={};rows.forEach(x=>{const k=periodKey(x);(groups[k] ||= []).push(x);});
+          if(!rows.length)groups['No Records']=[];
+          const keys=Object.keys(groups).sort((a,b)=>a==='No Records'?1:b==='No Records'?-1:a.localeCompare(b));
+          let body='';keys.forEach((k,i)=>{const a=groups[k];let photos=0,videos=0,voices=0,texts=0,myGroups=0,favs=0,low=0,normal=0,high=0,total=a.length;a.forEach(x=>{photos+=countFiles(x.photos);videos+=countFiles(x.videos);voices+=countFiles(x.voiceMessages);if(!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages))texts++;if(String(x.shareType||'').toLowerCase()==='group')myGroups++;if(String(x.shareType||'').toLowerCase()==='favourites')favs++;const pr=String(x.priority||'Low').toLowerCase();if(pr==='high')high++;else if(pr==='normal'||pr==='medium')normal++;else low++;});body+=`<tr>${td(i+1)}${td(fmtDate(k))}${td(total)}${td(photos)}${td(videos)}${td(voices)}${td(texts)}${td(myGroups)}${td(favs)}${td(low)}${td(normal)}${td(high)}</tr>`;});
+          const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
+          output=table(h,body);
+        }else{
+          const limited=['S.No','Date','Title','Memory Type','Category','Place','Photos','Videos','Voice','Description'];
+          const extra=['Visible To','My Family Group','Priority','Sensitive'];const cols=filters.columns==='All'?[...limited,...extra]:limited;
+          const h=`<thead><tr>${cols.map(v=>th(v)).join('')}</tr></thead>`;
+          const body=rows.map((x,i)=>{const vals=[i+1,fmtDate(dateOf(x)),x.title,x.memoryType,x.category,x.memoryPlace,countFiles(x.photos),countFiles(x.videos),countFiles(x.voiceMessages),x.description];if(filters.columns==='All')vals.push(x._owned?'Private':(String(x.shareType||'').toLowerCase()==='group'?'My Groups':'My Favourites'),x.familyGroupNames||'',x.priority||'Low',String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No');return `<tr>${vals.map(td).join('')}</tr>`;}).join('');
+          output=table(h,body);
+        }
+        window.memoryReportData={filters,rows};status.textContent=`${rows.length} Memories found.`;resultBox.innerHTML=output;
       }catch(error){status.textContent=error.message||'Unable to load Memories.';}finally{run.disabled=false;}
     };
 }
