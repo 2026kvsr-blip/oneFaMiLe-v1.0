@@ -3966,7 +3966,7 @@ function memoryReportsStyleOnce() {
     document.head.appendChild(style);
 }
 
-function memoryReportsFilterPageNew(backFunction, customSearch = false) {
+function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMode = 'normal') {
     memoryReportsStyleOnce();
     const todayDate = new Date();
     const todayISO = `${todayDate.getFullYear()}-${String(todayDate.getMonth()+1).padStart(2,'0')}-${String(todayDate.getDate()).padStart(2,'0')}`;
@@ -3978,6 +3978,15 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
         <h2 class="page-title">${heading}</h2>
         <div class="expense-panel">
           <div class="expense-filter-grid ${customSearch ? 'memory-custom-grid' : ''}">
+            <div class="expense-field">
+              <label class="expense-label" for="memRptAccess">Report Category</label>
+              <select id="memRptAccess">
+                <option value="normal" ${accessMode === 'normal' ? 'selected' : ''}>Normal Reports</option>
+                <option value="sensitive" ${accessMode === 'sensitive' ? 'selected' : ''}>Sensitive Reports</option>
+                <option value="all" ${accessMode === 'all' ? 'selected' : ''}>All Reports</option>
+                <option value="custom" ${accessMode === 'custom' ? 'selected' : ''}>Custom Search</option>
+              </select>
+            </div>
             <div class="expense-field">
               <label class="expense-label" for="memRptType">Report Type</label>
               <select id="memRptType"><option value="Abstract" selected>Abstract</option><option value="Detailed">Detailed</option></select>
@@ -4050,6 +4059,22 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     const periodContext = $('memRptPeriodContext');
     const columnsField = $('memRptColumnsField');
     const visibleTo = $('memRptVisibleTo');
+
+    const accessSelect = $('memRptAccess');
+    accessSelect.addEventListener('change', () => {
+      const nextMode = accessSelect.value;
+      if (nextMode === 'sensitive' || nextMode === 'all') {
+        openSensitive(
+          'Memory',
+          nextMode === 'sensitive' ? 'Sensitive Reports' : 'All Reports',
+          () => memoryReportsFilterPageNew(backFunction, accessMode === 'custom', accessMode),
+          () => memoryReportsFilterPageNew(backFunction, false, nextMode)
+        );
+        return;
+      }
+      memoryReportsFilterPageNew(backFunction, nextMode === 'custom', nextMode);
+    });
+
     visibleTo.addEventListener('change',()=>{
       $('memRptGroups').checked = visibleTo.value==='groups' || visibleTo.value==='all';
       $('memRptFavourites').checked = visibleTo.value==='favourites' || visibleTo.value==='all';
@@ -4216,7 +4241,7 @@ mediaChecks.forEach(cb => {
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
       if(customSearch&&from&&to&&from>to){showMessage('From Date cannot be later than To Date.','warning',3000);return;}
-      const filters={reportType:type.value,period:period.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,mediaTypes:Array.from(document.querySelectorAll('input[name="memRptMedia"]:checked')).map(cb=>cb.value),myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
+      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,mediaTypes:Array.from(document.querySelectorAll('input[name="memRptMedia"]:checked')).map(cb=>cb.value),myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
       const status=$('memRptStatus'),resultBox=$('memRptResults'),run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
       try{
         const api='https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
