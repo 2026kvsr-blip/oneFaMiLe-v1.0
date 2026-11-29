@@ -3895,7 +3895,7 @@ function memoryReportsStyleOnce() {
     const style = document.createElement('style');
     style.id = 'memoryReportsStyles';
     style.textContent = `
-      .memory-report-page{max-width:1100px;margin:0 auto;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:0!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
+      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:0!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
@@ -3908,12 +3908,12 @@ function memoryReportsStyleOnce() {
       .memory-report-page #memRptPeriod{width:100%;height:40px;min-width:0;padding:0 4px!important;text-align:center;text-align-last:center;appearance:none;background-image:none!important;border-radius:8px 0 0 8px;border-right:0}
       .memory-report-page .memory-period-controls.is-full #memRptPeriod{border-radius:8px;text-align:left;text-align-last:left;padding:0 10px!important}
       .memory-report-page .memory-period-value{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:40px;z-index:5}
-      .memory-report-page .memory-period-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:40px;min-width:0;margin:0;padding:0 3px;border:1px solid #9bb9d4;border-radius:0 8px 8px 0;background:#fff;color:#222;font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer;box-sizing:border-box}
+      .memory-report-page .memory-period-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:40px;min-width:0;margin:0;padding:0 3px;border:1px solid #9bb9d4;border-radius:0 8px 8px 0;background:#fff;color:#222;font:inherit;font-size:11px;line-height:1.1;white-space:normal;overflow:hidden;text-overflow:clip;cursor:pointer;box-sizing:border-box}
       .memory-report-page .memory-period-value input[type=number]{height:40px!important;text-align:center;border-radius:0 8px 8px 0!important;border-left:1px solid #9bb9d4!important}
       .memory-report-page .memory-period-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:100000;width:290px;max-width:calc(100vw - 32px);padding:10px;border:1px solid #9bb9d4;border-radius:9px;background:#fff;color:#222;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:14px;text-align:center;box-sizing:border-box}
       .memory-report-page .memory-period-picker[hidden],.memory-report-page [hidden]{display:none!important}
       .memory-report-page .memory-picker-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-      .memory-report-page .memory-picker-header strong{flex:1;text-align:center;font-size:15px}
+      .memory-report-page .memory-picker-header strong,.memory-report-page .memory-picker-title{flex:1;text-align:center;font-size:15px}.memory-report-page .memory-picker-title{padding:4px;border:0;background:transparent;color:#222;font-weight:700;box-shadow:none;cursor:pointer}
       .memory-report-page .memory-picker-nav{width:32px;height:30px;padding:0;border:1px solid #c4d4ff;border-radius:6px;background:#f0f7ff;color:#2d5274;font-size:18px;line-height:1;box-shadow:none}
       .memory-report-page .memory-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
       .memory-report-page .memory-calendar-weekday{padding:5px 0;color:#526b80;font-weight:700;font-size:12px}
@@ -3930,9 +3930,9 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
       .memory-report-page .memory-check-row label{display:inline-flex;align-items:center;gap:5px;color:#2d5274;font-size:13px;white-space:nowrap}
       .memory-report-page .memory-check-row input[type=checkbox]{width:17px;height:17px;margin:0}
-      .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;box-sizing:border-box;border-top:1px solid #c4d4ff}
+      .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;background:#eaf8fc;box-sizing:border-box;border-top:1px solid #c4d4ff}
       .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}
-      .memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
+      .memory-report-page #memRptColumnsField{grid-column:1!important;grid-row:5!important}.memory-report-page #memRptMediaField{grid-row:6!important}.memory-report-page #memRptVisibleField{grid-row:7!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
       .memory-report-page .memory-custom-grid #memRptTo{grid-row:1;grid-column:2}
@@ -3986,18 +3986,19 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Search Description"></div>
-            <div class="memory-check-field"><label class="expense-label">Media Type</label><div class="memory-check-row">
+            <div class="expense-field" id="memRptColumnsField" style="grid-column:1"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
+            <div class="memory-check-field" id="memRptMediaField"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
               <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
               <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text</label>
               <label><input type="checkbox" name="memRptMedia" value="All">All</label>
             </div></div>
-            <div class="memory-check-field"><label class="expense-label">Visible To</label><div class="memory-check-row">
+            <div class="memory-check-field" id="memRptVisibleField"><label class="expense-label">Visible To</label><div class="memory-check-row">
               <label><input type="checkbox" id="memRptGroups" checked>My Groups</label>
               <label><input type="checkbox" id="memRptFavourites" checked>Favourites</label>
             </div></div>
-            <div class="expense-field" id="memRptColumnsField" style="grid-column:1"><label class="expense-label" for="memRptColumns">Show Columns</label><select id="memRptColumns"><option value="Limited" selected>Limited</option><option value="All">All</option></select></div>
+            
           </div>
           <div class="memory-report-actions"><button type="button" id="memRptGenerate">Show Report</button><button type="button" id="memRptBack">← Back</button><button type="button" id="memRptHome">⌂ Home</button></div>
           <div id="memRptStatus" class="memory-report-status" role="status" aria-live="polite"></div>
@@ -4028,23 +4029,34 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
       else if(p==='Month') { const v=$('memRptPeriodMonth').value||todayISO.slice(0,7); const [y,m]=v.split('-').map(Number);text=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'});caption=v===todayISO.slice(0,7)?'This Month':''; }
       else if(p==='Year') { text=$('memRptPeriodYear').value||todayYear;caption=Number(text)===todayYear?'This Year':''; }
       else { text='All';caption=''; }
-      periodDisplay.textContent=text;periodContext.textContent=caption;
+      if(p==='Week'){const parts=text.split(' – ');periodDisplay.innerHTML=`<span>${parts[0]}<br>– ${parts[1]||''}</span>`;}else{periodDisplay.textContent=text;}periodContext.textContent=caption;
       const hasValue=p!=='All';periodControls.classList.toggle('has-value',hasValue);periodControls.classList.toggle('is-full',!hasValue);
       periodDisplay.hidden=!(p==='Date'||p==='Week'||p==='Month');$('memRptPeriodYear').hidden=p!=='Year';
     };
     const renderCalendar = () => {
       pickerMode='calendar';const y=pickerMonth.getFullYear(),m=pickerMonth.getMonth();
       const first=new Date(y,m,1),start=new Date(y,m,1);start.setDate(1-((first.getDay()+6)%7));
-      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-move="-1">‹</button><strong>${pickerMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong><button type="button" class="memory-picker-nav" data-move="1">›</button></div><div class="memory-calendar-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="memory-calendar-weekday">${d}</span>`).join('')}`;
+      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-move="-1">‹</button><button type="button" class="memory-picker-title" data-action="years">${pickerMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</button><button type="button" class="memory-picker-nav" data-move="1">›</button></div><div class="memory-calendar-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="memory-calendar-weekday">${d}</span>`).join('')}`;
       for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const value=iso(d);const selected=period.value==='Week'?iso(monday($('memRptPeriodWeek').value||todayISO))===iso(monday(value)):($('memRptPeriodDate').value||todayISO)===value;html+=`<button type="button" class="memory-calendar-day ${d.getMonth()!==m?'outside-month':''} ${value===todayISO?'today':''} ${selected?'selected':''}" data-date="${value}">${d.getDate()}</button>`;}
       html+=`</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="today">Today</button><button type="button" class="memory-picker-action" data-action="month">Choose Month</button><button type="button" class="memory-picker-action" data-action="close">Close</button></div>`;periodPicker.innerHTML=html;
     };
     const renderMonths = () => { pickerMode='months';const y=pickerMonth.getFullYear();const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const current=$('memRptPeriodMonth').value||todayISO.slice(0,7);periodPicker.innerHTML=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-year="-1">‹</button><strong>${y}</strong><button type="button" class="memory-picker-nav" data-year="1">›</button></div><div class="memory-month-grid">${months.map((name,i)=>`<button type="button" class="memory-month-choice ${current===`${y}-${String(i+1).padStart(2,'0')}`?'selected':''}" data-month="${String(i+1).padStart(2,'0')}">${name}</button>`).join('')}</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="close">Close</button></div>`; };
+    const renderYears = () => {
+      pickerMode='years';
+      const base=Math.floor(pickerMonth.getFullYear()/12)*12;
+      let html=`<div class="memory-picker-header"><button type="button" class="memory-picker-nav" data-years="-12">‹</button><strong>${base}–${base+11}</strong><button type="button" class="memory-picker-nav" data-years="12">›</button></div><div class="memory-month-grid">`;
+      for(let y=base;y<base+12;y++){html+=`<button type="button" class="memory-month-choice ${y===pickerMonth.getFullYear()?'selected':''}" data-pick-year="${y}">${y}</button>`;}
+      html+='</div><div class="memory-picker-footer"><button type="button" class="memory-picker-action" data-action="close">Close</button></div>';
+      periodPicker.innerHTML=html;
+    };
     const openPicker = () => { const v=period.value;const current=v==='Month'?($('memRptPeriodMonth').value||todayISO.slice(0,7)+'-01'):v==='Week'?($('memRptPeriodWeek').value||todayISO):($('memRptPeriodDate').value||todayISO);pickerMonth=parseDate(current);pickerMonth.setDate(1);if(v==='Month')renderMonths();else renderCalendar();periodPicker.hidden=false;periodDisplay.setAttribute('aria-expanded','true'); };
     periodDisplay.onclick=()=>periodPicker.hidden?openPicker():closePicker();
     periodPicker.addEventListener('click',event=>{
       const btn=event.target.closest('button');if(!btn)return;
       if(btn.dataset.move){pickerMonth.setMonth(pickerMonth.getMonth()+Number(btn.dataset.move));renderCalendar();return;}
+      if(btn.dataset.years){pickerMonth.setFullYear(pickerMonth.getFullYear()+Number(btn.dataset.years));renderYears();return;}
+      if(btn.dataset.action==='years'){renderYears();return;}
+      if(btn.dataset.pickYear){pickerMonth.setFullYear(Number(btn.dataset.pickYear));if(period.value==='Month')renderMonths();else renderCalendar();return;}
       if(btn.dataset.year){pickerMonth.setFullYear(pickerMonth.getFullYear()+Number(btn.dataset.year));renderMonths();return;}
       if(btn.dataset.action==='close'){closePicker();return;}
       if(btn.dataset.action==='today'){if(period.value==='Week')$('memRptPeriodWeek').value=todayISO;else $('memRptPeriodDate').value=todayISO;pickerMonth=parseDate(todayISO);renderCalendar();updatePeriodDisplay();closePicker();return;}
