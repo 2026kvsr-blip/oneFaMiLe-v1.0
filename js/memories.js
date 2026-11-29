@@ -4014,7 +4014,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
                 <label class="expense-label memory-period-context" id="memRptPeriodContext">Today</label>
               </div>
               <div class="memory-period-controls" id="memRptPeriodControls">
-                <select id="memRptPeriod"><option>Date</option><option>Week</option><option>Month</option><option>Year</option><option>All</option></select>
+                <select id="memRptPeriod"><option>Today</option><option>This Week</option><option>This Month</option><option>This Year</option><option>All</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option></select>
                 <div class="memory-period-value">
                   <button type="button" class="memory-period-trigger" id="memRptPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">${todayDate.toLocaleDateString('en-GB')}</button>
                   <input type="hidden" id="memRptPeriodDate" value="${todayISO}">
@@ -4106,9 +4106,10 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
       else if(p==='Week') { const v=$('memRptPeriodWeek').value||todayISO; const start=monday(v),end=new Date(start);end.setDate(start.getDate()+6);text=`${displayDate(iso(start))} – ${displayDate(iso(end))}`;caption=iso(start)===iso(monday(todayISO))?'This Week':''; }
       else if(p==='Month') { const v=$('memRptPeriodMonth').value||todayISO.slice(0,7); const [y,m]=v.split('-').map(Number);text=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'});caption=v===todayISO.slice(0,7)?'This Month':''; }
       else if(p==='Year') { text=$('memRptPeriodYear').value||todayYear;caption=Number(text)===todayYear?'This Year':''; }
-      else { text='All';caption=''; }
+      else if(['Today','This Week','This Month','This Year'].includes(p)){text=p;caption='';}
+      else { text=p==='All'?'All':`Group by ${p}`;caption=''; }
       if(p==='Week'){const parts=text.split(' – ');periodDisplay.innerHTML=`<span>${parts[0]}<br>– ${parts[1]||''}</span>`;}else{periodDisplay.textContent=text;}periodContext.textContent=caption;
-      const hasValue=p!=='All';periodControls.classList.toggle('has-value',hasValue);periodControls.classList.toggle('is-full',!hasValue);
+      const hasValue=['Date','Week','Month','Year'].includes(p);periodControls.classList.toggle('has-value',hasValue);periodControls.classList.toggle('is-full',!hasValue);
       periodDisplay.hidden=!(p==='Date'||p==='Week'||p==='Month');$('memRptPeriodYear').hidden=p!=='Year';
     };
     const renderCalendar = () => {
@@ -4241,8 +4242,18 @@ mediaChecks.forEach(cb => {
         }
     });
 });
-   type.onchange=()=>{columnsField.hidden=type.value!=='Detailed';};
-    type.dispatchEvent(new Event('change'));updatePeriodDisplay();
+   const updateReportPeriods=()=>{
+      const choices=type.value==='Abstract'
+        ? ['Today','This Week','This Month','This Year','All','Daily','Weekly','Monthly','Yearly']
+        : ['Date','Week','Month','Year','All'];
+      const previous=period.value;
+      period.innerHTML=choices.map(v=>`<option value="${v}">${v}</option>`).join('');
+      period.value=choices.includes(previous)?previous:(type.value==='Abstract'?'Today':'Date');
+      columnsField.hidden=type.value!=='Detailed';
+      updatePeriodDisplay();
+    };
+    type.onchange=updateReportPeriods;
+    updateReportPeriods();
     document.addEventListener('click',event=>{if(!periodPicker.hidden&&!event.target.closest('#memRptPeriodPicker')&&!event.target.closest('#memRptPeriodDisplay'))closePicker();},{once:false});
     $('memRptBack').onclick=backFunction;
     $('memRptHome').onclick=()=>{ if(typeof showHome==='function') showHome(); }; 
@@ -4296,13 +4307,17 @@ mediaChecks.forEach(cb => {
         const countFiles=v=>String(v||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).length;
         const dateObj=v=>{const a=v.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
         const weekStart=v=>{const d=dateObj(v);d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-        const periodKey=x=>{const d=dateOf(x);if(!d)return 'Undated';if(filters.customSearch)return d;switch(period.value){case 'Date':return d;case 'Week':return weekStart(d);case 'Month':return d.slice(0,7);case 'Year':return d.slice(0,4);default:return 'All';}};
+        const periodKey=x=>{const d=dateOf(x);if(!d)return 'Undated';if(filters.customSearch)return d;switch(period.value){case 'Date':case 'Today':return d;case 'Week':case 'This Week':case 'Weekly':return weekStart(d);case 'Month':case 'This Month':case 'Monthly':return d.slice(0,7);case 'Year':case 'This Year':case 'Yearly':return d.slice(0,4);case 'Daily':return d;default:return 'All';}};
         let rows=allRows.filter(x=>{
           const d=dateOf(x); if(filters.customSearch){if(filters.fromDate&&(!d||d<filters.fromDate))return false;if(filters.toDate&&(!d||d>filters.toDate))return false;}
-          else if(period.value==='Date'&&d!==filters.periodDate)return false;
-          else if(period.value==='Week'&&weekStart(d)!==weekStart(filters.periodWeek))return false;
-          else if(period.value==='Month'&&d.slice(0,7)!==filters.periodMonth)return false;
-          else if(period.value==='Year'&&d.slice(0,4)!==String(filters.periodYear))return false;
+          else if((period.value==='Date')&&d!==filters.periodDate)return false;
+          else if(period.value==='Today'&&d!==todayISO)return false;
+          else if((period.value==='Week')&&weekStart(d)!==weekStart(filters.periodWeek))return false;
+          else if(period.value==='This Week'&&d&&weekStart(d)!==weekStart(todayISO))return false;
+          else if((period.value==='Month')&&d.slice(0,7)!==filters.periodMonth)return false;
+          else if(period.value==='This Month'&&d.slice(0,7)!==todayISO.slice(0,7))return false;
+          else if((period.value==='Year')&&d.slice(0,4)!==String(filters.periodYear))return false;
+          else if(period.value==='This Year'&&d.slice(0,4)!==todayISO.slice(0,4))return false;
           if(filters.title&&!String(x.title||'').toLowerCase().includes(filters.title.toLowerCase()))return false;
           if(filters.memoryType&&String(x.memoryType||'')!==filters.memoryType)return false;
           if(filters.category&&String(x.category||'')!==filters.category)return false;
@@ -4335,7 +4350,55 @@ mediaChecks.forEach(cb => {
           const body=rows.map((x,i)=>{const vals=[i+1,fmtDate(dateOf(x)),x.title,x.memoryType,x.category,x.memoryPlace,countFiles(x.photos),countFiles(x.videos),countFiles(x.voiceMessages),x.description];if(filters.columns==='All')vals.push(x._owned?'Private':(String(x.shareType||'').toLowerCase()==='group'?'My Groups':'My Favourites'),x.familyGroupNames||'',x.priority||'Low',String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No');return `<tr>${vals.map(td).join('')}</tr>`;}).join('');
           output=table(h,body);
         }
-        window.memoryReportData={filters,rows};status.textContent=`${rows.length} Memories found.`;resultBox.innerHTML=output;
+        window.memoryReportData={filters,rows};
+        const periodLabel=period.value;
+        const reportHeading=`Memories ${filters.reportType} - ${periodLabel}`;
+        const reportHtml=`<div class="activity-page activity-report-view memory-report-view">
+          <h2 class="expense-title">${esc(reportHeading)}</h2>
+          <div class="expense-panel">
+            <div id="memoryReportOutput" class="expense-results">${output}</div>
+            <div class="expense-report-actions">
+              <div class="expense-download-wrap">
+                <button type="button" id="memoryDownloadBtn" class="expense-secondary">Download ▾</button>
+                <div id="memoryDownloadMenu" class="expense-download-menu hidden">
+                  <button type="button" data-export="pdf">PDF</button>
+                  <button type="button" data-export="word">Word</button>
+                  <button type="button" data-export="excel">Excel</button>
+                </div>
+              </div>
+              <button type="button" id="memoryReportBack" class="expense-secondary">← Back</button>
+            </div>
+          </div>
+        </div>`;
+        showPage(reportHtml);
+        const downloadBtn=document.getElementById('memoryDownloadBtn');
+        const downloadMenu=document.getElementById('memoryDownloadMenu');
+        const reportOutput=document.getElementById('memoryReportOutput');
+        const exportMemoryReport=format=>{
+          const heading=document.querySelector('.memory-report-view .expense-title')?.textContent||'oneFaMiLe Memories Report';
+          const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(heading)}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px;text-align:left}</style></head><body><h2>${esc(heading)}</h2>${reportOutput?.innerHTML||''}</body></html>`;
+          if(format==='pdf'){
+            const win=window.open('','_blank');
+            if(!win){showMessage('Popup blocked. Allow popups to print/save PDF.','warning',3000);return;}
+            win.document.open();win.document.write(html);win.document.close();win.focus();setTimeout(()=>win.print(),300);return;
+          }
+          const isWord=format==='word';
+          const blob=new Blob([html],{type:(isWord?'application/msword':'application/vnd.ms-excel')+';charset=utf-8'});
+          const url=URL.createObjectURL(blob),a=document.createElement('a');
+          a.href=url;a.download='oneFaMiLe_Memories_Report.'+(isWord?'doc':'xls');
+          document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        };
+        if(downloadBtn&&downloadMenu){
+          downloadBtn.onclick=()=>downloadMenu.classList.toggle('hidden');
+          downloadMenu.querySelectorAll('[data-export]').forEach(btn=>btn.onclick=()=>{
+            downloadMenu.classList.add('hidden');exportMemoryReport(btn.dataset.export);
+          });
+          document.addEventListener('click',event=>{
+            if(!event.target.closest('.memory-report-view .expense-download-wrap'))downloadMenu.classList.add('hidden');
+          });
+        }
+        const reportBack=document.getElementById('memoryReportBack');
+        if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
       }catch(error){status.textContent=error.message||'Unable to load Memories.';}finally{run.disabled=false;}
     };
 }
