@@ -1,4 +1,3 @@
-
 /* =====================================
 oneFaMiLe V1
 Part 1A.3
@@ -5563,20 +5562,8 @@ font-size:13px;
 margin:10px;
 font-weight:500;">
 </div>
-<div align="center" style="padding-bottom:90px;">
 
-<button
-id="verifyPass"
-class="grid-btn">
-
-Verify
-
-</button>
-
-</div>
-
-${moduleName === "Memory" ? `
-<div style="
+${(moduleName === "Memory" || moduleName === "Memories") ? `<div style="
 position:fixed;
 bottom:0;
 left:0;
@@ -5591,7 +5578,7 @@ border-top:1px solid #c9dff0;
 z-index:9999;
 ">
 
-<button id="memorySensitiveShow"
+<button id="verifyPass"
 style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
 Verify
 </button>
