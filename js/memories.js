@@ -115,27 +115,17 @@ align-items: stretch !important;
             color: #52677b;
             line-height: 1.25;
         }
-        .memory-page .memory-sensitive-line {
-    margin-top: 12px !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
+        .memory-page .memory-priority-privacy-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    box-sizing: border-box !important;
 }
-.memory-page .memory-sensitive-line label {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 7px !important;
-    width: auto !important;
-}
-
-.memory-page .memory-sensitive-line input[type="checkbox"] {
-    display: inline-block !important;
-    width: 18px !important;
-    height: 18px !important;
-    min-height: 18px !important;
-    margin: 0 !important;
-    flex: 0 0 18px !important;
+.memory-page .memory-priority-privacy-row .expense-field {
+    min-width: 0 !important;
+    width: 100% !important;
 }
         .memory-page.memory-form-view > .expense-title {
             margin-top: -50px !important;
@@ -1114,11 +1104,22 @@ id="clearMemoryVoices" style="display:none;">Clear</button>
 </div>
 </div>
 
-                    <div class="memory-sensitive-line" id="memorySensitiveLine">
-    <label>
-        <input type="checkbox" id="memorySensitive">
-        Sensitive
-    </label>
+                    <div class="memory-priority-privacy-row">
+    <div class="expense-field">
+        <label class="expense-label" for="memoryPriority">Priority</label>
+        <select id="memoryPriority">
+            <option value="Low" selected>Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+    </div>
+    <div class="expense-field">
+        <label class="expense-label" for="memoryPrivacy">Privacy</label>
+        <select id="memoryPrivacy">
+            <option value="Normal" selected>Normal</option>
+            <option value="Sensitive">Sensitive</option>
+        </select>
+    </div>
 </div>
 
                     <div class="expense-actions">
@@ -1155,7 +1156,7 @@ memoryDateInput.max = localToday;
    const shareTypeOptions = document.querySelectorAll('input[name="memoryShareType"]');
 const sharePicker = document.getElementById('memorySharePicker');
 const shareGroupsContainer = document.getElementById('memoryShareGroups');
-const sensitiveLine = document.getElementById('memorySensitiveLine');
+const memoryPrivacySelect = document.getElementById('memoryPrivacy');
 const favouritesPanel = document.getElementById('memoryFavouritesPanel');
 const favouriteList = document.getElementById('memoryFavouriteList');
   const MEMORY_API =
@@ -2288,11 +2289,10 @@ let memoryShareGroupsData = [];
     // Custom: individual members ఎంపిక
 
 favouritesPanel.hidden = selectedMemoryShareType !== 'favourites';
-    // Sharing ఎంపిక చేసినప్పుడు Sensitive OFF
-    sensitiveLine.style.display = selectedMemoryShareType ? 'none' : '';
 
-    if (selectedMemoryShareType) {
-        document.getElementById('memorySensitive').checked = false;
+    // Shared memories cannot be marked Sensitive.
+    if (selectedMemoryShareType && memoryPrivacySelect.value === 'Sensitive') {
+        memoryPrivacySelect.value = 'Normal';
     }
 }
 
@@ -2461,24 +2461,24 @@ if (!['group', 'custom'].includes(option.value)) {
     });
 });
 
-    // Sensitive and Family Sharing are mutually exclusive.
-    // Selecting Sensitive automatically clears and hides Family Sharing.
-    document.getElementById('memorySensitive').addEventListener('change', () => {
-    if (document.getElementById('memorySensitive').checked) {
-        shareTypeOptions.forEach(option => {
-            option.checked = false;
-        });
+    // Sensitive Privacy and Family Sharing are mutually exclusive.
+    // Selecting Sensitive clears the existing Family Sharing selections.
+    memoryPrivacySelect.addEventListener('change', () => {
+        if (memoryPrivacySelect.value === 'Sensitive') {
+            shareTypeOptions.forEach(option => {
+                option.checked = false;
+            });
 
-        selectedMemoryShareType = '';
-        updateMemoryVisibilityControls();
+            selectedMemoryShareType = '';
+            updateMemoryVisibilityControls();
 
-        shareGroupsContainer.querySelectorAll('input[type="checkbox"]')
-            .forEach(cb => cb.checked = false);
+            shareGroupsContainer.querySelectorAll('input[type="checkbox"]')
+                .forEach(cb => cb.checked = false);
 
-        shareGroupsContainer.querySelectorAll('.memory-share-members')
-            .forEach(el => el.hidden = true);
-    }
-});
+            shareGroupsContainer.querySelectorAll('.memory-share-members')
+                .forEach(el => el.hidden = true);
+        }
+    });
    document.getElementById('memoryForm').addEventListener('reset', () => {
     setTimeout(() => {
 
@@ -2489,7 +2489,11 @@ if (!['group', 'custom'].includes(option.value)) {
 
         selectedMemoryShareType = '';
 
-        // Sharing మరియు Sensitive controls‌ను Reset చేయడం
+        // Restore requested defaults after form reset.
+        document.getElementById('memoryPriority').value = 'Low';
+        memoryPrivacySelect.value = 'Normal';
+
+        // Reset sharing controls.
         updateMemoryVisibilityControls();
 
         // పాత Member Selections అన్నీ Clear చేయడం
@@ -2611,10 +2615,11 @@ if (selectedMemoryShareType === 'favourites') {
             category: document.getElementById('memoryCategory').value,
             memoryPlace: document.getElementById('memoryPlace').value,
             description: document.getElementById('memoryDescription').value,
+            priority: document.getElementById('memoryPriority').value || 'Low',
             isSensitive: String(
-    !selectedMemoryShareType &&
-    document.getElementById('memorySensitive').checked
-),
+                !selectedMemoryShareType &&
+                memoryPrivacySelect.value === 'Sensitive'
+            ),
             shareType: selectedMemoryShareType,
 shareSelection: JSON.stringify(shareSelection)
         });
