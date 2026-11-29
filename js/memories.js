@@ -3898,6 +3898,7 @@ function memoryReportsStyleOnce() {
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
+      .memory-report-page #memRptDescription{grid-column:1/-1}
       .memory-report-page .expense-label{display:block;color:#2d5274;font-weight:400;font-size:12px;line-height:1.15;margin:0!important;white-space:normal}
       .memory-report-page input:not([type=checkbox]):not([type=hidden]),.memory-report-page select{display:block;width:100%;min-width:0;max-width:100%;height:40px!important;min-height:40px!important;padding:6px 9px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit;font-size:14px}
       .memory-report-page .memory-period-label-row{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
@@ -4063,15 +4064,8 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
     const accessSelect = $('memRptAccess');
     accessSelect.addEventListener('change', () => {
       const nextMode = accessSelect.value;
-      if (nextMode === 'sensitive' || nextMode === 'all') {
-        openSensitive(
-          'Memory',
-          nextMode === 'sensitive' ? 'Sensitive Reports' : 'All Reports',
-          () => memoryReportsFilterPageNew(backFunction, accessMode === 'custom', accessMode),
-          () => memoryReportsFilterPageNew(backFunction, false, nextMode)
-        );
-        return;
-      }
+      // Dropdown selection only changes the report mode. Passcode is requested
+      // later, only when the user presses Show Report.
       memoryReportsFilterPageNew(backFunction, nextMode === 'custom', nextMode);
     });
 
@@ -4237,6 +4231,38 @@ mediaChecks.forEach(cb => {
     $('memRptBack').onclick=backFunction;
     $('memRptHome').onclick=()=>{ if(typeof showHome==='function') showHome(); }; 
     $('memRptGenerate').onclick=async()=>{
+      if ((accessMode === 'sensitive' || accessMode === 'all') && window.memoryReportPassVerifiedMode !== accessMode) {
+        // Preserve the selected filters while the existing passcode screen is shown.
+        const savedFields = {};
+        document.querySelectorAll('.memory-report-page input, .memory-report-page select').forEach(el => {
+          if (!el.id) return;
+          savedFields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+        });
+        openSensitive(
+          'Memory',
+          accessMode === 'sensitive' ? 'Sensitive Reports' : 'All Reports',
+          () => memoryReportsFilterPageNew(backFunction, customSearch, accessMode),
+          () => {
+            window.memoryReportPassVerifiedMode = accessMode;
+            memoryReportsFilterPageNew(backFunction, customSearch, accessMode);
+            Object.entries(savedFields).forEach(([id, value]) => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if (el.type === 'checkbox') el.checked = value;
+              else el.value = value;
+            });
+            const visibleSelect = document.getElementById('memRptVisibleTo');
+            if (visibleSelect) visibleSelect.dispatchEvent(new Event('change'));
+            const typeSelect = document.getElementById('memRptType');
+            if (typeSelect) typeSelect.dispatchEvent(new Event('change'));
+            setTimeout(() => document.getElementById('memRptGenerate')?.click(), 0);
+          }
+        );
+        return;
+      }
+      if (window.memoryReportPassVerifiedMode === accessMode) {
+        window.memoryReportPassVerifiedMode = null;
+      }
       const token=sessionStorage.getItem('sessionToken')||'';
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
