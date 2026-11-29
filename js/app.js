@@ -5013,58 +5013,6 @@ Reports
 
 </button>
 
-
-<button
-id="memorySensitive"
-class="grid-btn">
-
-<img
-src="images/colorbtns/SensitiveReports1.png"
-class="btn-icon">
-
-<span>
-
-Sensitive Reports
-
-</span>
-
-</button>
-
-
-<button
-id="memoryAll"
-class="grid-btn">
-
-<img
-src="images/colorbtns/AllReports1.png"
-class="btn-icon">
-
-<span>
-
-All Reports
-
-</span>
-
-</button>
-
-
-<button
-id="memorySearch"
-class="grid-btn">
-
-<img
-src="images/colorbtns/CustomSearch1.png"
-class="btn-icon">
-
-<span>
-
-Custom Search
-
-</span>
-
-</button>
-
-
 <button
 id="memoryAbout"
 class="grid-btn">
@@ -5098,12 +5046,11 @@ class="back-btn">
 `);
 
 document.getElementById("memoryReports").onclick = ()=>{
-
     memoryReportsFilterPageNew(
         ()=>memoriesBtn.click(),
-        false
+        false,
+        'normal'
     );
-
 };
     document.getElementById("memorySearch").onclick = ()=>{
 
@@ -5522,8 +5469,8 @@ class="back-btn">
 
 document.getElementById("reportBack").onclick = backFunction;}
 
-function openSensitive(moduleName, reportType, backFunction){
-showPage(`
+function openSensitive(moduleName, reportType, backFunction, successFunction = null){
+    showPage(`
 
 <h2 class="page-title">
 
@@ -5703,11 +5650,15 @@ lockState.sensitive.attempts++;
     return;
 }
 lockState.sensitive.attempts = 0;
-   reportsLayout(
+
+if (typeof successFunction === "function") {
+    successFunction();
+} else {
+    reportsLayout(
         moduleName + " " + reportType,
         backFunction
     );
-
+}
 };
 
     
