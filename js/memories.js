@@ -3989,8 +3989,8 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
             <div class="memory-check-field"><label class="expense-label">Media Type</label><div class="memory-check-row">
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
-              <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice Msg</label>
-              <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text Msg</label>
+              <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
+              <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text</label>
               <label><input type="checkbox" name="memRptMedia" value="All">All</label>
             </div></div>
             <div class="memory-check-field"><label class="expense-label">Visible To</label><div class="memory-check-row">
