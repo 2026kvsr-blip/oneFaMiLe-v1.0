@@ -3895,7 +3895,7 @@ function memoryReportsStyleOnce() {
     const style = document.createElement('style');
     style.id = 'memoryReportsStyles';
     style.textContent = `
-      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:5px 0 20px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
+      .memory-report-page{max-width:1100px;margin:-62px auto 0;padding:0 8px 76px;box-sizing:border-box}.memory-report-page>.page-title{margin:10px 0 25px!important;padding:0!important}.memory-report-page>.expense-panel{margin-top:0!important}
       .memory-report-page .expense-panel{max-width:900px;margin:0 auto;padding:14px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
       .memory-report-page .expense-filter-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px!important;row-gap:10px!important;align-content:start}
       .memory-report-page .expense-field{display:flex;flex-direction:column;gap:2px!important;min-width:0;margin:0!important}
