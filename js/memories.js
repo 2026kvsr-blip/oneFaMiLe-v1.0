@@ -3926,6 +3926,7 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}
       .memory-report-page .memory-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}
       .memory-report-page .memory-check-field{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;min-width:0}
+      .memory-report-page #memRptMediaField{gap:0!important}
 .memory-report-page #memRptMediaField .memory-check-row{
     display:flex;
     flex-wrap:nowrap;
@@ -4184,7 +4185,28 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false) {
     period.onchange=()=>{closePicker();if(period.value==='Year')$('memRptPeriodYear').value=Math.min(Number($('memRptPeriodYear').value)||todayYear,todayYear);updatePeriodDisplay();};
     $('memRptPeriodYear').max=String(todayYear);
     $('memRptPeriodYear').addEventListener('change',()=>{const y=Math.min(todayYear,Math.max(1900,Number($('memRptPeriodYear').value)||todayYear));$('memRptPeriodYear').value=String(y);updatePeriodDisplay();});
-    type.onchange=()=>{columnsField.hidden=type.value!=='Detailed';};
+  // Media Type - All checkbox selection control
+const mediaChecks = Array.from(
+    document.querySelectorAll('input[name="memRptMedia"]')
+);
+
+const allMediaCheck = mediaChecks.find(cb => cb.value === 'All');
+
+mediaChecks.forEach(cb => {
+    cb.addEventListener('change', () => {
+        if (cb.value === 'All' && cb.checked) {
+            // All select చేస్తే మిగిలినవి deselect
+            mediaChecks.forEach(item => {
+                if (item.value !== 'All') item.checked = false;
+            });
+        } 
+        else if (cb.value !== 'All' && cb.checked) {
+            // విడిగా ఏదైనా select చేస్తే All deselect
+            allMediaCheck.checked = false;
+        }
+    });
+});
+   type.onchange=()=>{columnsField.hidden=type.value!=='Detailed';};
     type.dispatchEvent(new Event('change'));updatePeriodDisplay();
     document.addEventListener('click',event=>{if(!periodPicker.hidden&&!event.target.closest('#memRptPeriodPicker')&&!event.target.closest('#memRptPeriodDisplay'))closePicker();},{once:false});
     $('memRptBack').onclick=backFunction;
