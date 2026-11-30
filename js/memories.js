@@ -4547,20 +4547,61 @@ const createdByText = String(x.createdByName || x.createdBy || '').trim();
 const createdByCell = createdByText.toLowerCase() === 'my self'
     ? esc(createdByText)
     : `<span style="color:#7b2cbf;font-weight:600;">${esc(createdByText)}</span>`;
-    const vals=[
-        i+1,
-        fmtDate(dateOf(x)),
+    const memoryDate = dateOf(x);
+const dateLabel = fmtDate(memoryDate);
+let periodText = '';
 
-createdByCell,
-       esc(x.familyGroupNames||''),
-        esc(visibleLabel),
+if (filters.customSearch) {
+    periodText = filters.fromDate && filters.toDate
+        ? `Custom - ${fmtDate(filters.fromDate)} to ${fmtDate(filters.toDate)}`
+        : `Custom - ${dateLabel}`;
+} else {
+    switch (period.value) {
+        case 'Date':
+        case 'Today':
+        case 'Daily':
+            periodText = `Date - ${dateLabel}`;
+            break;
 
-        esc(x.title||''),
-        esc(x.memoryType||''),
-        esc(x.category||''),
-        esc(x.memoryPlace||'')
-    ];
+        case 'Week':
+        case 'This Week':
+        case 'Weekly': {
+            const start = weekStart(memoryDate);
+            const endDate = dateObj(start);
+            endDate.setDate(endDate.getDate() + 6);
+            const end = `${endDate.getFullYear()}-${String(endDate.getMonth()+1).padStart(2,'0')}-${String(endDate.getDate()).padStart(2,'0')}`;
+            periodText = `Week - ${fmtDate(start)} to ${fmtDate(end)}`;
+            break;
+        }
 
+        case 'Month':
+        case 'This Month':
+        case 'Monthly':
+            periodText = `Month - ${fmtDate(memoryDate.slice(0,7))}`;
+            break;
+
+        case 'Year':
+        case 'This Year':
+        case 'Yearly':
+            periodText = `Year - ${memoryDate.slice(0,4)}`;
+            break;
+
+        default:
+            periodText = '';
+    }
+}
+
+const vals=[
+    i+1,
+    dateLabel,
+    createdByCell,
+    esc(x.familyGroupNames||''),
+    esc(visibleLabel),
+    `${esc(x.title||'')}<br><span style="color:#2463a0;font-size:11px;font-weight:600;">${esc(periodText)}</span>`,
+    esc(x.memoryType||''),
+    esc(x.category||''),
+    esc(x.memoryPlace||'')
+];
     mediaColumns.forEach(m=>{
         vals.push(mediaCell(x[m.field],m.kind));
     });
