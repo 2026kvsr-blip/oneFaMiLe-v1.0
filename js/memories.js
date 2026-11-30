@@ -4386,6 +4386,15 @@ if(!chosen.includes('All')){
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
+        const weekRangeLabel = v => {
+    const start = dateObj(v);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+
+    const endISO = `${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,'0')}-${String(end.getDate()).padStart(2,'0')}`;
+
+    return `Week - ${fmtDate(v)} to ${fmtDate(endISO)}`;
+};
          const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="width:calc(100% - 10px);margin:10px 5px;box-sizing:border-box;border:1px solid #c4d4ff;border-radius:8px;overflow-x:auto;"><table style="border-collapse:collapse;min-width:760px;width:100%;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;  
        const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
          const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
@@ -4437,7 +4446,9 @@ if(!chosen.includes('All')){
           const groups={};rows.forEach(x=>{const k=periodKey(x);(groups[k] ||= []).push(x);});
           if(!rows.length)groups['No Records']=[];
           const keys=Object.keys(groups).sort((a,b)=>a==='No Records'?1:b==='No Records'?-1:a.localeCompare(b));
-          let body='';keys.forEach((k,i)=>{const a=groups[k];let photos=0,videos=0,voices=0,texts=0,myGroups=0,favs=0,low=0,normal=0,high=0,total=a.length;a.forEach(x=>{photos+=countFiles(x.photos);videos+=countFiles(x.videos);voices+=countFiles(x.voiceMessages);if(!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages))texts++;if(String(x.shareType||'').toLowerCase()==='group')myGroups++;if(String(x.shareType||'').toLowerCase()==='favourites')favs++;const pr=String(x.priority||'Low').toLowerCase();if(pr==='high')high++;else if(pr==='normal'||pr==='medium')normal++;else low++;});body+=`<tr>${td(i+1)}${td(fmtDate(k))}${td(total)}${td(photos)}${td(videos)}${td(voices)}${td(texts)}${td(myGroups)}${td(favs)}${td(low)}${td(normal)}${td(high)}</tr>`;});
+          let body='';keys.forEach((k,i)=>{const a=groups[k];let photos=0,videos=0,voices=0,texts=0,myGroups=0,favs=0,low=0,normal=0,high=0,total=a.length;a.forEach(x=>{photos+=countFiles(x.photos);videos+=countFiles(x.videos);voices+=countFiles(x.voiceMessages);if(!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages))texts++;if(String(x.shareType||'').toLowerCase()==='group')myGroups++;if(String(x.shareType||'').toLowerCase()==='favourites')favs++;const pr=String(x.priority||'Low').toLowerCase();if(pr==='high')high++;else if(pr==='normal'||pr==='medium')normal++;else low++;});body+=`<tr>${td(i+1)}
+${td(['Week','This Week','Weekly'].includes(period.value) && !filters.customSearch ? weekRangeLabel(k) : fmtDate(k))}
+${td(total)}${td(photos)}${td(videos)}${td(voices)}${td(texts)}${td(myGroups)}${td(favs)}${td(low)}${td(normal)}${td(high)}</tr>`;});
       if (rows.length) {
 
     const totals = {
