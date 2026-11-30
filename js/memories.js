@@ -4544,8 +4544,24 @@ const finalBody = body || `
 output=table(h,finalBody);
         }
         window.memoryReportData={filters,rows};
-        const periodLabel=period.value;
-        const reportHeading=`Memories ${filters.reportType} - ${periodLabel}`;
+        let periodLabel = period.value;
+
+if (filters.customSearch) {
+    const from = filters.fromDate;
+    const to = filters.toDate;
+
+    if (from && to) {
+        periodLabel = `${displayDate(from)} to ${displayDate(to)}`;
+    } else if (from) {
+        periodLabel = `From ${displayDate(from)}`;
+    } else if (to) {
+        periodLabel = `Upto ${displayDate(to)}`;
+    } else {
+        periodLabel = 'All';
+    }
+}
+
+const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
         const reportHtml=`<div class="activity-page activity-report-view memory-report-view">
           <h2 class="expense-title">${esc(reportHeading)}</h2>
           <div class="expense-panel">
