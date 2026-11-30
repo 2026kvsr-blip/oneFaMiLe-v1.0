@@ -4524,8 +4524,16 @@ return `<td style="
     }).join('')}</tr>`;
 
 }).join('');
-
-output=table(h,body);        }
+const finalBody = body || `
+    <tr>
+        <td colspan="${cols.length}"
+            style="text-align:center;padding:15px;font-weight:600;color:#777;">
+            ---- Nil ----
+        </td>
+    </tr>
+`;
+output=table(h,finalBody);
+        }
         window.memoryReportData={filters,rows};
         const periodLabel=period.value;
         const reportHeading=`Memories ${filters.reportType} - ${periodLabel}`;
