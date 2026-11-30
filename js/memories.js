@@ -4362,7 +4362,9 @@ if(!chosen.includes('All')){
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
-const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="width:calc(100% - 10px);margin:10px 5px;box-sizing:border-box;border:1px solid #c4d4ff;border-radius:8px;overflow-x:auto;"><table style="border-collapse:collapse;min-width:760px;width:100%;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
+         const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="width:calc(100% - 10px);margin:10px 5px;box-sizing:border-box;border:1px solid #c4d4ff;border-radius:8px;overflow-x:auto;"><table style="border-collapse:collapse;min-width:760px;width:100%;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;  
+       const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
+         const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
         const mediaFiles=value=>String(value||'').split(/\n|,/).map(v=>v.trim()).filter(Boolean);
         const safeMediaUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}};
        const mediaCell=(value,kind)=>{
