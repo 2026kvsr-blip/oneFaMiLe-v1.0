@@ -4419,8 +4419,69 @@ if(!chosen.includes('All')){
           if(!rows.length)groups['No Records']=[];
           const keys=Object.keys(groups).sort((a,b)=>a==='No Records'?1:b==='No Records'?-1:a.localeCompare(b));
           let body='';keys.forEach((k,i)=>{const a=groups[k];let photos=0,videos=0,voices=0,texts=0,myGroups=0,favs=0,low=0,normal=0,high=0,total=a.length;a.forEach(x=>{photos+=countFiles(x.photos);videos+=countFiles(x.videos);voices+=countFiles(x.voiceMessages);if(!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages))texts++;if(String(x.shareType||'').toLowerCase()==='group')myGroups++;if(String(x.shareType||'').toLowerCase()==='favourites')favs++;const pr=String(x.priority||'Low').toLowerCase();if(pr==='high')high++;else if(pr==='normal'||pr==='medium')normal++;else low++;});body+=`<tr>${td(i+1)}${td(fmtDate(k))}${td(total)}${td(photos)}${td(videos)}${td(voices)}${td(texts)}${td(myGroups)}${td(favs)}${td(low)}${td(normal)}${td(high)}</tr>`;});
-          const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
-          output=table(h,body);
+        const totals = {
+    memories: rows.length,
+    photos: 0,
+    videos: 0,
+    voices: 0,
+    texts: 0,
+    groups: 0,
+    favourites: 0,
+    low: 0,
+    normal: 0,
+    high: 0
+};
+
+rows.forEach(x => {
+    totals.photos += countFiles(x.photos);
+    totals.videos += countFiles(x.videos);
+    totals.voices += countFiles(x.voiceMessages);
+
+    if (!countFiles(x.photos) && !countFiles(x.videos) && !countFiles(x.voiceMessages)) totals.texts++;
+
+    if (String(x.shareType || '').toLowerCase() === 'group') totals.groups++;
+    if (String(x.shareType || '').toLowerCase() === 'favourites') totals.favourites++;
+
+    const p = String(x.priority || 'Low').toLowerCase();
+    if (p === 'high') totals.high++;
+    else if (p === 'normal' || p === 'medium') totals.normal++;
+    else totals.low++;
+});
+
+body += `<tr style="font-weight:700;background:#e5f0fb;">
+    ${td('')}
+    ${td('TOTAL')}
+    ${td(totals.memories)}
+    ${td(totals.photos)}
+    ${td(totals.videos)}
+    ${td(totals.voices)}
+    ${td(totals.texts)}
+    ${td(totals.groups)}
+    ${td(totals.favourites)}
+    ${td(totals.low)}
+    ${td(totals.normal)}
+    ${td(totals.high)}
+</tr>`;
+           const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
+         const totalPhotos = rows.reduce((s,x) => s + countFiles(x.photos), 0);
+const totalVideos = rows.reduce((s,x) => s + countFiles(x.videos), 0);
+const totalVoices = rows.reduce((s,x) => s + countFiles(x.voiceMessages), 0);
+
+const totalVals = cols.map(col => {
+    if (col === 'Date') return 'TOTAL';
+    if (col === 'Photos') return totalPhotos;
+    if (col === 'Videos') return totalVideos;
+    if (col === 'Voice') return totalVoices;
+    if (col === 'Title') return `${rows.length} Memories`;
+    return '';
+});
+
+const totalRow = `<tr style="font-weight:700;background:#e5f0fb;">
+    ${totalVals.map(v => td(v)).join('')}
+</tr>`;
+
+const finalBody = body + totalRow;
+output=table(h,finalBody);
         }else{
           const selectedMedia=filters.mediaTypes||[];
 const showAllMedia=selectedMedia.includes('All');
