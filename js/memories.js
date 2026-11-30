@@ -4354,11 +4354,8 @@ if(!chosen.includes('All')){
         Photos:countFiles(x.photos)>0,
         Videos:countFiles(x.videos)>0,
         'Voice Msg':countFiles(x.voiceMessages)>0,
-        'Text Msg':
-            !countFiles(x.photos)&&
-            !countFiles(x.videos)&&
-            !countFiles(x.voiceMessages)
-    };
+       'Text Msg':
+    String(x.description || '').trim().length > 0    };
 
     if(!chosen.some(k=>has[k]))return false;
 }
