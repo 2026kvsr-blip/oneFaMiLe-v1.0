@@ -4441,12 +4441,17 @@ const detailCols=[
     'Title','Memory Type','Category','Place'
 ];
 
+const showDescription =
+    Boolean(filters.description) ||
+    selectedMedia.includes('Text Msg') ||
+    selectedMedia.includes('All');
+
 const cols=[
     ...baseCols,
     ...infoCols,
     ...detailCols,
     ...mediaColumns.map(m=>m.head),
-    'Description',
+    ...(showDescription ? ['Description'] : []),
     'Priority',
     'Sensitive'
 ];
@@ -4480,12 +4485,14 @@ const body=rows.map((x,i)=>{
         vals.push(mediaCell(x[m.field],m.kind));
     });
 
-    vals.push(
-        esc(x.description||''),
-        esc(x.priority||'Low'),
-        String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No'
-    );
+   if(showDescription){
+    vals.push(esc(x.description||''));
+}
 
+vals.push(
+    esc(x.priority||'Low'),
+    String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No'
+);
     return `<tr>${vals.map((v,index)=>{
 
         const isDescription=cols[index]==='Description';
