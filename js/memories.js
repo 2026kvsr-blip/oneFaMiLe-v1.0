@@ -4362,8 +4362,7 @@ if(!chosen.includes('All')){
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
-const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="margin:10px 0;border:1px solid #c4d4ff;border-radius:8px;"><table style="border-collapse:collapse;min-width:760px;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;        const th=(v,attrs='')=>`<th ${attrs} style="border:1px solid #b8cce0;padding:7px 5px;background:#e5f0fb;color:#234d70;text-align:center;white-space:nowrap;">${v}</th>`;
-        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
+const table=(heads,body)=>`<div class="memory-report-table-scroll" role="region" aria-label="Memories report table; scroll horizontally to view all columns" tabindex="0" style="width:calc(100% - 10px);margin:10px 5px;box-sizing:border-box;border:1px solid #c4d4ff;border-radius:8px;overflow-x:auto;"><table style="border-collapse:collapse;min-width:760px;width:100%;font-size:12px;background:#fff;">${heads}<tbody>${body}</tbody></table></div>`;        const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
         const mediaFiles=value=>String(value||'').split(/\n|,/).map(v=>v.trim()).filter(Boolean);
         const safeMediaUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}};
        const mediaCell=(value,kind)=>{
@@ -4453,9 +4452,9 @@ const cols=[
 ];
 
 const h=`<thead><tr>${cols.map(v=>
-    th(v, v==='Photos'?'style="width:165px;min-width:165px;max-width:165px;"':'')
+    th(v, v==='Photos'?'width="165"':'')
 ).join('')}</tr></thead>`;
-const body=rows.map((x,i)=>{
+           const body=rows.map((x,i)=>{
 
     const shareKind=String(x.shareType||'').toLowerCase();
 
@@ -4494,12 +4493,30 @@ vals.push(
 
         const isDescription=cols[index]==='Description';
 
-        return `<td style="
-            border:1px solid #d2deea;
-            padding:6px 5px;
-            vertical-align:top;
-${isDescription?'width:130px;min-width:130px;max-width:130px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;':''}
-${cols[index]==='Photos'?'width:165px;min-width:165px;max-width:165px;':''}
+       const colName = cols[index];
+
+const centerCols = ['S.No', 'Date', 'Sensitive'];
+
+const autoWidthCols = [
+    'S.No',
+    'Date',
+    'Created By',
+    'My Family Group',
+    'Visible To',
+    'Memory Type',
+    'Category',
+    'Priority',
+    'Sensitive'
+];
+
+return `<td style="
+    border:1px solid #d2deea;
+    padding:6px 5px;
+    vertical-align:top;
+    ${centerCols.includes(colName) ? 'text-align:center;' : ''}
+    ${autoWidthCols.includes(colName) ? 'white-space:nowrap;' : ''}
+    ${colName==='Description'?'width:130px;min-width:130px;max-width:130px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;':''}
+    ${colName==='Photos'?'width:165px;min-width:165px;max-width:165px;':''}
 ">${v}</td>`;
 
     }).join('')}</tr>`;
