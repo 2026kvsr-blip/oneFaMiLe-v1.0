@@ -4715,8 +4715,20 @@ if (rows.length) {
 output = table(h, finalBody);
         }
         window.memoryReportData={filters,rows};
-        let periodLabel = period.value;
+let periodLabel = period.value;
 
+if (period.value === 'Month') {
+    periodLabel = fmtDate(filters.periodMonth);
+
+} else if (period.value === 'Year') {
+    periodLabel = `Year ${filters.periodYear}`;
+
+} else if (period.value === 'Date') {
+    periodLabel = `on ${fmtDate(filters.periodDate)}`;
+
+} else if (period.value === 'Week') {
+    periodLabel = weekRangeLabel(filters.periodWeek).replace('Week - ', '');
+}
 if (filters.customSearch) {
     const from = filters.fromDate;
     const to = filters.toDate;
