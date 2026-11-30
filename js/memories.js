@@ -4352,16 +4352,47 @@ mediaChecks.forEach(cb => {
         const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
         const mediaFiles=value=>String(value||'').split(/\n|,/).map(v=>v.trim()).filter(Boolean);
         const safeMediaUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}};
-        const mediaCell=(value,kind)=>{
-          const files=mediaFiles(value);
-          if(!files.length)return '<span style="color:#999">—</span>';
-          return `<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:90px;">${files.map((file,i)=>{
-            const url=safeMediaUrl(file);if(!url)return '';
-            if(kind==='photo')return `<a href="${esc(url)}" target="_blank" rel="noopener" title="Open Photo ${i+1}"><img src="${esc(url)}" alt="Photo ${i+1}" style="width:58px;height:48px;object-fit:cover;border:1px solid #b8cce0;border-radius:5px;"></a>`;
+       const mediaCell=(value,kind)=>{
+    const files=mediaFiles(value);
+
+    if(!files.length) return '—';
+
+    if(kind==='photo'){
+        return `<div style="display:flex;flex-wrap:wrap;gap:3px;min-width:60px;">
+            ${files.map(file=>{
+                const url=safeMediaUrl(file);
+                if(!url) return '';
+
+                const match=url.match(/[?&]id=([^&]+)/i)||url.match(/\/d\/([^/?]+)/i);
+                const thumbUrl=/drive\.google\.com/i.test(url)&&match
+                    ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w180`
+                    : url;
+
+                return `<button type="button"
+                    class="memory-photo-preview-btn"
+                    data-memory-photo="${esc(url)}"
+                    style="display:inline-flex;width:28px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;">
+                    <img src="${esc(thumbUrl)}"
+                        alt="Memory Photo"
+                        loading="lazy"
+                        style="width:26px;height:26px;object-fit:cover;border:1px solid #c4d4ff;border-radius:4px;">
+                </button>`;
+            }).join('')}
+        </div>`;
+    }
+
+    return `<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:90px;">
+        ${files.map((file,i)=>{
+            const url=safeMediaUrl(file);
+            if(!url) return '';
             const label=kind==='video'?'▶ Video ':'♫ Voice ';
-            return `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:5px 7px;border:1px solid #9bb9d4;border-radius:6px;color:#245b91;text-decoration:none;white-space:nowrap;">${label}${i+1}</a>`;
-          }).join('')}</div>`;
-        };
+            return `<a href="${esc(url)}" target="_blank" rel="noopener"
+                style="display:inline-block;padding:5px 7px;border:1px solid #9bb9d4;border-radius:6px;color:#245b91;text-decoration:none;">
+                ${label}${i+1}
+            </a>`;
+        }).join('')}
+    </div>`;
+};
         let output='';
         if(filters.reportType==='Abstract'){
           const groups={};rows.forEach(x=>{const k=periodKey(x);(groups[k] ||= []).push(x);});
@@ -4474,6 +4505,57 @@ output=table(h,body);        }
           </div>
         </div>`;
         showPage(reportHtml);
+         const memoryPhotoOutput =
+    document.getElementById('memoryReportOutput');
+
+memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
+.forEach(photoBtn => photoBtn.addEventListener('click', () => {
+
+    const rawUrl = photoBtn.getAttribute('data-memory-photo') || '';
+
+    const match =
+        rawUrl.match(/[?&]id=([^&]+)/i) ||
+        rawUrl.match(/\/d\/([^/?]+)/i);
+
+    const displayUrl =
+        /drive\.google\.com/i.test(rawUrl) && match
+        ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`
+        : rawUrl;
+
+    let modal = document.getElementById('memoryPhotoPreviewModal');
+
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'memoryPhotoPreviewModal';
+
+        modal.style.cssText =
+            'position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;';
+
+        modal.innerHTML = `
+            <button type="button"
+                style="position:absolute;top:12px;right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#222;font-size:30px;cursor:pointer;">×</button>
+            <img alt="Memory Photo Preview"
+                style="display:block;max-width:100%;max-height:88vh;object-fit:contain;border-radius:6px;">
+        `;
+
+        document.body.appendChild(modal);
+
+        const close = () => modal.style.display = 'none';
+
+        modal.querySelector('button').addEventListener('click', close);
+
+        modal.addEventListener('click', event => {
+            if (event.target === modal) close();
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') close();
+        });
+    }
+
+    modal.querySelector('img').src = displayUrl;
+    modal.style.display = 'flex';
+}));
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
