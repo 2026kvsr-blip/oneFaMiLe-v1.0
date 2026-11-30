@@ -4046,12 +4046,17 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
             <div class="expense-field" id="memRptDescriptionField"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Enter any part of Description"></div>
-            <div class="memory-check-field" id="memRptMediaField"><label class="expense-label">Media Type</label><div class="memory-check-row">
-              <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
-              <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
-              <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
-              <label><input type="checkbox" name="memRptMedia" value="All">All</label>
-            </div></div>
+           
+<div class="memory-check-field" id="memRptMediaField">
+    <label class="expense-label">Media Type</label>
+    <div class="memory-check-row">
+      <label><input type="checkbox" name="memRptMedia" value="Photos" checked>Photos</label>
+      <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
+      <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
+      <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text Msg</label>
+      <label><input type="checkbox" name="memRptMedia" value="All">All</label>
+    </div>
+</div>
             <div class="memory-report-bottom-row">
               <div class="expense-field" id="memRptVisibleField">
                 <label class="expense-label" for="memRptVisibleTo">Visible To</label>
@@ -4340,10 +4345,23 @@ mediaChecks.forEach(cb => {
           if(filters.visibleTo==='groups'&&shareKind!=='group')return false;
           if(filters.visibleTo==='favourites'&&shareKind!=='favourites')return false;
           const chosen=filters.mediaTypes||[];
-          if(chosen.length&&!chosen.includes('All')){
-            const has={Photos:countFiles(x.photos)>0,Videos:countFiles(x.videos)>0,'Voice Msg':countFiles(x.voiceMessages)>0,'Text Msg':!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages)};
-            if(!chosen.some(k=>has[k]))return false;
-          }
+
+if(!chosen.includes('All')){
+
+    if(!chosen.length)return false;
+
+    const has={
+        Photos:countFiles(x.photos)>0,
+        Videos:countFiles(x.videos)>0,
+        'Voice Msg':countFiles(x.voiceMessages)>0,
+        'Text Msg':
+            !countFiles(x.photos)&&
+            !countFiles(x.videos)&&
+            !countFiles(x.voiceMessages)
+    };
+
+    if(!chosen.some(k=>has[k]))return false;
+}
           return true;
         });
         const fmtDate=v=>{if(!v||v==='All'||v==='Undated')return v||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return `${d}-${m}-${y}`;}if(/^\d{4}-\d{2}$/.test(v)){const [y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});}return v;};
@@ -4403,11 +4421,12 @@ mediaChecks.forEach(cb => {
           output=table(h,body);
         }else{
           const selectedMedia=filters.mediaTypes||[];
-          const showAllMedia=!selectedMedia.length||selectedMedia.includes('All');
-         const mediaColumns=[
-    {key:'Photos',head:'Photos',kind:'photo',field:'photos'},
-    {key:'Videos',head:'Videos',kind:'video',field:'videos'},
-    {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'}
+const showAllMedia=selectedMedia.includes('All');
+           
+const mediaColumns=[
+  {key:'Photos',head:'Photos',kind:'photo',field:'photos'},
+  {key:'Videos',head:'Videos',kind:'video',field:'videos'},
+  {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'}
 ].filter(m=>showAllMedia||selectedMedia.includes(m.key));
 
 const baseCols=['S.No','Date'];
