@@ -4019,8 +4019,8 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
               <label class="expense-label" for="memRptType">Report Type</label>
               <select id="memRptType"><option value="Abstract" selected>Abstract</option><option value="Detailed">Detailed</option></select>
             </div>
-            <div class="expense-field">
-              <div class="memory-period-label-row">
+           <div class="expense-field" id="memRptPeriodField">
+  <div class="memory-period-label-row">
                 <label class="expense-label" for="memRptPeriod">Report Period</label>
                 <label class="expense-label memory-period-context" id="memRptPeriodContext">Today</label>
               </div>
@@ -4086,6 +4086,11 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
     const type = $('memRptType');
     const period = $('memRptPeriod');
     const periodControls = $('memRptPeriodControls');
+   const periodField = $('memRptPeriodField');
+
+if (customSearch) {
+    periodField.style.display = 'none';
+}
     const periodDisplay = $('memRptPeriodDisplay');
     const periodPicker = $('memRptPeriodPicker');
     const periodContext = $('memRptPeriodContext');
