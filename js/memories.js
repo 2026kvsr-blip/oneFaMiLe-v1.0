@@ -4050,7 +4050,6 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
               <label><input type="checkbox" name="memRptMedia" value="Photos">Photos</label>
               <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
               <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
-              <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text</label>
               <label><input type="checkbox" name="memRptMedia" value="All">All</label>
             </div></div>
             <div class="memory-report-bottom-row">
@@ -4374,25 +4373,85 @@ mediaChecks.forEach(cb => {
         }else{
           const selectedMedia=filters.mediaTypes||[];
           const showAllMedia=!selectedMedia.length||selectedMedia.includes('All');
-          const mediaColumns=[
-            {key:'Photos',head:'Photos',kind:'photo',field:'photos'},
-            {key:'Videos',head:'Videos',kind:'video',field:'videos'},
-            {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'},
-            {key:'Text Msg',head:'Text Message',kind:'text',field:'description'}
-          ].filter(m=>showAllMedia||selectedMedia.includes(m.key));
-          const baseCols=['S.No','Date','Title','Memory Type','Category','Place'];
-          const cols=[...baseCols,...mediaColumns.map(m=>m.head),'Description','Visible To','My Family Group','Created By','Priority','Sensitive'];
-          const h=`<thead><tr>${cols.map(v=>th(v)).join('')}</tr></thead>`;
-          const body=rows.map((x,i)=>{
-            const shareKind=String(x.shareType||'').toLowerCase();
-            const visibleLabel=shareKind==='group'?'My Groups':shareKind==='favourites'?'My Favourites':shareKind==='custom'?'Custom':'Private';
-            const vals=[i+1,fmtDate(dateOf(x)),x.title,x.memoryType,x.category,x.memoryPlace];
-            mediaColumns.forEach(m=>vals.push(m.kind==='text'?esc(x.description||''):mediaCell(x[m.field],m.kind)));
-            vals.push(esc(x.description||''),esc(visibleLabel),esc(x.familyGroupNames||''),esc(x.createdByName||x.createdBy||''),esc(x.priority||'Low'),String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No');
-            return `<tr>${vals.map(v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`).join('')}</tr>`;
-          }).join('');
-          output=table(h,body);
-        }
+         const mediaColumns=[
+    {key:'Photos',head:'Photos',kind:'photo',field:'photos'},
+    {key:'Videos',head:'Videos',kind:'video',field:'videos'},
+    {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'}
+].filter(m=>showAllMedia||selectedMedia.includes(m.key));
+
+const baseCols=['S.No','Date'];
+
+const infoCols=[
+    'Created By',
+    'My Family Group',
+    'Visible To'
+];
+
+const detailCols=[
+    'Title','Memory Type','Category','Place'
+];
+
+const cols=[
+    ...baseCols,
+    ...infoCols,
+    ...detailCols,
+    ...mediaColumns.map(m=>m.head),
+    'Description',
+    'Priority',
+    'Sensitive'
+];
+
+const h=`<thead><tr>${cols.map(v=>th(v)).join('')}</tr></thead>`;
+
+const body=rows.map((x,i)=>{
+
+    const shareKind=String(x.shareType||'').toLowerCase();
+
+    const visibleLabel=
+        shareKind==='group'?'My Groups':
+        shareKind==='favourites'?'My Favourites':
+        shareKind==='custom'?'Custom':'Private';
+
+    const vals=[
+        i+1,
+        fmtDate(dateOf(x)),
+
+        esc(x.createdByName||x.createdBy||''),
+        esc(x.familyGroupNames||''),
+        esc(visibleLabel),
+
+        esc(x.title||''),
+        esc(x.memoryType||''),
+        esc(x.category||''),
+        esc(x.memoryPlace||'')
+    ];
+
+    mediaColumns.forEach(m=>{
+        vals.push(mediaCell(x[m.field],m.kind));
+    });
+
+    vals.push(
+        esc(x.description||''),
+        esc(x.priority||'Low'),
+        String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No'
+    );
+
+    return `<tr>${vals.map((v,index)=>{
+
+        const isDescription=cols[index]==='Description';
+
+        return `<td style="
+            border:1px solid #d2deea;
+            padding:6px 5px;
+            vertical-align:top;
+            ${isDescription?'width:130px;min-width:130px;max-width:130px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;':''}
+        ">${v}</td>`;
+
+    }).join('')}</tr>`;
+
+}).join('');
+
+output=table(h,body);        }
         window.memoryReportData={filters,rows};
         const periodLabel=period.value;
         const reportHeading=`Memories ${filters.reportType} - ${periodLabel}`;
