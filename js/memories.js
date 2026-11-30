@@ -3985,14 +3985,14 @@ function memoryReportsStyleOnce() {
       @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
-      .memory-report-page .memory-custom-grid #memRptFromField {
-    grid-row: 1;
-    grid-column: 1;
+    .memory-report-page .memory-custom-grid #memRptFromField {
+    grid-row: 2 !important;
+    grid-column: 1 !important;
 }
 
 .memory-report-page .memory-custom-grid #memRptToField {
-    grid-row: 1;
-    grid-column: 2;
+    grid-row: 2 !important;
+    grid-column: 2 !important;
 }
 
 .memory-report-page .memory-custom-grid #memRptFrom,
@@ -4438,49 +4438,60 @@ if(!chosen.includes('All')){
           if(!rows.length)groups['No Records']=[];
           const keys=Object.keys(groups).sort((a,b)=>a==='No Records'?1:b==='No Records'?-1:a.localeCompare(b));
           let body='';keys.forEach((k,i)=>{const a=groups[k];let photos=0,videos=0,voices=0,texts=0,myGroups=0,favs=0,low=0,normal=0,high=0,total=a.length;a.forEach(x=>{photos+=countFiles(x.photos);videos+=countFiles(x.videos);voices+=countFiles(x.voiceMessages);if(!countFiles(x.photos)&&!countFiles(x.videos)&&!countFiles(x.voiceMessages))texts++;if(String(x.shareType||'').toLowerCase()==='group')myGroups++;if(String(x.shareType||'').toLowerCase()==='favourites')favs++;const pr=String(x.priority||'Low').toLowerCase();if(pr==='high')high++;else if(pr==='normal'||pr==='medium')normal++;else low++;});body+=`<tr>${td(i+1)}${td(fmtDate(k))}${td(total)}${td(photos)}${td(videos)}${td(voices)}${td(texts)}${td(myGroups)}${td(favs)}${td(low)}${td(normal)}${td(high)}</tr>`;});
-        const totals = {
-    memories: rows.length,
-    photos: 0,
-    videos: 0,
-    voices: 0,
-    texts: 0,
-    groups: 0,
-    favourites: 0,
-    low: 0,
-    normal: 0,
-    high: 0
-};
+      if (rows.length) {
 
-rows.forEach(x => {
-    totals.photos += countFiles(x.photos);
-    totals.videos += countFiles(x.videos);
-    totals.voices += countFiles(x.voiceMessages);
+    const totals = {
+        memories: rows.length,
+        photos: 0,
+        videos: 0,
+        voices: 0,
+        texts: 0,
+        groups: 0,
+        favourites: 0,
+        low: 0,
+        normal: 0,
+        high: 0
+    };
 
-    if (!countFiles(x.photos) && !countFiles(x.videos) && !countFiles(x.voiceMessages)) totals.texts++;
+    rows.forEach(x => {
+        totals.photos += countFiles(x.photos);
+        totals.videos += countFiles(x.videos);
+        totals.voices += countFiles(x.voiceMessages);
 
-    if (String(x.shareType || '').toLowerCase() === 'group') totals.groups++;
-    if (String(x.shareType || '').toLowerCase() === 'favourites') totals.favourites++;
+        if (!countFiles(x.photos) && !countFiles(x.videos) && !countFiles(x.voiceMessages)) totals.texts++;
 
-    const p = String(x.priority || 'Low').toLowerCase();
-    if (p === 'high') totals.high++;
-    else if (p === 'normal' || p === 'medium') totals.normal++;
-    else totals.low++;
-});
+        if (String(x.shareType || '').toLowerCase() === 'group') totals.groups++;
+        if (String(x.shareType || '').toLowerCase() === 'favourites') totals.favourites++;
 
-body += `<tr style="font-weight:700;background:#e5f0fb;">
-    ${td('')}
-    ${td('TOTAL')}
-    ${td(totals.memories)}
-    ${td(totals.photos)}
-    ${td(totals.videos)}
-    ${td(totals.voices)}
-    ${td(totals.texts)}
-    ${td(totals.groups)}
-    ${td(totals.favourites)}
-    ${td(totals.low)}
-    ${td(totals.normal)}
-    ${td(totals.high)}
-</tr>`;
+        const p = String(x.priority || 'Low').toLowerCase();
+        if (p === 'high') totals.high++;
+        else if (p === 'normal' || p === 'medium') totals.normal++;
+        else totals.low++;
+    });
+
+    body += `<tr style="font-weight:700;background:#e5f0fb;">
+        ${td('')}
+        ${td('TOTAL')}
+        ${td(totals.memories)}
+        ${td(totals.photos)}
+        ${td(totals.videos)}
+        ${td(totals.voices)}
+        ${td(totals.texts)}
+        ${td(totals.groups)}
+        ${td(totals.favourites)}
+        ${td(totals.low)}
+        ${td(totals.normal)}
+        ${td(totals.high)}
+    </tr>`;
+
+} else {
+    body = `<tr>
+        <td colspan="12"
+            style="text-align:center;padding:15px;font-weight:600;color:#777;">
+            ---- Nil ----
+        </td>
+    </tr>`;
+}
            const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
         output=table(h,body);
         }else{
