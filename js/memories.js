@@ -4464,13 +4464,17 @@ const h=`<thead><tr>${cols.map(v=>
         shareKind==='group'?'My Groups':
         shareKind==='favourites'?'My Favourites':
         shareKind==='custom'?'Custom':'Private';
+const createdByText = String(x.createdByName || x.createdBy || '').trim();
 
+const createdByCell = createdByText.toLowerCase() === 'my self'
+    ? esc(createdByText)
+    : `<span style="color:#7b2cbf;font-weight:600;">${esc(createdByText)}</span>`;
     const vals=[
         i+1,
         fmtDate(dateOf(x)),
 
-        esc(x.createdByName||x.createdBy||''),
-        esc(x.familyGroupNames||''),
+createdByCell,
+       esc(x.familyGroupNames||''),
         esc(visibleLabel),
 
         esc(x.title||''),
