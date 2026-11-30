@@ -3985,10 +3985,24 @@ function memoryReportsStyleOnce() {
       @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
-      .memory-report-page .memory-custom-grid #memRptFrom{grid-row:1;grid-column:1}
-      .memory-report-page .memory-custom-grid #memRptTo{grid-row:1;grid-column:2}
-      .memory-report-page .memory-custom-grid #memRptFrom,.memory-report-page .memory-custom-grid #memRptTo{height:40px!important;min-height:40px!important;font-size:14px!important}
-      .memory-report-page .memory-custom-grid .expense-field{gap:4px!important}
+      .memory-report-page .memory-custom-grid #memRptFromField {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.memory-report-page .memory-custom-grid #memRptToField {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.memory-report-page .memory-custom-grid #memRptFrom,
+.memory-report-page .memory-custom-grid #memRptTo {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    box-sizing: border-box !important;
+}      .memory-report-page .memory-custom-grid .expense-field{gap:4px!important}
       @media(max-width:600px){.memory-report-page .expense-panel{padding:12px}.memory-report-page .expense-filter-grid{column-gap:8px!important;row-gap:7px!important}.memory-report-page .memory-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.memory-report-page .memory-calendar-day{height:34px}.memory-report-page .memory-period-trigger{font-size:11px}.memory-report-page .memory-report-actions{gap:6px}.memory-report-page .memory-report-actions button{font-size:12px;padding:6px 2px}}
     `;
     document.head.appendChild(style);
@@ -4037,9 +4051,14 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
               </div>
             </div>
             ${customSearch ? `
-              <div class="expense-field"><label class="expense-label" for="memRptFrom">From Date</label><input type="date" id="memRptFrom"></div>
-              <div class="expense-field"><label class="expense-label" for="memRptTo">To Date</label><input type="date" id="memRptTo"></div>
-            ` : ''}
+              <div class="expense-field" id="memRptFromField">
+    <label class="expense-label" for="memRptFrom">From Date</label>
+    <input type="date" id="memRptFrom">
+</div>
+<div class="expense-field" id="memRptToField">
+    <label class="expense-label" for="memRptTo">To Date</label>
+    <input type="date" id="memRptTo">
+</div>            ` : ''}
             <div class="expense-field"><label class="expense-label" for="memRptTitle">Title</label><input type="search" id="memRptTitle" placeholder="Search Title"></div>
             <div class="expense-field"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
@@ -4463,25 +4482,7 @@ body += `<tr style="font-weight:700;background:#e5f0fb;">
     ${td(totals.high)}
 </tr>`;
            const h=`<thead><tr>${th('S.No','rowspan="2"')}${th('Date / Period','rowspan="2"')}${th('Total Memories','rowspan="2"')}${th('Total Documents','colspan="4"')}${th('Total In','colspan="2"')}${th('Priority','colspan="3"')}</tr><tr>${['Photos','Videos','Voice','Text Msgs','My Groups','My Favourites','Low','Normal','High'].map(v=>th(v)).join('')}</tr></thead>`;
-         const totalPhotos = rows.reduce((s,x) => s + countFiles(x.photos), 0);
-const totalVideos = rows.reduce((s,x) => s + countFiles(x.videos), 0);
-const totalVoices = rows.reduce((s,x) => s + countFiles(x.voiceMessages), 0);
-
-const totalVals = cols.map(col => {
-    if (col === 'Date') return 'TOTAL';
-    if (col === 'Photos') return totalPhotos;
-    if (col === 'Videos') return totalVideos;
-    if (col === 'Voice') return totalVoices;
-    if (col === 'Title') return `${rows.length} Memories`;
-    return '';
-});
-
-const totalRow = `<tr style="font-weight:700;background:#e5f0fb;">
-    ${totalVals.map(v => td(v)).join('')}
-</tr>`;
-
-const finalBody = body + totalRow;
-output=table(h,finalBody);
+        output=table(h,body);
         }else{
           const selectedMedia=filters.mediaTypes||[];
 const showAllMedia=selectedMedia.includes('All');
@@ -4594,15 +4595,61 @@ return `<td style="
     }).join('')}</tr>`;
 
 }).join('');
-const finalBody = body || `
-    <tr>
-        <td colspan="${cols.length}"
-            style="text-align:center;padding:15px;font-weight:600;color:#777;">
-            ---- Nil ----
-        </td>
-    </tr>
-`;
-output=table(h,finalBody);
+           
+
+let finalBody = '';
+
+if (rows.length) {
+
+    const totalPhotos = rows.reduce(
+        (s, x) => s + countFiles(x.photos), 0
+    );
+
+    const totalVideos = rows.reduce(
+        (s, x) => s + countFiles(x.videos), 0
+    );
+
+    const totalVoices = rows.reduce(
+        (s, x) => s + countFiles(x.voiceMessages), 0
+    );
+
+    const totalVals = cols.map(col => {
+
+        if (col === 'Date') return 'TOTAL';
+
+        if (col === 'Title') return `${rows.length} Memories`;
+
+        if (col === 'Photos') return totalPhotos;
+
+        if (col === 'Videos') return totalVideos;
+
+        if (col === 'Voice') return totalVoices;
+
+        return '';
+    });
+
+    const totalRow = `<tr style="
+        font-weight:700;
+        background:#e5f0fb;
+    ">
+        ${totalVals.map(v => td(v)).join('')}
+    </tr>`;
+
+    finalBody = body + totalRow;
+
+} else {
+
+    finalBody = `
+        <tr>
+            <td colspan="${cols.length}"
+                style="text-align:center;padding:15px;font-weight:600;color:#777;">
+                ---- Nil ----
+            </td>
+        </tr>
+    `;
+}
+
+output = table(h, finalBody);
         }
         window.memoryReportData={filters,rows};
         let periodLabel = period.value;
