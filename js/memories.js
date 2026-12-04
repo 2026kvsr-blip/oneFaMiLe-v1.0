@@ -1888,8 +1888,69 @@ try {
                         );
                     }
                 }
+
 closeProcessing();
-             window.memoryFavouritesDataCache = null;
+
+// Clear old Favourite List cache
+window.memoryFavouritesDataCache = null;
+window.memoryFavouritesDataPromise = null;
+
+// Reload Favourite Lists from server
+try {
+    const refreshParams = new URLSearchParams({
+        action: 'getMemoryFavourites',
+        sessionToken: token
+    });
+
+    const refreshResponse = await fetch(MEMORY_API, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: refreshParams
+    });
+
+    const refreshResult = await refreshResponse.json();
+
+    if (refreshResult.status === 'success') {
+        const freshLists = refreshResult.lists || [];
+
+        window.memoryFavouritesDataCache = freshLists;
+
+        // Update only the Favourite List just modified
+        const updatedList = freshLists.find(
+            list =>
+                String(list.favouriteListId) ===
+                String(item.favouriteListId)
+        );
+
+        if (updatedList) {
+            item.groups = updatedList.groups || [];
+
+            const listId = String(item.favouriteListId);
+
+            // Preserve selection and refresh its members
+            if (selectedFavouriteListIds.has(listId)) {
+                selectedFavouriteMembers[listId] = [];
+
+                (item.groups || []).forEach(group => {
+                    (group.members || []).forEach(member => {
+                        selectedFavouriteMembers[listId].push({
+                            familyId: String(group.familyId),
+                            userId: String(member.userId)
+                        });
+                    });
+                });
+            }
+        }
+    }
+} catch (refreshError) {
+    console.error(
+        'Favourite selection refresh failed:',
+        refreshError
+    );
+}
+
 window.memoryFavouritesDataPromise = null;
 
 overlay.remove();
