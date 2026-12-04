@@ -1334,13 +1334,10 @@ checkbox.checked = !!selectedFavouriteMembers[
     String(item.favouriteListId)
 ];
           checkbox.addEventListener('change', function() {
-
     const listId = String(item.favouriteListId);
-
     if (checkbox.checked) {
-
+       selectedFavouriteListIds.add(listId);
         selectedFavouriteMembers[listId] = [];
-
         (item.groups || []).forEach(group => {
             (group.members || []).forEach(member => {
                 selectedFavouriteMembers[listId].push({
@@ -1352,6 +1349,7 @@ checkbox.checked = !!selectedFavouriteMembers[
 
     } else {
         delete selectedFavouriteMembers[listId];
+       selectedFavouriteListIds.delete(listId);
     }
 
     if (openFavouriteMembers) {
