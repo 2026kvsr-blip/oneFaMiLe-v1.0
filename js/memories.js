@@ -2745,7 +2745,7 @@ saveBtn.textContent = 'Adding Memory...';
         // PHOTOS: Send compressed photos to Apps Script
 if (selectedMemoryPhotos.length > 0) {
 
-    saveBtn.textContent = 'Preparing Photos...';
+    saveBtn.textContent = 'Adding Memory...';
 
     const photoFiles = selectedMemoryPhotos.slice(0, 2);
 
