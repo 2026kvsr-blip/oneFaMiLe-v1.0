@@ -1331,12 +1331,31 @@ membersBox.style.cssText =
     'display:none; padding:8px 25px; margin-bottom:8px;';
 let showFavouriteMembersByMenu = false;
 checkbox.addEventListener('change', function() {
+
+    const listId = String(item.favouriteListId);
+
+    if (checkbox.checked) {
+
+        selectedFavouriteMembers[listId] = [];
+
+        (item.groups || []).forEach(group => {
+            (group.members || []).forEach(member => {
+                selectedFavouriteMembers[listId].push({
+                    familyId: String(group.familyId),
+                    userId: String(member.userId)
+                });
+            });
+        });
+
+    } else {
+        delete selectedFavouriteMembers[listId];
+    }
+
     if (openFavouriteMembers) {
         openFavouriteMembers.box.style.display = 'none';
         openFavouriteMembers = null;
     }
 });
-
 
 function showFavouriteMembers() {
 
@@ -2580,34 +2599,57 @@ if (['group', 'custom'].includes(selectedMemoryShareType)) {
         return;
     }
 }
+
 if (selectedMemoryShareType === 'favourites') {
 
-    Object.values(selectedFavouriteMembers).flat().forEach(member => {
+    // Check whether at least one Favourite List is selected
+    if (selectedFavouriteListIds.size === 0) {
+        showMemoryMessage(
+            'Select Favourite',
+            'Please select at least one Favourite.'
+        );
+        return;
+    }
+
+    // Collect members from all selected Favourite Lists
+    const selectedMembers = [];
+
+    selectedFavouriteListIds.forEach(listId => {
+        const members = selectedFavouriteMembers[listId] || [];
+        selectedMembers.push(...members);
+    });
+
+    // Check whether selected Favourite Lists contain members
+    if (selectedMembers.length === 0) {
+        showMemoryMessage(
+            'Empty Favourite',
+            'Selected Favourite List is empty.'
+        );
+        return;
+    }
+
+    // Add selected members to shareSelection
+    selectedMembers.forEach(member => {
 
         let group = shareSelection.find(
-            item => item.familyId === member.familyId
+            item => String(item.familyId) === String(member.familyId)
         );
 
         if (!group) {
             group = {
-                familyId: member.familyId,
+                familyId: String(member.familyId),
                 userIds: []
             };
             shareSelection.push(group);
         }
 
-        if (!group.userIds.includes(member.userId)) {
-            group.userIds.push(member.userId);
+        if (!group.userIds.some(
+            id => String(id) === String(member.userId)
+        )) {
+            group.userIds.push(String(member.userId));
         }
-    });
 
-    if (!shareSelection.length) {
-        showMemoryMessage(
-            'Select Members',
-            'Please select at least one member from Favourite Lists.'
-        );
-        return;
-    }
+    });
 }
         const title =
             document.getElementById('memoryTitle').value.trim();
