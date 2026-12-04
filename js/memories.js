@@ -1889,7 +1889,6 @@ try {
                     }
                 }
 
-closeProcessing();
 
 // Clear old Favourite List cache
 window.memoryFavouritesDataCache = null;
@@ -1952,6 +1951,7 @@ try {
 }
 
 window.memoryFavouritesDataPromise = null;
+closeProcessing();
 
 overlay.remove();
 // Close existing My Favourites window
