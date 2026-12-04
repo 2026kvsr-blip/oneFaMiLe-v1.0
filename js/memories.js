@@ -2302,6 +2302,7 @@ document.addEventListener('click', function(event) {
     }
 });
 let selectedFavouriteMembers = {};
+let selectedFavouriteListIds = new Set();
 let selectedMemoryShareType = '';
 let memoryShareOptionsLoaded = false;
 let memoryShareGroupsData = [];
