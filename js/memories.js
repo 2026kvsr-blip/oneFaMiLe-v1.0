@@ -2680,8 +2680,7 @@ shareSelection: JSON.stringify(shareSelection)
         });
 
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
-
+saveBtn.textContent = 'Adding Memory...';
         // PHOTOS: upload directly from the browser to Google Drive in parallel.
         const photoUploadStart = performance.now();
         if (selectedMemoryPhotos.length > 0) {
@@ -2698,8 +2697,7 @@ shareSelection: JSON.stringify(shareSelection)
                 throw new Error('Google Drive folder ID is missing.');
             }
 
-            saveBtn.textContent = 'Uploading Photos...';
-
+saveBtn.textContent = 'Adding Memory...';
             const photoUrls = await Promise.all(
                 selectedMemoryPhotos.slice(0, 2).map((photo, index) => {
                     const originalFile = photo.file;
@@ -3296,8 +3294,8 @@ const googleTokenClient = google.accounts.oauth2.initTokenClient({
     return;
   }
 
-  googleTokenClient.requestAccessToken();
-} 
+googleTokenClient.requestAccessToken({ prompt: '' });
+  } 
 
 async function uploadMemoryVideoToDrive(file) {
     if (!googleAccessToken) {
@@ -4652,8 +4650,8 @@ const vals=[
     createdByCell,
     esc(x.familyGroupNames||''),
     esc(visibleLabel),
-    `${esc(x.title||'')}<br><span style="color:#2463a0;font-size:11px;font-weight:600;">${esc(periodText)}</span>`,
-    esc(x.memoryType||''),
+esc(x.title || ''),
+   esc(x.memoryType||''),
     esc(x.category||''),
     esc(x.memoryPlace||'')
 ];
