@@ -2742,49 +2742,34 @@ shareSelection: JSON.stringify(shareSelection)
 
         saveBtn.disabled = true;
 saveBtn.textContent = 'Adding Memory...';
-        // PHOTOS: upload directly from the browser to Google Drive in parallel.
-        const photoUploadStart = performance.now();
-        if (selectedMemoryPhotos.length > 0) {
-            if (!googleAccessToken) {
-                connectGoogleDrive();
-                showMemoryMessage(
-                    'Google Drive Permission',
-                    'Please allow Google Drive access. After permission is granted, tap Save again.'
-                );
-                return;
-            }
+        // PHOTOS: Send compressed photos to Apps Script
+if (selectedMemoryPhotos.length > 0) {
 
-            if (!GOOGLE_DRIVE_FOLDER_ID) {
-                throw new Error('Google Drive folder ID is missing.');
-            }
+    saveBtn.textContent = 'Preparing Photos...';
 
-saveBtn.textContent = 'Adding Memory...';
-            const photoUrls = await Promise.all(
-                selectedMemoryPhotos.slice(0, 2).map((photo, index) => {
-                    const originalFile = photo.file;
-                    const extension =
-                        originalFile.type === 'image/png' ? '.png' :
-                        originalFile.type === 'image/webp' ? '.webp' : '.jpg';
-                    const uploadFile = new File(
-                        [originalFile],
-                        'MemoryPhoto_' + Date.now() + '_' + (index + 1) + extension,
-                        { type: originalFile.type }
-                    );
-                    return uploadMemoryVideoToDrive(uploadFile);
-                })
+    const photoFiles = selectedMemoryPhotos.slice(0, 2);
+
+    for (let i = 0; i < photoFiles.length; i++) {
+
+        const photoFile = photoFiles[i].file;
+
+        const photoData = await new Promise((resolve, reject) => {
+
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(
+                new Error('Unable to read Photo ' + (i + 1))
             );
 
-            photoUrls.forEach((url, index) => {
-                body.append('photo' + (index + 1) + 'Url', url);
-            });
+            reader.readAsDataURL(photoFile);
+        });
 
-            console.log('Direct photo upload count:', photoUrls.length);
-            console.log(
-                'Direct photo upload time:',
-                ((performance.now() - photoUploadStart) / 1000).toFixed(2),
-                'seconds'
-            );
-        }
+        body.append('photo' + (i + 1) + 'Data', photoData);
+    }
+
+    console.log('Compressed photos prepared:', photoFiles.length);
+}
 
         // VIDEOS: retain the existing upload flow.
         if (selectedMemoryVideos.length > 0) {
