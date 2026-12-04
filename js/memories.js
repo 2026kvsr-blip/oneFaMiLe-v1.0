@@ -2794,6 +2794,27 @@ if (selectedMemoryPhotos.length > 0) {
                 body.append('video' + (i + 1) + 'Url', videoUrl);
             }
         }
+       // VOICE MESSAGE: Prepare recorded voice for Apps Script
+if (selectedMemoryVoices.length > 0) {
+    saveBtn.textContent = 'Preparing Voice Message...';
+
+    const voiceFile = selectedMemoryVoices[0].file;
+
+    const voiceData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(
+            new Error('Unable to read Voice Message.')
+        );
+
+        reader.readAsDataURL(voiceFile);
+    });
+
+    body.append('voice1Data', voiceData);
+
+    console.log('Voice Message prepared:', voiceFile.size, 'bytes');
+}
         const response = await fetch(MEMORY_API, {
             method: 'POST',
             headers: {
