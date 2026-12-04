@@ -1330,7 +1330,10 @@ const membersBox = document.createElement('div');
 membersBox.style.cssText =
     'display:none; padding:8px 25px; margin-bottom:8px;';
 let showFavouriteMembersByMenu = false;
-checkbox.addEventListener('change', function() {
+checkbox.checked = !!selectedFavouriteMembers[
+    String(item.favouriteListId)
+];
+          checkbox.addEventListener('change', function() {
 
     const listId = String(item.favouriteListId);
 
