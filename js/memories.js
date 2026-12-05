@@ -2775,7 +2775,6 @@ if (selectedMemoryShareType === 'favourites') {
            shareType: selectedMemoryShareType,
 shareSelection: JSON.stringify(shareSelection),
 favouriteDetails: JSON.stringify(favouriteDetails)
-favouriteDetails: JSON.stringify(favouriteDetails)
         });
 
         saveBtn.disabled = true;
