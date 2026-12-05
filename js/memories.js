@@ -1700,6 +1700,7 @@ async function showTrustedMembersFavourite3() {
     await loadTrustedMembers();
 }
 
+          
 function showFavouriteMembers() {
 if (Number(item.sortOrder) === 3) {
     showTrustedMembersFavourite3();
