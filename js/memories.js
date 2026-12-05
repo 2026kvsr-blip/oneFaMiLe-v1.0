@@ -4710,12 +4710,17 @@ const favouriteListNames = favouriteDetails
     .filter(Boolean)
     .join(', ');
 const favouriteMemberNames = favouriteDetails
-    .flatMap(item => (item.members || [])
-        .map(member => String(member.memberName || '').trim()))
-    .filter(Boolean)
+    .flatMap(item =>
+        Array.isArray(item.members)
+            ? item.members.map(member =>
+                String(member.memberName || '').trim()
+            )
+            : []
+    )
+    .filter(name => name !== '')
     .filter((name, index, arr) => arr.indexOf(name) === index)
     .join(', ');
-const visibleLabel =
+              const visibleLabel =
     shareKind === 'group' ? 'My Groups' :
     shareKind === 'favourites' ? (favouriteListNames || 'My Favourites') :
     shareKind === 'custom' ? 'Custom' : 'Private';
