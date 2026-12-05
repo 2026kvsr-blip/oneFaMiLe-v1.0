@@ -151,6 +151,7 @@ align-items: stretch !important;
             padding-bottom: 30px !important;
         }
 
+       
         .memory-page.memory-form-view #memoryForm .expense-actions {
             position: fixed !important;
             left: 50% !important;
@@ -896,6 +897,30 @@ margin-bottom: 5px;
     filter: brightness(0.82) !important;
     box-shadow: inset 0 2px 5px rgba(0,0,0,0.18) !important;
 }
+.memory-page .memory-mandatory-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: clamp(8px, 2.5vw, 11px);
+    line-height: 1.3;
+    margin: 6px 0 10px;
+}
+
+.memory-page .mandatory-red {
+    color: red;
+    font-weight: 700;
+}
+
+.memory-page .mandatory-green {
+    color: #2e8b57;
+    font-weight: 700;
+    margin-left: 5px;
+}
     `;
 
 
@@ -1133,6 +1158,10 @@ id="clearMemoryVoices" style="display:none;">Clear</button>
             <option value="Sensitive">Sensitive</option>
         </select>
     </div>
+</div>
+<div class="memory-mandatory-note">
+    <span class="mandatory-red">*</span> All fields are mandatory
+    <span class="mandatory-green">★</span> Select at least one field
 </div>
 
                     <div class="expense-actions">
