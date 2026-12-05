@@ -167,8 +167,8 @@ align-items: stretch !important;
             box-shadow: 0 -3px 12px rgba(45,82,116,.12) !important;
             z-index: 99999 !important;
             display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            align-items: stretch !important;
+grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+align-items: stretch !important;
             gap: 8px !important;
         }
 
@@ -1170,18 +1170,20 @@ id="clearMemoryVoices" style="display:none;">Clear</button>
     <span class="mandatory-green">★</span> Select at least one field
 </div>
 
-                    <div class="expense-actions">
-                       <button type="button" class="expense-primary"
-    id="memorySaveBtn" disabled>Save</button>
+                   <div class="expense-actions">
+    <button type="button" class="expense-primary"
+        id="memorySaveBtn" disabled>Save</button>
 
-                        <button type="reset" class="expense-secondary">
-                            Reset
-                        </button>
+    <button type="reset" class="expense-secondary">
+        Reset
+    </button>
 
-                        <button type="button" class="expense-secondary"
-                            id="memoryBackBtn">← Back</button>
-                    </div>
+    <button type="button" class="expense-secondary"
+        id="memoryBackBtn">← Back</button>
 
+    <button type="button" class="expense-secondary"
+        id="memoryHomeBtn">⌂ Home</button>
+</div>
                 </form>
             </div>
         </div>
@@ -1201,6 +1203,11 @@ memoryDateInput.max = localToday;
     document.getElementById("memoryBackBtn").onclick = () => {
         memoriesBtn.click();
     };
+   document.getElementById('memoryHomeBtn').onclick = () => {
+    if (typeof showHome === 'function') {
+        showHome();
+    }
+};
    const shareTypeOptions = document.querySelectorAll('input[name="memoryShareType"]');
 const sharePicker = document.getElementById('memorySharePicker');
 const shareGroupsContainer = document.getElementById('memoryShareGroups');
@@ -2418,8 +2425,9 @@ let memoryShareGroupsData = [];
     // Favourites: Favourite List ఆధారంగా access
     // Custom: individual members ఎంపిక
 
-favouritesPanel.hidden = selectedMemoryShareType !== 'favourites';
-
+// Favourite Members panel form కింద కనిపించకూడదు.
+// Favourite selection My Favourite List popup ద్వారానే జరుగుతుంది.
+favouritesPanel.hidden = true;
     // Shared memories cannot be marked Sensitive.
     if (selectedMemoryShareType && memoryPrivacySelect.value === 'Sensitive') {
         memoryPrivacySelect.value = 'Normal';
@@ -2595,14 +2603,15 @@ if (!['group', 'custom'].includes(option.value)) {
     // Selecting Sensitive clears the existing Family Sharing selections.
     memoryPrivacySelect.addEventListener('change', () => {
         if (memoryPrivacySelect.value === 'Sensitive') {
-            shareTypeOptions.forEach(option => {
-                option.checked = false;
-            });
+           shareTypeOptions.forEach(option => {
+    option.checked = false;
+});
 
-            selectedMemoryShareType = '';
-            updateMemoryVisibilityControls();
+document.getElementById('memoryShareNone').checked = true;
 
-            shareGroupsContainer.querySelectorAll('input[type="checkbox"]')
+selectedMemoryShareType = '';
+updateMemoryVisibilityControls();
+           shareGroupsContainer.querySelectorAll('input[type="checkbox"]')
                 .forEach(cb => cb.checked = false);
 
             shareGroupsContainer.querySelectorAll('.memory-share-members')
@@ -2839,11 +2848,11 @@ favouriteDetails: JSON.stringify(favouriteDetails)
         });
 
         saveBtn.disabled = true;
-saveBtn.textContent = 'Adding Memory...';
+saveBtn.textContent = 'Saving...';
         // PHOTOS: Send compressed photos to Apps Script
 if (selectedMemoryPhotos.length > 0) {
 
-    saveBtn.textContent = 'Adding Memory...';
+    saveBtn.textContent = 'Saving...';
 
     const photoFiles = selectedMemoryPhotos.slice(0, 2);
 
@@ -2884,8 +2893,7 @@ if (selectedMemoryPhotos.length > 0) {
                 throw new Error('Google Drive folder ID is missing.');
             }
 
-            saveBtn.textContent = 'Uploading Videos...';
-
+saveBtn.textContent = 'Saving...';
             for (let i = 0; i < selectedMemoryVideos.length; i++) {
                 const videoFile = selectedMemoryVideos[i].file;
                 const videoUrl = await uploadMemoryVideoToDrive(videoFile);
@@ -2894,8 +2902,7 @@ if (selectedMemoryPhotos.length > 0) {
         }
        // VOICE MESSAGE: Prepare recorded voice for Apps Script
 if (selectedMemoryVoices.length > 0) {
-    saveBtn.textContent = 'Preparing Voice Message...';
-
+saveBtn.textContent = 'Saving...';
     const voiceFile = selectedMemoryVoices[0].file;
 
     const voiceData = await new Promise((resolve, reject) => {
