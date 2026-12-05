@@ -1436,7 +1436,7 @@ async function showTrustedMembersFavourite3() {
     const popupHeading = document.createElement('strong');
     popupHeading.textContent = 'Favourite (Trusted Members)';
 popupHeading.style.cssText =
-    'font-size:17px;font-weight:700;color:#8B5CF6;display:block;text-align:center;width:100%;';
+    'font-size:17px;font-weight:700;color:#2878C8;display:block;text-align:center;width:100%;';
 
     const importBtn = document.createElement('button');
     importBtn.type = 'button';
@@ -1458,10 +1458,10 @@ actionRow.style.cssText =
 
 registeredFilterBtn.textContent = 'Show registered Members only';
 registeredFilterBtn.style.cssText =
-    'padding:7px 0;background:transparent;color:#8B5CF6;border:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left;';
+    'padding:7px 0;background:transparent;color:#2878C8;border:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left;';
 
 importBtn.style.cssText =
-    'padding:7px 15px;background:#8B5CF6;color:#FFFFFF;border:0;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;';
+    'padding:7px 15px;background:#2878C8;color:#FFFFFF;border:0;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;';
 
 actionRow.append(registeredFilterBtn, importBtn);
 
@@ -1530,7 +1530,7 @@ visibleMembers.forEach((item, index) => {
                     : item;
 
                 const registered = member.isRegistered === true;
-const textColor = registered ? '#8B5CF6' : '#999999';
+const textColor = registered ? '#2878C8' : '#999999';
                 const memberRow = document.createElement('div');
                 memberRow.style.cssText =
                     'display:flex;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid #eeeeee;';
@@ -1660,12 +1660,12 @@ registeredFilterBtn.onclick = async function() {
             <div style="display:flex;justify-content:center;gap:12px;margin-top:20px;">
 
     <button type="button" id="confirmFavourite3Import"
-        style="padding:9px 18px;background:#8B5CF6;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:120px;">
+        style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:120px;">
         Confirm Import
     </button>
 
     <button type="button" id="cancelFavourite3Import"
-style="padding:9px 18px;background:#8B5CF6;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;"
+style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;"
 Cancel
     </button>
 
