@@ -1435,8 +1435,8 @@ async function showTrustedMembersFavourite3() {
 
     const popupHeading = document.createElement('strong');
     popupHeading.textContent = 'Favourite (Trusted Members)';
-  popupHeading.style.cssText =
-    'font-size:17px;font-weight:700;color:#6D28D9;display:block;';
+popupHeading.style.cssText =
+    'font-size:17px;font-weight:700;color:#7C3AED;display:block;text-align:center;width:100%;';
 
     const importBtn = document.createElement('button');
     importBtn.type = 'button';
@@ -1661,13 +1661,13 @@ registeredFilterBtn.onclick = async function() {
             <div style="display:flex;justify-content:center;gap:12px;margin-top:20px;">
 
     <button type="button" id="confirmFavourite3Import"
-        style="padding:9px 18px;background:#6D28D9;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:120px;">
+        style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:120px;">
         Confirm Import
     </button>
 
     <button type="button" id="cancelFavourite3Import"
-        style="padding:9px 18px;background:#E5E7EB;color:#374151;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;">
-        Cancel
+style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;"
+Cancel
     </button>
 
 </div>
