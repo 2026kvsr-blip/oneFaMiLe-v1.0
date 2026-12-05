@@ -2964,7 +2964,7 @@ document.getElementById('memoryForm').reset();
             error.message || 'Unable to save Memory.'
         );
 
-   finally {
+    } finally {
     setMemoryBusy(false);
     saveBtn.textContent = 'Save';
 }
