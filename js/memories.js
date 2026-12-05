@@ -780,7 +780,6 @@ color: #2d5274 !important;
     right: 8px;
         top: 50%;
     transform: translateY(-50%);
-    bottom: 7px;
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
@@ -2625,11 +2624,12 @@ updateMemoryVisibilityControls();
 
         // మూడు Sharing Options‌ను Unselect చేయడం
         shareTypeOptions.forEach(option => {
-            option.checked = false;
-        });
+    option.checked = false;
+});
 
-        selectedMemoryShareType = '';
+document.getElementById('memoryShareNone').checked = true;
 
+selectedMemoryShareType = '';
         // Restore requested defaults after form reset.
         document.getElementById('memoryPriority').value = 'Low';
         memoryPrivacySelect.value = 'Normal';
