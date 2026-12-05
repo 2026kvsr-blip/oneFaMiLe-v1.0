@@ -1370,6 +1370,7 @@ let openFavouriteMenu = null;
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
+          const isTrustedFavourite3 = Number(item.sortOrder) === 3;
 const membersBox = document.createElement('div');
 membersBox.style.cssText =
     'display:none; padding:8px 25px; margin-bottom:8px;';
@@ -1402,8 +1403,308 @@ checkbox.checked = !!selectedFavouriteMembers[
     }
 });
 
-function showFavouriteMembers() {
+async function showTrustedMembersFavourite3() {
 
+    const family = (() => {
+        try {
+            return JSON.parse(
+                localStorage.getItem('currentFamily') || '{}'
+            );
+        } catch (_) {
+            return {};
+        }
+    })();
+
+    const familyId = String(family.familyId || '');
+
+    if (!familyId) {
+        showMemoryMessage('Error', 'Family ID not found.');
+        return;
+    }
+
+    const listOverlay = document.createElement('div');
+    listOverlay.className = 'memory-delete-overlay';
+
+    const listPopup = document.createElement('div');
+    listPopup.className =
+        'memory-delete-box memory-favourite-popup';
+
+    const header = document.createElement('div');
+    header.style.cssText =
+        'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;';
+
+    const popupHeading = document.createElement('strong');
+    popupHeading.textContent = 'Favourite (Trusted Members)';
+    popupHeading.style.cssText =
+        'font-size:15px;color:#2A6EB0;flex:1;';
+
+    const importBtn = document.createElement('button');
+    importBtn.type = 'button';
+    importBtn.textContent = 'Import';
+    importBtn.style.cssText =
+        'padding:7px 12px;background:#2A6EB0;color:white;border:0;border-radius:6px;cursor:pointer;';
+
+    header.append(popupHeading, importBtn);
+
+    const listBox = document.createElement('div');
+    listBox.style.cssText =
+        'max-height:55vh;overflow-y:auto;';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = 'Close';
+    closeBtn.className = 'memory-favourite-close-btn';
+    closeBtn.onclick = () => listOverlay.remove();
+
+    listPopup.append(header, listBox, closeBtn);
+    listOverlay.appendChild(listPopup);
+    document.body.appendChild(listOverlay);
+
+    async function loadTrustedMembers() {
+
+        listBox.textContent = 'Loading Trusted Members...';
+
+        const params = new URLSearchParams({
+            action: 'getTrustedMembers',
+            sessionToken: token,
+            familyId: familyId
+        });
+
+        try {
+            const response = await fetch(MEMORY_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params
+            });
+
+            const result = await response.json();
+
+            if (result.status !== 'success') {
+                throw new Error(
+                    result.message || 'Unable to load Trusted Members.'
+                );
+            }
+
+            const members = Array.isArray(result.trustedMembers)
+                ? result.trustedMembers
+                : [];
+
+            listBox.replaceChildren();
+
+            if (!members.length) {
+                listBox.textContent = 'No Trusted Members added.';
+                return;
+            }
+
+            members.forEach((item, index) => {
+
+                const member = typeof item === 'string'
+                    ? { name: '', mobile: item, isRegistered: false }
+                    : item;
+
+                const registered = member.isRegistered === true;
+                const textColor = registered ? '#2A6EB0' : '#999999';
+
+                const memberRow = document.createElement('div');
+                memberRow.style.cssText =
+                    'display:flex;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid #eeeeee;';
+
+                const serial = document.createElement('span');
+                serial.textContent = (index + 1) + '.';
+                serial.style.cssText =
+                    'width:22px;color:#777;text-align:right;';
+
+                const details = document.createElement('div');
+                details.style.cssText =
+                    'flex:1;min-width:0;';
+
+                const memberName = document.createElement('div');
+                memberName.textContent = member.name || '';
+                memberName.style.cssText =
+                    `font-size:14px;font-weight:600;color:${textColor};`;
+
+                const mobile = document.createElement('div');
+                mobile.textContent = member.mobile || '';
+                mobile.style.cssText =
+                    `font-size:13px;color:${textColor};margin-top:3px;`;
+
+                details.append(memberName, mobile);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.textContent = '×';
+                deleteBtn.title = 'Delete Trusted Member';
+                deleteBtn.style.cssText =
+                    'width:30px;height:30px;border:0;background:transparent;color:#d93025;font-size:23px;cursor:pointer;';
+
+                deleteBtn.onclick = async function() {
+
+                    const confirmed = await showFavouriteConfirm(
+                        'Delete this Trusted Member?'
+                    );
+
+                    if (!confirmed) return;
+
+                    deleteBtn.disabled = true;
+
+                    const closeProcessing = showFavouriteProcessing(
+                        'Deleting Trusted Member... Please wait.'
+                    );
+
+                    try {
+                        const deleteParams = new URLSearchParams({
+                            action: 'removeTrustedMember',
+                            sessionToken: token,
+                            familyId: familyId,
+                            mobile: String(member.mobile || '')
+                        });
+
+                        const deleteResponse = await fetch(MEMORY_API, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded'
+                            },
+                            body: deleteParams
+                        });
+
+                        const deleteResult = await deleteResponse.json();
+
+                        if (deleteResult.status !== 'success') {
+                            throw new Error(
+                                deleteResult.message || 'Delete failed.'
+                            );
+                        }
+
+                        closeProcessing();
+                        showMemoryMessage(
+                            'Success',
+                            'Trusted Member deleted successfully.'
+                        );
+
+                        await loadTrustedMembers();
+
+                    } catch (error) {
+                        closeProcessing();
+                        deleteBtn.disabled = false;
+                        showMemoryMessage('Error', error.message);
+                    }
+                };
+
+                memberRow.append(serial, details, deleteBtn);
+                listBox.appendChild(memberRow);
+            });
+
+        } catch (error) {
+            listBox.textContent = 'Unable to load Trusted Members.';
+            showMemoryMessage('Error', error.message);
+        }
+    }
+
+    importBtn.onclick = function() {
+
+        const dialog = document.createElement('div');
+        dialog.className = 'memory-delete-overlay';
+
+        const dialogBox = document.createElement('div');
+        dialogBox.className =
+            'memory-delete-box memory-favourite-popup';
+
+        dialogBox.innerHTML = `
+            <h3>Import Existing Members</h3>
+            <p>Select Import Mode:</p>
+
+            <label style="display:block;margin:12px 0;text-align:left;">
+                <input type="radio" name="trustedImportMode" value="skip" checked>
+                <b>SKIP</b> — Keep existing details unchanged
+            </label>
+
+            <label style="display:block;margin:12px 0 18px;text-align:left;">
+                <input type="radio" name="trustedImportMode" value="override">
+                <b>OVERRIDE</b> — Replace existing details
+            </label>
+
+            <div style="display:flex;gap:10px;">
+                <button type="button" id="confirmFavourite3Import">Confirm Import</button>
+                <button type="button" id="cancelFavourite3Import">Cancel</button>
+            </div>
+        `;
+
+        dialog.appendChild(dialogBox);
+        document.body.appendChild(dialog);
+
+        dialog.querySelector('#cancelFavourite3Import').onclick =
+            () => dialog.remove();
+
+        dialog.querySelector('#confirmFavourite3Import').onclick =
+            async function() {
+
+                const mode = dialog.querySelector(
+                    'input[name="trustedImportMode"]:checked'
+                ).value;
+
+                const confirmBtn = this;
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Importing...';
+
+                const closeProcessing = showFavouriteProcessing(
+                    'Importing Trusted Members... Please wait.'
+                );
+
+                try {
+                    const importParams = new URLSearchParams({
+                        action: 'importExistingTrustedMembers',
+                        sessionToken: token,
+                        familyId: familyId,
+                        mode: mode
+                    });
+
+                    const response = await fetch(MEMORY_API, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: importParams
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status !== 'success') {
+                        throw new Error(
+                            result.message || 'Import failed.'
+                        );
+                    }
+
+                    dialog.remove();
+                    closeProcessing();
+
+                    showMemoryMessage(
+                        'Import Completed',
+                        'Added: ' + result.added +
+                        ' | Updated: ' + result.updated +
+                        ' | Skipped: ' + result.skipped
+                    );
+
+                    await loadTrustedMembers();
+
+                } catch (error) {
+                    closeProcessing();
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Confirm Import';
+                    showMemoryMessage('Error', error.message);
+                }
+            };
+    };
+
+    await loadTrustedMembers();
+}
+
+function showFavouriteMembers() {
+if (Number(item.sortOrder) === 3) {
+    showTrustedMembersFavourite3();
+    return;
+}
     // Previous open list close
     if (openFavouriteMembers) {
         openFavouriteMembers.box.style.display = 'none';
@@ -1619,8 +1920,10 @@ openFavouriteMembers = {
 
 
     const name = document.createElement('div');
-    name.textContent = item.listName || '';
-            name.style.cssText =
+name.textContent = isTrustedFavourite3
+    ? 'Favourite (Trusted Members)'
+    : (item.listName || '');
+          name.style.cssText =
                 'padding:12px 8px; margin:6px 0; cursor:pointer; user-select:none;';
           name.style.flex = '1';
 name.style.minWidth = '0';
@@ -2032,8 +2335,11 @@ const menuColors = {
     Delete: '#d93025'
 };
 
-['List', 'Add', 'Rename', 'Delete'].forEach(option => {
-
+(
+    isTrustedFavourite3
+        ? ['List']
+        : ['List', 'Add', 'Rename', 'Delete']
+).forEach(option => {
     const optionBtn = document.createElement('button');
     optionBtn.type = 'button';
     optionBtn.textContent = option;
@@ -2327,28 +2633,34 @@ if (deleteBtn) {
             // Desktop: Double click to rename
             name.addEventListener('dblclick', renameList);
 
-            // Mobile: Long press to rename
-            name.addEventListener('touchstart', () => {
-                longPressed = false;
+           if (!isTrustedFavourite3) {
 
-                pressTimer = setTimeout(() => {
-                    longPressed = true;
-                    renameList();
-                }, 650);
-            }, { passive: true });
+    // Desktop: Double click to rename
+    name.addEventListener('dblclick', renameList);
 
-            name.addEventListener('touchend', () => {
-                clearTimeout(pressTimer);
-            });
+    // Mobile: Long press to rename
+    name.addEventListener('touchstart', () => {
+        longPressed = false;
 
-            name.addEventListener('touchmove', () => {
-                clearTimeout(pressTimer);
-            });
+        pressTimer = setTimeout(() => {
+            longPressed = true;
+            renameList();
+        }, 650);
+    }, { passive: true });
 
-            name.addEventListener('touchcancel', () => {
-                clearTimeout(pressTimer);
-            });
+    name.addEventListener('touchend', () => {
+        clearTimeout(pressTimer);
+    });
 
+    name.addEventListener('touchmove', () => {
+        clearTimeout(pressTimer);
+    });
+
+    name.addEventListener('touchcancel', () => {
+        clearTimeout(pressTimer);
+    });
+
+}
 row.append(checkbox, name, menuBtn);
          itemsBox.appendChild(row);
 itemsBox.appendChild(menuBox);
