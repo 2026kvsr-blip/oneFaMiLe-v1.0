@@ -778,6 +778,8 @@ color: #2d5274 !important;
 .memory-page .memory-description-mic {
     position: absolute;
     right: 8px;
+        top: 50%;
+    transform: translateY(-50%);
     bottom: 7px;
     width: 30px !important;
     min-width: 30px !important;
