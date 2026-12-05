@@ -3174,8 +3174,9 @@ setMemoryBusy(true);
         );
 
    } finally {
-    memoryPhotosInput.disabled = false;
     setMemoryBusy(false);
+    memoryPhotosInput.disabled = false;
+
 }
 });
 updateMemoryPhotoSlots();
