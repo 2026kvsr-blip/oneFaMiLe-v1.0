@@ -3680,6 +3680,42 @@ memorySpeechRecognition && (
 let selectedMemoryVoices = [];
 let memoryIsBusy = false;
 
+function updateMemoryTypeFields() {
+    const type = document.getElementById('memoryType').value;
+
+    const fields = {
+        Text: ['.memory-description-field'],
+        Photo: ['.memory-photo-field'],
+        Video: ['.memory-video-field'],
+        Voice: ['.memory-voice-field'],
+        Mixed: [
+            '.memory-description-field',
+            '.memory-photo-field',
+            '.memory-video-field',
+            '.memory-voice-field'
+        ]
+    };
+
+    const enabledFields = fields[type] || [];
+
+    const allFields = [
+        '.memory-description-field',
+        '.memory-photo-field',
+        '.memory-video-field',
+        '.memory-voice-field'
+    ];
+
+    allFields.forEach(selector => {
+        const field = document.querySelector(selector);
+        if (!field) return;
+
+        const enabled = enabledFields.includes(selector);
+
+        field.style.opacity = enabled ? '1' : '0.4';
+        field.style.pointerEvents = enabled ? 'auto' : 'none';
+    });
+}
+
 function updateMemorySaveState() {
     const saveBtn = document.getElementById('memorySaveBtn');
 
@@ -3736,6 +3772,10 @@ document.getElementById('memoryDate')
 
 document.getElementById('memoryType')
     .addEventListener('change', updateMemorySaveState);
+   document.getElementById('memoryType')
+    .addEventListener('change', updateMemoryTypeFields);
+
+updateMemoryTypeFields();
 
 document.getElementById('memoryCategory')
     .addEventListener('change', updateMemorySaveState);
