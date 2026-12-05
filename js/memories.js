@@ -2848,7 +2848,7 @@ shareSelection: JSON.stringify(shareSelection),
 favouriteDetails: JSON.stringify(favouriteDetails)
         });
 
-        saveBtn.disabled = true;
+       setMemoryBusy(true);
 saveBtn.textContent = 'Saving...';
         // PHOTOS: Send compressed photos to Apps Script
 if (selectedMemoryPhotos.length > 0) {
@@ -2964,10 +2964,10 @@ document.getElementById('memoryForm').reset();
             error.message || 'Unable to save Memory.'
         );
 
-    } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Save';
-    }
+   finally {
+    setMemoryBusy(false);
+    saveBtn.textContent = 'Save';
+}
 });
    
 
