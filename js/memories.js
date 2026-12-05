@@ -940,8 +940,8 @@ function openAddMemoryScreen() {
     </div>
 
     <div class="expense-field">
-        <label class="expense-label">Category</label>
-        <select id="memoryCategory">
+      <label class="expense-label">Category *</label>
+<select id="memoryCategory" required>
             <option value="">Category</option>
             <option>Family</option>
             <option>Childhood</option>
@@ -1135,8 +1135,8 @@ id="clearMemoryVoices" style="display:none;">Clear</button>
 </div>
 
                     <div class="expense-actions">
-                        <button type="button" class="expense-primary"
-                            id="memorySaveBtn">Save</button>
+                       <button type="button" class="expense-primary"
+    id="memorySaveBtn" disabled>Save</button>
 
                         <button type="reset" class="expense-secondary">
                             Reset
@@ -4663,12 +4663,16 @@ const mediaColumns=[
 
 const baseCols=['S.No','Date'];
 
-const infoCols=[
-    'Created By',
-    'My Family Group',
-    'Visible To',
-    'Favourite Members'
-];
+const showAllColumns = filters.columns === 'All';
+
+const infoCols = showAllColumns
+    ? [
+        'Created By',
+        'My Family Group',
+        'Visible To',
+        'Favourite Members'
+      ]
+    : ['Visible To'];
 const detailCols=[
     'Title','Memory Type','Category','Place'
 ];
@@ -4685,9 +4689,8 @@ const cols=[
     ...mediaColumns.map(m=>m.head),
     ...(showDescription ? ['Description'] : []),
     'Priority',
-    'Sensitive'
+    ...(showAllColumns ? ['Sensitive'] : [])
 ];
-
 const h=`<thead><tr>${cols.map(v=>
     th(v, v==='Photos'?'width="165"':'')
 ).join('')}</tr></thead>`;
@@ -4773,38 +4776,48 @@ if (filters.customSearch) {
     }
 }
 
-const vals=[
-    i+1,
-    dateLabel,
-    createdByCell,
-    esc(x.familyGroupNames||''),
-    esc(visibleLabel),
-   esc(favouriteMemberNames),
-esc(x.title || ''),
-   esc(x.memoryType||''),
-    esc(x.category||''),
-    esc(x.memoryPlace||'')
+const vals = [
+    i + 1,
+    dateLabel
 ];
-    mediaColumns.forEach(m=>{
-        vals.push(mediaCell(x[m.field],m.kind));
-    });
 
-   if(showDescription){
-    vals.push(esc(x.description||''));
+if (showAllColumns) {
+    vals.push(
+        createdByCell,
+        esc(x.familyGroupNames || '')
+    );
+}
+
+vals.push(esc(visibleLabel));
+
+if (showAllColumns) {
+    vals.push(esc(favouriteMemberNames));
 }
 
 vals.push(
-    esc(x.priority||'Low'),
-    String(x.isSensitive||'').toLowerCase()==='true'?'Yes':'No'
+    esc(x.title || ''),
+    esc(x.memoryType || ''),
+    esc(x.category || ''),
+    esc(x.memoryPlace || '')
 );
-    return `<tr>${vals.map((v,index)=>{
+  mediaColumns.forEach(m => {
+    vals.push(mediaCell(x[m.field], m.kind));
+});
 
-        const isDescription=cols[index]==='Description';
+if (showDescription) {
+    vals.push(esc(x.description || ''));
+}
 
-       const colName = cols[index];
+vals.push(esc(x.priority || 'Low'));
 
+if (showAllColumns) {
+    vals.push(
+        String(x.isSensitive || '').toLowerCase() === 'true'
+            ? 'Yes'
+            : 'No'
+    );
+}     
 const centerCols = ['S.No', 'Date', 'Sensitive'];
-
 const autoWidthCols = [
     'S.No',
     'Date',
