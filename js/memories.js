@@ -3173,8 +3173,9 @@ if (oversizedFiles.length > 0) {
         );
 
     } finally {
-        memoryPhotosInput.disabled = false;
-    }
+    memoryPhotosInput.disabled = false;
+    updateMemorySaveState();
+}
 });
 updateMemoryPhotoSlots();
 document.getElementById('memoryForm').addEventListener('reset', () => {
@@ -3186,6 +3187,7 @@ document.getElementById('memoryForm').addEventListener('reset', () => {
     memoryPhotosInput.value = '';
 
     updateMemoryPhotoSlots();
+   updateMemorySaveState();
 });
 
 // VIDEO SELECTION - MAX 1 (SLOTS 2-3 DISABLED)
@@ -3625,7 +3627,20 @@ function updateMemorySaveState() {
         (hasMedia || description)
     );
 }
+document.getElementById('memoryTitle')
+    .addEventListener('input', updateMemorySaveState);
 
+document.getElementById('memoryDate')
+    .addEventListener('change', updateMemorySaveState);
+
+document.getElementById('memoryType')
+    .addEventListener('change', updateMemorySaveState);
+
+document.getElementById('memoryCategory')
+    .addEventListener('change', updateMemorySaveState);
+
+document.getElementById('memoryDescription')
+    .addEventListener('input', updateMemorySaveState);
 function updateMemoryVoiceSlots() {
     memoryVoiceSlots.innerHTML = '';
 
@@ -3764,8 +3779,9 @@ memoryVoiceInput.addEventListener('change', () => {
       });    });   
    const dt = new DataTransfer();  
    selectedMemoryVoices.forEach(item => dt.items.add(item.file));   
-   memoryVoiceInput.files = dt.files;    
-   updateMemoryVoiceSlots();
+   memoryVoiceInput.files = dt.files;
+updateMemoryVoiceSlots();
+updateMemorySaveState();
 });
    updateMemoryVoiceSlots();
    
@@ -3843,9 +3859,10 @@ memoryVoiceSlots.addEventListener('click', async (event) => {
                     dt.items.add(item.file);
                 });
 
-                memoryVoiceInput.files = dt.files;
+               memoryVoiceInput.files = dt.files;
 
-                updateMemoryVoiceSlots();
+updateMemoryVoiceSlots();
+updateMemorySaveState();
                const finalTimer =
     memoryVoiceSlots.querySelector('.memory-record-timer');
 
