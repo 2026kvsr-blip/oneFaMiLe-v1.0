@@ -2613,7 +2613,40 @@ let selectedMemoryPhotos = [];
 
 document.getElementById('memorySaveBtn').addEventListener('click', async () => {
     const saveBtn = document.getElementById('memorySaveBtn');
+    // STEP 3: SAVE VALIDATION
 
+    if (memoryIsBusy) return;
+
+    const title = document.getElementById('memoryTitle').value.trim();
+    const date = document.getElementById('memoryDate').value;
+    const type = document.getElementById('memoryType').value;
+    const category = document.getElementById('memoryCategory').value;
+
+    // Mandatory Fields Validation
+    if (!title || !date || !type || !category) {
+        showMemoryMessage(
+            'Required Fields',
+            'Please Fill All the Mandatory Fields'
+        );
+        return;
+    }
+
+    // Photo / Video / Voice / Description Validation
+    const description =
+        document.getElementById('memoryDescription').value.trim();
+
+    const hasMedia =
+        selectedMemoryPhotos.length > 0 ||
+        selectedMemoryVideos.length > 0 ||
+        selectedMemoryVoices.length > 0;
+
+    if (!hasMedia && !description) {
+        showMemoryMessage(
+            'Required',
+            'Please upload at least one Photo/Video/Voice/Description'
+        );
+        return;
+    }
     try {
         const sessionToken =
             sessionStorage.getItem('sessionToken') || '';
@@ -2751,16 +2784,8 @@ if (selectedMemoryShareType === 'favourites') {
 
     });
 }
-        const title =
-            document.getElementById('memoryTitle').value.trim();
-
-        if (!title) {
-            showMemoryMessage('Required', 'Please enter Memory Title.');
-            return;
-        }
-
-        const body = new URLSearchParams({
-            action: 'saveMemory',
+       const body = new URLSearchParams({   
+           action: 'saveMemory',
             sessionToken: sessionToken,
             title: title,
             memoryDate: document.getElementById('memoryDate').value,
@@ -3610,28 +3635,18 @@ memorySpeechRecognition && (
 );
    
 let selectedMemoryVoices = [];
+let memoryIsBusy = false;
+
 function updateMemorySaveState() {
-    const title = document.getElementById('memoryTitle').value.trim();
-    const date = document.getElementById('memoryDate').value;
-    const type = document.getElementById('memoryType').value;
-    const category = document.getElementById('memoryCategory').value;
-    const description = document.getElementById('memoryDescription').value.trim();
-
-    const hasMedia =
-        selectedMemoryPhotos.length > 0 ||
-        selectedMemoryVideos.length > 0 ||
-        selectedMemoryVoices.length > 0;
-
     const saveBtn = document.getElementById('memorySaveBtn');
 
-    saveBtn.disabled = !(
-        title && date && type && category &&
-        (hasMedia || description)
-    );
+    if (saveBtn) {
+        saveBtn.disabled = memoryIsBusy;
+    }
 }
    // MEMORY PAGE BUSY LOCK
 function setMemoryBusy(isBusy) {
-
+memoryIsBusy = isBusy;
     const form = document.getElementById('memoryForm');
     if (!form) return;
 
