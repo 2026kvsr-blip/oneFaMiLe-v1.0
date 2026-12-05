@@ -989,8 +989,10 @@ function openAddMemoryScreen() {
     </div>
 
     <div class="expense-field memory-photo-field">
-        <label class="expense-label">Photos (Max 2)</label>
-        <input type="file" id="memoryPhotos"
+<label class="expense-label">
+    Photos (Max 2) <span class="mandatory-green">★</span>
+</label>
+<input type="file" id="memoryPhotos"
             accept="image/*" multiple hidden>
         <div id="memoryPhotoSlots" class="memory-photo-slots"></div>
         <div class="memory-count-row">
@@ -1003,8 +1005,9 @@ function openAddMemoryScreen() {
     <!-- Row 4 -->
     <div class="expense-field memory-video-field">
     <label class="expense-label">
-        Videos <span class="memory-coming-soon">Coming Soon</span>
-    </label>
+    Videos <span class="mandatory-green">★</span>
+    <span class="memory-coming-soon">Coming Soon</span>
+</label>
     <input type="file" id="memoryVideos"
         accept="video/*" hidden disabled>
 
@@ -1018,8 +1021,10 @@ function openAddMemoryScreen() {
     </div>
 
     <div class="expense-field memory-voice-field">
-        <label class="expense-label">Voice Messages (Max 1)</label>
-        <input type="file" id="memoryVoice"
+<label class="expense-label">
+    Voice Messages (Max 1) <span class="mandatory-green">★</span>
+</label>
+<input type="file" id="memoryVoice"
             accept="audio/*" hidden>
         <div id="memoryVoiceSlots" class="memory-voice-slots"></div>
         <div class="memory-count-row">
@@ -1032,8 +1037,9 @@ id="clearMemoryVoices" style="display:none;">Clear</button>
    <!-- Row 5: Description -->
 <div class="expense-field memory-description-field">
     <div class="memory-description-header">
-        <label class="expense-label">Description</label>
-
+<label class="expense-label">
+    Description <span class="mandatory-green">★</span>
+</label>
         <div class="memory-speech-controls">
 
             <div class="memory-language-group">
