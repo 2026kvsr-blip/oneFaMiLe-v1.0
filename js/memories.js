@@ -3922,8 +3922,9 @@ if (finalTimer) {
             memoryRecordingStream = null;
             memoryRecorder = null;
             memoryRecordingChunks = [];
+           setMemoryBusy(false);
         };
-
+setMemoryBusy(true);
         memoryRecorder.start();
 // START RECORDING TIMER
 memoryRecordingStartTime = Date.now();
@@ -3978,6 +3979,7 @@ memoryRecordingInterval = setInterval(() => {
 
         memoryRecordingStream = null;
         memoryRecorder = null;
+       setMemoryBusy(false);
     }
 });
 
