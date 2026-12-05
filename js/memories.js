@@ -3152,7 +3152,7 @@ if (oversizedFiles.length > 0) {
    const filesToAdd = newFiles.slice(0, remaining);
 
     memoryPhotosInput.disabled = true;
-
+setMemoryBusy(true);
     try {
         for (const file of filesToAdd) {
 
@@ -3172,9 +3172,9 @@ if (oversizedFiles.length > 0) {
             'Unable to process the selected photo.'
         );
 
-    } finally {
+   } finally {
     memoryPhotosInput.disabled = false;
-    updateMemorySaveState();
+    setMemoryBusy(false);
 }
 });
 updateMemoryPhotoSlots();
@@ -3627,6 +3627,47 @@ function updateMemorySaveState() {
         (hasMedia || description)
     );
 }
+   // MEMORY PAGE BUSY LOCK
+function setMemoryBusy(isBusy) {
+
+    const form = document.getElementById('memoryForm');
+    if (!form) return;
+
+    form.querySelectorAll('button, input, select, textarea')
+        .forEach(el => {
+
+            // Recording సమయంలో Stop button పనిచేయాలి
+            if (el.classList.contains('memory-record-button')) {
+                el.disabled = false;
+                return;
+            }
+
+            if (isBusy) {
+
+                if (el.dataset.busyWasDisabled === undefined) {
+                    el.dataset.busyWasDisabled =
+                        el.disabled ? '1' : '0';
+                }
+
+                el.disabled = true;
+
+            } else {
+
+                if (el.dataset.busyWasDisabled !== undefined) {
+                    el.disabled =
+                        el.dataset.busyWasDisabled === '1';
+
+                    delete el.dataset.busyWasDisabled;
+                }
+            }
+        });
+
+    if (isBusy) {
+        document.getElementById('memorySaveBtn').disabled = true;
+    } else {
+        updateMemorySaveState();
+    }
+}
 document.getElementById('memoryTitle')
     .addEventListener('input', updateMemorySaveState);
 
@@ -3730,8 +3771,9 @@ slot.innerHTML = `
 
                     memoryVoiceInput.files = dt.files;
 
-                    updateMemoryVoiceSlots();
-                    overlay.remove();
+updateMemoryVoiceSlots();
+updateMemorySaveState();
+overlay.remove();
                 };
             };
 
@@ -4043,6 +4085,7 @@ function clearMemoryVoices() {
     memoryVoiceInput.value = '';
 
     updateMemoryVoiceSlots();
+updateMemorySaveState();
 }
    // CLEAR PHOTOS
 document.getElementById('clearMemoryPhotos').addEventListener('click', () => {
