@@ -2623,7 +2623,42 @@ document.getElementById('memorySaveBtn').addEventListener('click', async () => {
         }
 
       const shareSelection = [];
+const favouriteDetails = [];
 
+if (selectedMemoryShareType === 'favourites') {
+    selectedFavouriteListIds.forEach(listId => {
+        const item = (window.memoryFavouritesDataCache || [])
+            .find(list =>
+                String(list.favouriteListId) === String(listId)
+            );
+
+        if (item) {
+            favouriteDetails.push({
+                favouriteListId: String(item.favouriteListId),
+                listName: String(item.listName || ''),
+                members: (selectedFavouriteMembers[listId] || []).map(member => {
+                    const group = (item.groups || []).find(
+                        g => String(g.familyId) === String(member.familyId)
+                    );
+
+                    const person = group
+                        ? (group.members || []).find(
+                            m => String(m.userId) === String(member.userId)
+                        )
+                        : null;
+
+                    return {
+                        familyId: String(member.familyId),
+                        userId: String(member.userId),
+                        memberName: person
+                            ? String(person.name || person.loginUserName || '')
+                            : ''
+                    };
+                })
+            });
+        }
+    });
+}
        
 if (['group', 'custom'].includes(selectedMemoryShareType)) {
 
@@ -2738,7 +2773,8 @@ if (selectedMemoryShareType === 'favourites') {
                 memoryPrivacySelect.value === 'Sensitive'
             ),
             shareType: selectedMemoryShareType,
-shareSelection: JSON.stringify(shareSelection)
+shareSelection: JSON.stringify(shareSelection),
+favouriteDetails: JSON.stringify(favouriteDetails)
         });
 
         saveBtn.disabled = true;
