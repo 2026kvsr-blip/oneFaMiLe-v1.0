@@ -1443,9 +1443,15 @@ async function showTrustedMembersFavourite3() {
     importBtn.textContent = 'Import';
     importBtn.style.cssText =
         'padding:7px 12px;background:#2A6EB0;color:white;border:0;border-radius:6px;cursor:pointer;';
+let showRegisteredOnly = false;
 
-    header.append(popupHeading, importBtn);
+const registeredFilterBtn = document.createElement('button');
+registeredFilterBtn.type = 'button';
+registeredFilterBtn.textContent = 'Show registered Members only';
 
+registeredFilterBtn.style.cssText =
+    'padding:4px 6px;background:transparent;color:#2A6EB0;border:0;font-size:12px;cursor:pointer;white-space:nowrap;';
+header.append(popupHeading, registeredFilterBtn, importBtn);
     const listBox = document.createElement('div');
     listBox.style.cssText =
         'max-height:55vh;overflow-y:auto;';
@@ -1490,16 +1496,21 @@ async function showTrustedMembersFavourite3() {
             const members = Array.isArray(result.trustedMembers)
                 ? result.trustedMembers
                 : [];
-
+const visibleMembers = showRegisteredOnly
+    ? members.filter(member =>
+        member && member.isRegistered === true
+    )
+    : members;
             listBox.replaceChildren();
 
-            if (!members.length) {
-                listBox.textContent = 'No Trusted Members added.';
-                return;
-            }
+           if (!visibleMembers.length) {
+    listBox.textContent = showRegisteredOnly
+        ? 'No Registered Members found.'
+        : 'No Trusted Members added.';
+    return;
+}
 
-            members.forEach((item, index) => {
-
+visibleMembers.forEach((item, index) => {
                 const member = typeof item === 'string'
                     ? { name: '', mobile: item, isRegistered: false }
                     : item;
@@ -1601,7 +1612,16 @@ async function showTrustedMembersFavourite3() {
             showMemoryMessage('Error', error.message);
         }
     }
+registeredFilterBtn.onclick = async function() {
 
+    showRegisteredOnly = !showRegisteredOnly;
+
+    registeredFilterBtn.textContent = showRegisteredOnly
+        ? 'Show all Members'
+        : 'Show registered Members only';
+
+    await loadTrustedMembers();
+};
     importBtn.onclick = function() {
 
         const dialog = document.createElement('div');
