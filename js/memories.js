@@ -1456,7 +1456,7 @@ const actionRow = document.createElement('div');
 actionRow.style.cssText =
     'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;';
 
-registeredFilterBtn.textContent = 'Show registered Members';
+registeredFilterBtn.textContent = 'Show registered Members only';
 registeredFilterBtn.style.cssText =
     'padding:7px 0;background:transparent;color:#6D28D9;border:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left;';
 
