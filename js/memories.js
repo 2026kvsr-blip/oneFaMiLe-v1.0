@@ -3606,7 +3606,25 @@ memorySpeechRecognition && (
 );
    
 let selectedMemoryVoices = [];
+function updateMemorySaveState() {
+    const title = document.getElementById('memoryTitle').value.trim();
+    const date = document.getElementById('memoryDate').value;
+    const type = document.getElementById('memoryType').value;
+    const category = document.getElementById('memoryCategory').value;
+    const description = document.getElementById('memoryDescription').value.trim();
 
+    const hasMedia =
+        selectedMemoryPhotos.length > 0 ||
+        selectedMemoryVideos.length > 0 ||
+        selectedMemoryVoices.length > 0;
+
+    const saveBtn = document.getElementById('memorySaveBtn');
+
+    saveBtn.disabled = !(
+        title && date && type && category &&
+        (hasMedia || description)
+    );
+}
 
 function updateMemoryVoiceSlots() {
     memoryVoiceSlots.innerHTML = '';
@@ -4836,6 +4854,9 @@ return `<td style="
     vertical-align:top;
     ${centerCols.includes(colName) ? 'text-align:center;' : ''}
     ${autoWidthCols.includes(colName) ? 'white-space:nowrap;' : ''}
+    ${colName === 'Favourite Members'
+    ? 'width:110px;min-width:110px;max-width:110px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;'
+    : ''}
     ${colName==='Description'?'width:130px;min-width:130px;max-width:130px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;':''}
     ${colName==='Photos'?'width:165px;min-width:165px;max-width:165px;':''}
 ">${v}</td>`;
