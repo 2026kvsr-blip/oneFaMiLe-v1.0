@@ -4912,7 +4912,10 @@ const autoWidthCols = [
     'Sensitive'
 ];
 
-return `<td style="
+return `<tr>${cols.map((colName, i) => {
+    const v = vals[i];
+
+    return `<td style="
     border:1px solid #d2deea;
     padding:6px 5px;
     vertical-align:top;
