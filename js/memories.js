@@ -2676,23 +2676,59 @@ document.getElementById('memorySaveBtn').addEventListener('click', async () => {
         return;
     }
 
-    // Photo / Video / Voice / Description Validation
-    const description =
-        document.getElementById('memoryDescription').value.trim();
+   // Memory Type Based Content Validation
+const description =
+    document.getElementById('memoryDescription').value.trim();
 
-    const hasMedia =
-        selectedMemoryPhotos.length > 0 ||
-        selectedMemoryVideos.length > 0 ||
-        selectedMemoryVoices.length > 0;
+const hasPhotos = selectedMemoryPhotos.length > 0;
+const hasVoices = selectedMemoryVoices.length > 0;
 
-    if (!hasMedia && !description) {
+if (type === 'Text' && !description) {
+    showMemoryMessage(
+        'Required',
+        'Please enter Description.'
+    );
+    return;
+}
+
+if (type === 'Photo' && !hasPhotos) {
+    showMemoryMessage(
+        'Required',
+        'Please upload at least one Photo.'
+    );
+    return;
+}
+
+if (type === 'Voice' && !hasVoices) {
+    showMemoryMessage(
+        'Required',
+        'Please add at least one Voice Message.'
+    );
+    return;
+}
+
+if (type === 'Video') {
+    showMemoryMessage(
+        'Coming Soon',
+        'Video uploads are temporarily unavailable. Please choose another Memory Type.'
+    );
+    return;
+}
+
+if (type === 'Mixed') {
+    const contentCount =
+        (description ? 1 : 0) +
+        (hasPhotos ? 1 : 0) +
+        (hasVoices ? 1 : 0);
+
+    if (contentCount < 2) {
         showMemoryMessage(
-            'Required',
-            'Please upload at least one Photo/Video/Voice/Description'
+            'Mixed Memory',
+            'Please provide at least two: Description, Photos, or Voice Messages.'
         );
         return;
     }
-    try {
+}    try {
         const sessionToken =
             sessionStorage.getItem('sessionToken') || '';
 
