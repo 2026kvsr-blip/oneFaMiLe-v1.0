@@ -1,5 +1,4 @@
 
-
 console.log(
     "FAMILY JS VERSION:",
     "06-10-2026-TEST-1"
@@ -1343,6 +1342,31 @@ if (trustedSearchInput && trustedSearchDropdown) {
     });
 
 }
+ // CLOSE TRUSTED MEMBERS DROPDOWN ON OUTSIDE CLICK
+if (!window.trustedDropdownOutsideClickBound) {
+
+    document.addEventListener("click", function(event) {
+
+        const dropdown =
+            document.getElementById("trustedSearchDropdown");
+
+        const input =
+            document.getElementById("trustedMembersSearch");
+
+        if (!dropdown || !input) return;
+
+        const clickedInside =
+            dropdown.contains(event.target) ||
+            input.contains(event.target);
+
+        if (!clickedInside) {
+            dropdown.style.display = "none";
+        }
+
+    });
+
+    window.trustedDropdownOutsideClickBound = true;
+}           
 /* =====================================
    LOAD TRUSTED MEMBERS LIST
    ===================================== */
