@@ -2772,8 +2772,9 @@ if (selectedMemoryShareType === 'favourites') {
                 !selectedMemoryShareType &&
                 memoryPrivacySelect.value === 'Sensitive'
             ),
-            shareType: selectedMemoryShareType,
+           shareType: selectedMemoryShareType,
 shareSelection: JSON.stringify(shareSelection),
+favouriteDetails: JSON.stringify(favouriteDetails)
 favouriteDetails: JSON.stringify(favouriteDetails)
         });
 
@@ -4666,9 +4667,9 @@ const baseCols=['S.No','Date'];
 const infoCols=[
     'Created By',
     'My Family Group',
-    'Visible To'
+    'Visible To',
+    'Favourite Members'
 ];
-
 const detailCols=[
     'Title','Memory Type','Category','Place'
 ];
@@ -4695,10 +4696,30 @@ const h=`<thead><tr>${cols.map(v=>
 
     const shareKind=String(x.shareType||'').toLowerCase();
 
-    const visibleLabel=
-        shareKind==='group'?'My Groups':
-        shareKind==='favourites'?'My Favourites':
-        shareKind==='custom'?'Custom':'Private';
+  let favouriteDetails = [];
+
+try {
+    favouriteDetails = Array.isArray(x.favouriteDetails)
+        ? x.favouriteDetails
+        : JSON.parse(x.favouriteDetails || '[]');
+} catch (err) {
+    favouriteDetails = [];
+}
+
+const favouriteListNames = favouriteDetails
+    .map(item => String(item.listName || '').trim())
+    .filter(Boolean)
+    .join(', ');
+const favouriteMemberNames = favouriteDetails
+    .flatMap(item => (item.members || [])
+        .map(member => String(member.memberName || '').trim()))
+    .filter(Boolean)
+    .filter((name, index, arr) => arr.indexOf(name) === index)
+    .join(', ');
+const visibleLabel =
+    shareKind === 'group' ? 'My Groups' :
+    shareKind === 'favourites' ? (favouriteListNames || 'My Favourites') :
+    shareKind === 'custom' ? 'Custom' : 'Private';
 const createdByText = String(x.createdByName || x.createdBy || '').trim();
 
 const createdByCell = createdByText.toLowerCase() === 'my self'
@@ -4754,6 +4775,7 @@ const vals=[
     createdByCell,
     esc(x.familyGroupNames||''),
     esc(visibleLabel),
+   esc(favouriteMemberNames),
 esc(x.title || ''),
    esc(x.memoryType||''),
     esc(x.category||''),
