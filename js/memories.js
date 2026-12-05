@@ -1431,12 +1431,12 @@ async function showTrustedMembersFavourite3() {
 
     const header = document.createElement('div');
     header.style.cssText =
-        'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;';
+    'display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:14px;';
 
     const popupHeading = document.createElement('strong');
     popupHeading.textContent = 'Favourite (Trusted Members)';
-    popupHeading.style.cssText =
-        'font-size:15px;color:#2A6EB0;flex:1;';
+  popupHeading.style.cssText =
+    'font-size:17px;font-weight:700;color:#6D28D9;display:block;';
 
     const importBtn = document.createElement('button');
     importBtn.type = 'button';
@@ -1451,8 +1451,22 @@ registeredFilterBtn.textContent = 'Show registered Members only';
 
 registeredFilterBtn.style.cssText =
     'padding:4px 6px;background:transparent;color:#2A6EB0;border:0;font-size:12px;cursor:pointer;white-space:nowrap;';
-header.append(popupHeading, registeredFilterBtn, importBtn);
-    const listBox = document.createElement('div');
+const actionRow = document.createElement('div');
+
+actionRow.style.cssText =
+    'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;';
+
+registeredFilterBtn.textContent = 'Show registered Members';
+registeredFilterBtn.style.cssText =
+    'padding:7px 0;background:transparent;color:#6D28D9;border:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left;';
+
+importBtn.style.cssText =
+    'padding:7px 15px;background:#6D28D9;color:#FFFFFF;border:0;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;';
+
+actionRow.append(registeredFilterBtn, importBtn);
+
+header.append(popupHeading, actionRow);
+   const listBox = document.createElement('div');
     listBox.style.cssText =
         'max-height:55vh;overflow-y:auto;';
 
@@ -1616,10 +1630,9 @@ registeredFilterBtn.onclick = async function() {
 
     showRegisteredOnly = !showRegisteredOnly;
 
-    registeredFilterBtn.textContent = showRegisteredOnly
-        ? 'Show all Members'
-        : 'Show registered Members only';
-
+   registeredFilterBtn.textContent = showRegisteredOnly
+    ? 'Show all Members'
+    : 'Show registered Members';
     await loadTrustedMembers();
 };
     importBtn.onclick = function() {
