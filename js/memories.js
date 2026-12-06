@@ -1758,10 +1758,14 @@ await loadTrustedMembers();
 
     } finally {
 
-        importBtn.disabled = false;
-        deleteSelectedBtn.disabled =
-            selectedTrustedMobiles.size === 0;
-    }
+    importBtn.disabled = false;
+    registeredFilterBtn.disabled = false;
+    allMembersBtn.disabled = false;
+    selectBtn.disabled = false;
+
+    deleteSelectedBtn.disabled =
+        selectedTrustedMobiles.size === 0;
+}
 };
     importBtn.onclick = function() {
 
