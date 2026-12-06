@@ -1,4 +1,5 @@
 
+
 /* =====================================
    oneFaMiLe - MEMORIES FRONTEND
 ===================================== */
@@ -1626,11 +1627,12 @@ listBox.appendChild(memberRow);            });
     }
 registeredFilterBtn.onclick = async function() {
     showRegisteredOnly = true;
+    updateTrustedFilterStyles();
     await loadTrustedMembers();
 };
-
 allMembersBtn.onclick = async function() {
     showRegisteredOnly = false;
+    updateTrustedFilterStyles();
     await loadTrustedMembers();
 };
 
