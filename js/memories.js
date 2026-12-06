@@ -1866,12 +1866,37 @@ const closeProcessing = () => {};
                     dialog.remove();
                     closeProcessing();
 
-                    showMemoryMessage(
-                        'Import Completed',
-                        'Added: ' + result.added +
-                        ' | Updated: ' + result.updated +
-                        ' | Skipped: ' + result.skipped
-                    );
+                   const updatedDetails = (result.updatedMembers || [])
+    .map(member => {
+        const safeName = String(member.name || '').replace(
+            /[&<>"']/g,
+            ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[ch]
+        );
+
+        const safeMobile = String(member.mobile || '');
+
+        return safeName + ' - ' + safeMobile;
+    })
+    .join('<br>');
+
+const updatedListHtml = updatedDetails
+    ? `<div style="max-height:220px;overflow-y:auto;text-align:left;margin-top:8px;">${updatedDetails}</div>`
+    : 'No updated members';
+
+showMemoryMessage(
+    'Import Completed',
+    'Added: ' + result.added +
+    ' | Updated: ' + result.updated +
+    ' | Skipped: ' + result.skipped +
+    '<br><br><strong>Updated Members:</strong><br>' +
+    updatedListHtml
+);
                     trustedMembersCache = null;
                     await loadTrustedMembers();
 
