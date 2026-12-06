@@ -962,20 +962,18 @@ function openAddMemoryScreen() {
     <div class="expense-field">
         <label class="expense-label">Memory Type *</label>
         <select id="memoryType" required>
-            <option value="">Memory Type</option>
-            <option>Text</option>
-            <option>Photo</option>
-            <option>Video</option>
-            <option>Voice</option>
-            <option>Mixed</option>
-        </select>
-    </div>
+    <option>Text</option>
+    <option>Photo</option>
+    <option>Video</option>
+    <option>Voice</option>
+    <option selected>Mixed</option>
+</select>
+</div>
 
     <div class="expense-field">
       <label class="expense-label">Category *</label>
 <select id="memoryCategory" required>
-            <option value="">Category</option>
-            <option>Family</option>
+            <option selected>Family</option>
             <option>Childhood</option>
             <option>Birthdays</option>
             <option>Festivals</option>
@@ -1203,6 +1201,7 @@ const localToday =
     String(today.getDate()).padStart(2, '0');
 
 memoryDateInput.max = localToday;
+   memoryDateInput.value = localToday;
     document.querySelector('.memory-page')
         ?.classList.add('memory-form-view');
 
@@ -4279,8 +4278,8 @@ function updateMemoryTypeFields() {
 
         const enabled = enabledFields.includes(selector);
 
-        field.style.opacity = enabled ? '1' : '0.4';
-        field.style.pointerEvents = enabled ? 'auto' : 'none';
+field.style.opacity = '1';
+       field.style.pointerEvents = enabled ? 'auto' : 'none';
     });
 }
 
