@@ -539,7 +539,14 @@ border-radius: 14px;
     padding: 18px !important;
     text-align: left !important;
 }
-
+.memory-trusted-members-popup {
+    height: min(560px, 75vh) !important;
+    min-height: min(560px, 75vh) !important;
+    max-height: min(560px, 75vh) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
 .memory-favourite-popup h3 {
     text-align: center !important;
     margin-bottom: 14px !important;
@@ -1426,8 +1433,8 @@ async function showTrustedMembersFavourite3() {
     listOverlay.className = 'memory-delete-overlay';
 
     const listPopup = document.createElement('div');
-    listPopup.className =
-        'memory-delete-box memory-favourite-popup';
+   listPopup.className =
+    'memory-delete-box memory-favourite-popup memory-trusted-members-popup';
 
     const header = document.createElement('div');
     header.style.cssText =
@@ -1490,8 +1497,8 @@ actionRow.append(
 
 header.append(popupHeading, actionRow);
    const listBox = document.createElement('div');
-    listBox.style.cssText =
-        'max-height:55vh;overflow-y:auto;';
+   listBox.style.cssText =
+    'flex:1;min-height:0;overflow-y:auto;';
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -1523,9 +1530,15 @@ footer.append(closeBtn, importBtn, deleteSelectedBtn);
    listPopup.append(header, listBox, footer);
    listOverlay.appendChild(listPopup);
     document.body.appendChild(listOverlay);
-
+let trustedMembersCache = null;
     async function loadTrustedMembers() {
 
+        listBox.textContent = 'Loading Trusted Members...';
+
+        let members = trustedMembersCache;
+
+try {
+    if (members === null) {
         listBox.textContent = 'Loading Trusted Members...';
 
         const params = new URLSearchParams({
@@ -1533,6 +1546,29 @@ footer.append(closeBtn, importBtn, deleteSelectedBtn);
             sessionToken: token,
             familyId: familyId
         });
+
+        const response = await fetch(MEMORY_API, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: params
+        });
+
+        const result = await response.json();
+
+        if (result.status !== 'success') {
+            throw new Error(
+                result.message || 'Unable to load Trusted Members.'
+            );
+        }
+
+        members = Array.isArray(result.trustedMembers)
+            ? result.trustedMembers
+            : [];
+
+        trustedMembersCache = members;
+    }
 
         try {
             const response = await fetch(MEMORY_API, {
