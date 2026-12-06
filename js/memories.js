@@ -4296,9 +4296,8 @@ memoryIsBusy = isBusy;
     const form = document.getElementById('memoryForm');
     if (!form) return;
 const protectedFields = form.querySelectorAll(
-    '.memory-description-field, .memory-photo-field, .memory-voice-field'
+    '.memory-description-field, .memory-photo-field'
 );
-
 protectedFields.forEach(field => {
     field.style.pointerEvents = isBusy ? 'none' : '';
 });
