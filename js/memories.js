@@ -4277,7 +4277,11 @@ memoryIsBusy = isBusy;
                 el.disabled = false;
                 return;
             }
-
+if (el.closest(
+    '.memory-description-field, .memory-photo-field, .memory-voice-field'
+)) {
+    return;
+}
             if (isBusy) {
 
                 if (el.dataset.busyWasDisabled === undefined) {
