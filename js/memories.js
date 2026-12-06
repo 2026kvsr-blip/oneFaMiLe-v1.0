@@ -2822,11 +2822,7 @@ if (deleteBtn) {
                 }
             };
 
-            // Desktop: Double click to rename
-            name.addEventListener('dblclick', renameList);
-
            if (!isTrustedFavourite3) {
-
     // Desktop: Double click to rename
     name.addEventListener('dblclick', renameList);
 
