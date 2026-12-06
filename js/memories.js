@@ -3527,7 +3527,15 @@ showMemoryMessage(
     'Memory saved successfully.'
 );
 document.getElementById('memoryForm').reset();
-    } catch (error) {
+
+const dateInput = document.getElementById('memoryDate');
+if (dateInput) {
+    const today = new Date();
+    dateInput.value =
+        today.getFullYear() + '-' +
+        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+        String(today.getDate()).padStart(2, '0');
+}    } catch (error) {
         console.error('Memory Save Error:', error);
 
         showMemoryMessage(
