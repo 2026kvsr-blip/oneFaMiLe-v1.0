@@ -1464,11 +1464,24 @@ const selectBtn = document.createElement('button');
 selectBtn.type = 'button';
 selectBtn.textContent = 'Select';
 
-[registeredFilterBtn, allMembersBtn, selectBtn].forEach(btn => {
-    btn.style.cssText =
-        'padding:6px 3px;background:transparent;color:#2878C8;border:0;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;';
-});
+function updateTrustedFilterStyles() {
 
+    const activeStyle =
+        'padding:6px 8px;background:#EAF3FC;color:#2878C8;border:1px solid #2878C8;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
+
+    const inactiveStyle =
+        'padding:6px 8px;background:transparent;color:#2878C8;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;';
+
+    registeredFilterBtn.style.cssText =
+        showRegisteredOnly ? activeStyle : inactiveStyle;
+
+    allMembersBtn.style.cssText =
+        !showRegisteredOnly ? activeStyle : inactiveStyle;
+
+    selectBtn.style.cssText = inactiveStyle;
+}
+
+updateTrustedFilterStyles();
 actionRow.append(
     registeredFilterBtn,
     allMembersBtn,
@@ -1622,11 +1635,10 @@ allMembersBtn.onclick = async function() {
 };
 
 selectBtn.onclick = async function() {
+
     selectMode = !selectMode;
 
-    selectBtn.textContent = selectMode
-        ? 'Cancel Select'
-        : 'Select';
+    selectBtn.textContent = 'Select';
 
     if (!selectMode) {
         selectedTrustedMobiles.clear();
@@ -1693,13 +1705,17 @@ selectBtn.onclick = async function() {
 
         closeProcessing();
 
-        showMemoryMessage(
-            'Success',
-            deletedCount + ' Trusted Members deleted successfully.'
-        );
+selectMode = false;
+selectedTrustedMobiles.clear();
+selectBtn.textContent = 'Select';
+deleteSelectedBtn.disabled = true;
 
-        await loadTrustedMembers();
+showMemoryMessage(
+    'Success',
+    deletedCount + ' Trusted Members deleted successfully.'
+);
 
+await loadTrustedMembers();
     } catch (error) {
 
         closeProcessing();
