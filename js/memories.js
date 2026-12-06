@@ -962,11 +962,11 @@ function openAddMemoryScreen() {
     <div class="expense-field">
         <label class="expense-label">Memory Type *</label>
         <select id="memoryType" required>
-    <option>Text</option>
-    <option>Photo</option>
-    <option>Video</option>
-    <option>Voice</option>
-    <option selected>Mixed</option>
+   <option>Text</option>
+<option selected>Photo</option>
+<option>Video</option>
+<option>Voice</option>
+<option>Mixed</option>
 </select>
 </div>
 
@@ -4248,8 +4248,8 @@ let selectedMemoryVoices = [];
 let memoryIsBusy = false;
 
 function updateMemoryTypeFields() {
-    const type = document.getElementById('memoryType').value;
-
+const type = document.getElementById('memoryType').value;
+const titleFilled = document.getElementById('memoryTitle').value.trim() !== '';
     const fields = {
         Text: ['.memory-description-field'],
         Photo: ['.memory-photo-field'],
@@ -4276,8 +4276,7 @@ function updateMemoryTypeFields() {
         const field = document.querySelector(selector);
         if (!field) return;
 
-        const enabled = enabledFields.includes(selector);
-
+const enabled = titleFilled && enabledFields.includes(selector);
 field.style.opacity = '1';
        field.style.pointerEvents = enabled ? 'auto' : 'none';
     });
@@ -4345,8 +4344,10 @@ if (el.closest(
     }
 }
 document.getElementById('memoryTitle')
-    .addEventListener('input', updateMemorySaveState);
-
+    .addEventListener('input', () => {
+        updateMemorySaveState();
+        updateMemoryTypeFields();
+    });
 document.getElementById('memoryDate')
     .addEventListener('change', updateMemorySaveState);
 
