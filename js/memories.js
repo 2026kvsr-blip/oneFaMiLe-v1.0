@@ -1749,10 +1749,9 @@ selectBtn.onclick = async function() {
     </button>
 
     <button type="button" id="cancelFavourite3Import"
-style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;"
-Cancel
-    </button>
-
+    style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;">
+    Cancel
+</button>
 </div>
         `;
 
