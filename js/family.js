@@ -1182,6 +1182,84 @@ if(manageTrustedMembersBtn){
                 </div>
                 `
             );
+
+
+function showTrustedMemberPopup(title, message, confirmMode = false){
+
+    return new Promise(resolve => {
+
+        const overlay = document.createElement("div");
+        overlay.style.cssText = `
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            z-index:999999;
+            padding:15px;
+        `;
+
+        const box = document.createElement("div");
+        box.style.cssText = `
+            width:100%;
+            max-width:340px;
+            background:#FFFFFF;
+            padding:22px;
+            border-radius:12px;
+            text-align:center;
+            box-sizing:border-box;
+            box-shadow:0 4px 18px rgba(0,0,0,0.2);
+        `;
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        heading.style.color = "#2A6EB0";
+
+        const text = document.createElement("p");
+        text.textContent = message;
+
+        const buttons = document.createElement("div");
+        buttons.style.cssText =
+            "display:flex;justify-content:center;gap:12px;margin-top:20px;";
+
+        function makeButton(label, color, value){
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = label;
+            btn.style.cssText = `
+                padding:9px 20px;
+                background:${color};
+                color:white;
+                border:0;
+                border-radius:7px;
+                cursor:pointer;
+                font-weight:600;
+            `;
+            btn.onclick = () => {
+                overlay.remove();
+                resolve(value);
+            };
+            return btn;
+        }
+
+        if(confirmMode){
+            buttons.append(
+                makeButton("Yes", "#d93025", true),
+                makeButton("Cancel", "#2878C8", false)
+            );
+        }else{
+            buttons.append(
+                makeButton("OK", "#2878C8", true)
+            );
+        }
+
+        box.append(heading, text, buttons);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+    });
+}
+            
 /* =====================================
    ADD TRUSTED MEMBER
    ===================================== */
@@ -1213,34 +1291,44 @@ if(addTrustedMobileBtn){
                     "trustedMemberEmail"
                 ).value.trim();
 
-            if(!name){
-                alert("Enter member name.");
-                return;
-            }
+           if(!name){
+    await showTrustedMemberPopup(
+        "Required",
+        "Enter member name."
+    );
+    return;
+}
 
-            if(!/^[6-9][0-9]{9}$/.test(mobile)){
-                alert("Enter a valid 10-digit mobile number.");
-                return;
-            }
+if(!/^[6-9][0-9]{9}$/.test(mobile)){
+    await showTrustedMemberPopup(
+        "Invalid Mobile",
+        "Enter a valid 10-digit mobile number."
+    );
+    return;
+}
 
-            if(
-                email &&
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-            ){
-                alert("Enter a valid email address.");
-                return;
-            }
-
+           if(
+    email &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+){
+    await showTrustedMemberPopup(
+        "Invalid Email",
+        "Enter a valid email address."
+    );
+    return;
+}
             const sessionToken =
                 sessionStorage.getItem(
                     "sessionToken"
                 );
 
-            if(!sessionToken){
-                alert("Please login again.");
-                return;
-            }
-
+           if(!sessionToken){
+    await showTrustedMemberPopup(
+        "Session Expired",
+        "Please login again."
+    );
+    return;
+}
             const formData = new FormData();
 
             formData.append(
@@ -1277,18 +1365,19 @@ if(addTrustedMobileBtn){
                 const result =
                     await response.json();
 
-                if(result.status !== "success"){
-                    alert(
-                        result.message ||
-                        "Unable to add Trusted Member."
-                    );
-                    return;
-                }
-
-                alert(
-                    "Trusted Member added successfully."
-                );
-await loadTrustedMembers();
+               if(result.status !== "success"){
+    await showTrustedMemberPopup(
+        "Unable to Add",
+        result.message ||
+        "Unable to add Trusted Member."
+    );
+    return;
+}
+                await showTrustedMemberPopup(
+    "Success",
+    "Trusted Member added successfully."
+);
+                await loadTrustedMembers();
                 document.getElementById(
                     "trustedMemberName"
                 ).value = "";
@@ -1301,18 +1390,13 @@ await loadTrustedMembers();
                     "trustedMemberEmail"
                 ).value = "";
 
-            }catch(error){
-
-                console.error(
-                    "ADD TRUSTED MEMBER ERROR:",
-                    error
-                );
-
-                alert(
-                    "Unable to add Trusted Member."
-                );
-
-            }finally{
+}catch(error){
+    console.error("ADD TRUSTED MEMBER ERROR:", error);
+    await showTrustedMemberPopup(
+        "Error",
+        "Unable to add Trusted Member."
+    );
+}finally{
 
                 addBtn.disabled = false;
 
@@ -1799,20 +1883,21 @@ deleteBtn.style.cssText = `
 
 deleteBtn.onclick = async function(){
 
-    const memberMobile =
-        String(member.mobile || "").trim();
-
-    if(!memberMobile){
-        alert("Mobile number missing.");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Are you sure you want to delete " +
-        (member.name || memberMobile) +
-        " from Trusted Members?"
+    const memberMobile = String(member.mobile || "").replace(/\D/g, "").slice(-10);
+   if(!memberMobile){
+    await showTrustedMemberPopup(
+        "Missing Mobile",
+        "Mobile number missing."
     );
-
+    return;
+}
+    const confirmed = await showTrustedMemberPopup(
+    "Confirm Delete",
+    "Are you sure you want to delete " +
+    (member.name || memberMobile) +
+    " from Trusted Members?",
+    true
+);
     if(!confirmed){
         return;
     }
