@@ -1921,10 +1921,13 @@ if(!token){
     data.append("familyId", currentFamily.familyId);
     data.append("mobile", memberMobile);
 
-    deleteBtn.disabled = true;
+   deleteBtn.disabled = true;
 
-    try{
+deleteBtn.style.transform = "scale(0.96)";
+deleteBtn.style.opacity = "0.6";
+deleteBtn.style.transition = "all 0.15s ease";
 
+try{
         const response = await fetch(
             API_URL,
             {
@@ -1962,10 +1965,12 @@ await showTrustedMemberPopup(
     );
 
 }finally{
-        deleteBtn.disabled = false;
 
-    }
+    deleteBtn.disabled = false;
+    deleteBtn.style.transform = "";
+    deleteBtn.style.opacity = "1";
 
+}
 };
 memberRow.appendChild(memberDetails);
 memberRow.appendChild(deleteBtn);
