@@ -1688,11 +1688,15 @@ selectBtn.onclick = async function() {
     if (!confirmed) return;
 
     deleteSelectedBtn.disabled = true;
-    importBtn.disabled = true;
+importBtn.disabled = true;
+registeredFilterBtn.disabled = true;
+allMembersBtn.disabled = true;
+selectBtn.disabled = true;
 
-    const closeProcessing = showFavouriteProcessing(
-        'Deleting selected Trusted Members... Please wait.'
-    );
+listBox.textContent =
+    'Deleting selected Trusted Members... Please wait.';
+
+const closeProcessing = () => {};
 
     let deletedCount = 0;
 
@@ -1738,8 +1742,9 @@ showMemoryMessage(
     'Success',
     deletedCount + ' Trusted Members deleted successfully.'
 );
-
+trustedMembersCache = null;
 await loadTrustedMembers();
+       
     } catch (error) {
 
         closeProcessing();
@@ -1849,7 +1854,7 @@ await loadTrustedMembers();
                         ' | Updated: ' + result.updated +
                         ' | Skipped: ' + result.skipped
                     );
-
+                    trustedMembersCache = null;
                     await loadTrustedMembers();
 
                 } catch (error) {
