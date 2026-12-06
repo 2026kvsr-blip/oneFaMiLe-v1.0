@@ -1509,7 +1509,7 @@ importBtn.style.cssText =
     'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
 
 const footerButtonStyle =
-    'flex:1;min-width:0;width:100%;height:38px;padding:8px 4px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;box-sizing:border-box;';
+    'flex:1;min-width:0;width:100%;height:32px;padding:5px 4px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;box-sizing:border-box;';
 
 closeBtn.style.cssText = footerButtonStyle;
 importBtn.style.cssText = footerButtonStyle;
