@@ -1818,12 +1818,21 @@ await loadTrustedMembers();
                 ).value;
 
                 const confirmBtn = this;
-                confirmBtn.disabled = true;
-                confirmBtn.textContent = 'Importing...';
+confirmBtn.disabled = true;
+confirmBtn.textContent = 'Importing...';
 
-                const closeProcessing = showFavouriteProcessing(
-                    'Importing Trusted Members... Please wait.'
-                );
+dialog.remove();
+
+importBtn.disabled = true;
+deleteSelectedBtn.disabled = true;
+registeredFilterBtn.disabled = true;
+allMembersBtn.disabled = true;
+selectBtn.disabled = true;
+
+listBox.textContent =
+    'Importing Trusted Members... Please wait.';
+
+const closeProcessing = () => {};
 
                 try {
                     const importParams = new URLSearchParams({
@@ -1867,6 +1876,15 @@ await loadTrustedMembers();
                     confirmBtn.textContent = 'Confirm Import';
                     showMemoryMessage('Error', error.message);
                 }
+               finally {
+    importBtn.disabled = false;
+    registeredFilterBtn.disabled = false;
+    allMembersBtn.disabled = false;
+    selectBtn.disabled = false;
+
+    deleteSelectedBtn.disabled =
+        selectedTrustedMobiles.size === 0;
+}
             };
     };
 
