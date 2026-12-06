@@ -1350,9 +1350,13 @@ if(!/^[6-9][0-9]{9}$/.test(mobile)){
             formData.append("mobile", mobile);
             formData.append("email", email);
 
-            addBtn.disabled = true;
+           addBtn.disabled = true;
 
-            try{
+addBtn.style.transform = "scale(0.96)";
+addBtn.style.opacity = "0.7";
+addBtn.style.transition = "all 0.15s ease";
+
+try{
 
                 const response = await fetch(
                     API_URL,
@@ -1397,11 +1401,10 @@ if(!/^[6-9][0-9]{9}$/.test(mobile)){
         "Unable to add Trusted Member."
     );
 }finally{
-
-                addBtn.disabled = false;
-
-            }
-
+    addBtn.disabled = false;
+    addBtn.style.transform = "";
+    addBtn.style.opacity = "1";
+}
         };
 
 }
