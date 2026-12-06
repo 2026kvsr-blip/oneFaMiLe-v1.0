@@ -3247,19 +3247,23 @@ if (type === 'Video') {
 }
 
 if (type === 'Mixed') {
+    const hasVideos = selectedMemoryVideos.length > 0;
+
     const contentCount =
         (description ? 1 : 0) +
         (hasPhotos ? 1 : 0) +
+        (hasVideos ? 1 : 0) +
         (hasVoices ? 1 : 0);
 
     if (contentCount < 2) {
         showMemoryMessage(
             'Mixed Memory',
-            'Please provide at least two: Description, Photos, or Voice Messages.'
+            'Please provide at least two: Description, Photos, Videos, or Voice Messages.'
         );
         return;
     }
-}    try {
+}
+   try {
         const sessionToken =
             sessionStorage.getItem('sessionToken') || '';
 
@@ -4120,6 +4124,7 @@ memoryDescription.addEventListener('input', () => {
 memoryDescription.addEventListener('keyup', () => {
     updateMemoryDescriptionClearButton();
 });
+   updateMemoryDescriptionClearButton();
 clearMemoryDescriptionBtn.addEventListener('click', () => {
     memoryDescription.value = '';
     updateMemoryDescriptionClearButton();
@@ -4247,39 +4252,34 @@ memorySpeechRecognition && (
 let selectedMemoryVoices = [];
 let memoryIsBusy = false;
 
+
 function updateMemoryTypeFields() {
-const type = document.getElementById('memoryType').value;
-const titleFilled = document.getElementById('memoryTitle').value.trim() !== '';
-    const fields = {
-        Text: ['.memory-description-field'],
-        Photo: ['.memory-photo-field'],
-        Video: ['.memory-video-field'],
-        Voice: ['.memory-voice-field'],
-        Mixed: [
-            '.memory-description-field',
-            '.memory-photo-field',
-            '.memory-video-field',
-            '.memory-voice-field'
-        ]
-    };
+    const titleFilled =
+        document.getElementById('memoryTitle').value.trim() !== '';
 
-    const enabledFields = fields[type] || [];
-
-    const allFields = [
+    const fields = [
         '.memory-description-field',
         '.memory-photo-field',
-        '.memory-video-field',
         '.memory-voice-field'
     ];
 
-    allFields.forEach(selector => {
+    fields.forEach(selector => {
         const field = document.querySelector(selector);
         if (!field) return;
 
-const enabled = titleFilled && enabledFields.includes(selector);
-field.style.opacity = '1';
-       field.style.pointerEvents = enabled ? 'auto' : 'none';
+        field.style.opacity = '1';
+        field.style.pointerEvents =
+            titleFilled ? 'auto' : 'none';
     });
+
+    // Videos remain Coming Soon
+    const videoField =
+        document.querySelector('.memory-video-field');
+
+    if (videoField) {
+        videoField.style.opacity = '1';
+        videoField.style.pointerEvents = 'none';
+    }
 }
 
 function updateMemorySaveState() {
