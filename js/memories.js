@@ -4268,7 +4268,17 @@ function setMemoryBusy(isBusy) {
 memoryIsBusy = isBusy;
     const form = document.getElementById('memoryForm');
     if (!form) return;
+const protectedFields = form.querySelectorAll(
+    '.memory-description-field, .memory-photo-field, .memory-voice-field'
+);
 
+protectedFields.forEach(field => {
+    field.style.pointerEvents = isBusy ? 'none' : '';
+});
+
+if (!isBusy) {
+    updateMemoryTypeFields();
+}
     form.querySelectorAll('button, input, select, textarea')
         .forEach(el => {
 
