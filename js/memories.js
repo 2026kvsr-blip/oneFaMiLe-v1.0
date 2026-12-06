@@ -1531,46 +1531,21 @@ footer.append(closeBtn, importBtn, deleteSelectedBtn);
    listOverlay.appendChild(listPopup);
     document.body.appendChild(listOverlay);
 let trustedMembersCache = null;
-    async function loadTrustedMembers() {
+    
+async function loadTrustedMembers() {
 
-        listBox.textContent = 'Loading Trusted Members...';
+    let members = trustedMembersCache;
 
-        let members = trustedMembersCache;
+    try {
+        if (members === null) {
+            listBox.textContent = 'Loading Trusted Members...';
 
-try {
-    if (members === null) {
-        listBox.textContent = 'Loading Trusted Members...';
+            const params = new URLSearchParams({
+                action: 'getTrustedMembers',
+                sessionToken: token,
+                familyId: familyId
+            });
 
-        const params = new URLSearchParams({
-            action: 'getTrustedMembers',
-            sessionToken: token,
-            familyId: familyId
-        });
-
-        const response = await fetch(MEMORY_API, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: params
-        });
-
-        const result = await response.json();
-
-        if (result.status !== 'success') {
-            throw new Error(
-                result.message || 'Unable to load Trusted Members.'
-            );
-        }
-
-        members = Array.isArray(result.trustedMembers)
-            ? result.trustedMembers
-            : [];
-
-        trustedMembersCache = members;
-    }
-
-        try {
             const response = await fetch(MEMORY_API, {
                 method: 'POST',
                 headers: {
@@ -1587,93 +1562,91 @@ try {
                 );
             }
 
-          members = Array.isArray(result.trustedMembers)
-    ? result.trustedMembers
-    : [];
+            members = Array.isArray(result.trustedMembers)
+                ? result.trustedMembers
+                : [];
 
-trustedMembersCache = members;
-}
-
-const visibleMembers = showRegisteredOnly
-    ? members.filter(member =>
-        member && member.isRegistered === true
-    )
-    : members;   
-    ? members.filter(member =>
-        member && member.isRegistered === true
-    )
-    : members;
-            listBox.replaceChildren();
-
-           if (!visibleMembers.length) {
-    listBox.textContent = showRegisteredOnly
-        ? 'No Registered Members found.'
-        : 'No Trusted Members added.';
-    return;
-}
-
-visibleMembers.forEach((item, index) => {
-                const member = typeof item === 'string'
-                    ? { name: '', mobile: item, isRegistered: false }
-                    : item;
-
-                const registered = member.isRegistered === true;
-const textColor = registered ? '#2878C8' : '#999999';
-                const memberRow = document.createElement('div');
-                memberRow.style.cssText =
-                    'display:flex;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid #eeeeee;';
-
-                const serial = document.createElement('span');
-                serial.textContent = (index + 1) + '.';
-                serial.style.cssText =
-                    'width:22px;color:#777;text-align:right;';
-
-                const details = document.createElement('div');
-                details.style.cssText =
-                    'flex:1;min-width:0;';
-
-                const memberName = document.createElement('div');
-                memberName.textContent = member.name || '';
-                memberName.style.cssText =
-                    `font-size:14px;font-weight:600;color:${textColor};`;
-
-                const mobile = document.createElement('div');
-                mobile.textContent = member.mobile || '';
-                mobile.style.cssText =
-                    `font-size:13px;color:${textColor};margin-top:3px;`;
-
-                details.append(memberName, mobile);
-
-               const memberCheckbox = document.createElement('input');
-memberCheckbox.type = 'checkbox';
-memberCheckbox.checked =
-    selectedTrustedMobiles.has(String(member.mobile || ''));
-
-memberCheckbox.style.cssText =
-    'width:18px;height:18px;min-width:18px;cursor:pointer;display:' +
-    (selectMode ? 'block' : 'none') + ';';
-
-memberCheckbox.onchange = function() {
-    const mobile = String(member.mobile || '');
-
-    if (memberCheckbox.checked) {
-        selectedTrustedMobiles.add(mobile);
-    } else {
-        selectedTrustedMobiles.delete(mobile);
-    }
-
-    deleteSelectedBtn.disabled =
-        selectedTrustedMobiles.size === 0;
-};
-
-memberRow.append(serial, memberCheckbox, details);
-listBox.appendChild(memberRow);            });
-
-        } catch (error) {
-            listBox.textContent = 'Unable to load Trusted Members.';
-            showMemoryMessage('Error', error.message);
+            trustedMembersCache = members;
         }
+
+        const visibleMembers = showRegisteredOnly
+            ? members.filter(member =>
+                member && member.isRegistered === true
+            )
+            : members;
+
+        listBox.replaceChildren();
+
+        if (!visibleMembers.length) {
+            listBox.textContent = showRegisteredOnly
+                ? 'No Registered Members found.'
+                : 'No Trusted Members added.';
+            return;
+        }
+
+        visibleMembers.forEach((item, index) => {
+            const member = typeof item === 'string'
+                ? { name: '', mobile: item, isRegistered: false }
+                : item;
+
+            const registered = member.isRegistered === true;
+            const textColor = registered ? '#2878C8' : '#999999';
+
+            const memberRow = document.createElement('div');
+            memberRow.style.cssText =
+                'display:flex;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid #eeeeee;';
+
+            const serial = document.createElement('span');
+            serial.textContent = (index + 1) + '.';
+            serial.style.cssText =
+                'width:22px;color:#777;text-align:right;';
+
+            const details = document.createElement('div');
+            details.style.cssText = 'flex:1;min-width:0;';
+
+            const memberName = document.createElement('div');
+            memberName.textContent = member.name || '';
+            memberName.style.cssText =
+                `font-size:14px;font-weight:600;color:${textColor};`;
+
+            const mobile = document.createElement('div');
+            mobile.textContent = member.mobile || '';
+            mobile.style.cssText =
+                `font-size:13px;color:${textColor};margin-top:3px;`;
+
+            details.append(memberName, mobile);
+
+            const memberCheckbox = document.createElement('input');
+            memberCheckbox.type = 'checkbox';
+            memberCheckbox.checked =
+                selectedTrustedMobiles.has(String(member.mobile || ''));
+
+            memberCheckbox.style.cssText =
+                'width:18px;height:18px;min-width:18px;cursor:pointer;display:' +
+                (selectMode ? 'block' : 'none') + ';';
+
+            memberCheckbox.onchange = function() {
+                const mobile = String(member.mobile || '');
+
+                if (memberCheckbox.checked) {
+                    selectedTrustedMobiles.add(mobile);
+                } else {
+                    selectedTrustedMobiles.delete(mobile);
+                }
+
+                deleteSelectedBtn.disabled =
+                    selectedTrustedMobiles.size === 0;
+            };
+
+            memberRow.append(serial, memberCheckbox, details);
+            listBox.appendChild(memberRow);
+        });
+
+    } catch (error) {
+        listBox.textContent = 'Unable to load Trusted Members.';
+        showMemoryMessage('Error', error.message);
     }
+}
 registeredFilterBtn.onclick = async function() {
     showRegisteredOnly = true;
     updateTrustedFilterStyles();
