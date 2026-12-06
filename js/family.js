@@ -1456,7 +1456,9 @@ const trustedMembersData = members.map(function(item) {
         : {
             name: String(item.name || ""),
             mobile: String(item.mobile || ""),
-            email: String(item.email || "")
+            email: String(item.email || ""),
+            source: String(item.source || "")
+            
         };
 });
 
@@ -1720,13 +1722,17 @@ card.style.cssText = `
 
             name.textContent =
                 member.name || "Trusted Member";
-
+if (member.source === "direct") {
+    name.style.color = "#28A745";
+}
             const mobile =
                 document.createElement("div");
 
             mobile.textContent =
                 "Mobile: " + (member.mobile || "");
-
+if (member.source === "direct") {
+    mobile.style.color = "#28A745";
+}
             /* MEMBER DETAILS AND DELETE BUTTON */
 
 const memberRow =
