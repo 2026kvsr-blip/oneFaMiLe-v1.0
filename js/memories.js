@@ -1443,27 +1443,37 @@ popupHeading.style.cssText =
     importBtn.textContent = 'Import';
     importBtn.style.cssText =
         'padding:7px 12px;background:#2A6EB0;color:white;border:0;border-radius:6px;cursor:pointer;';
-let showRegisteredOnly = false;
+
+   let showRegisteredOnly = false;
+let selectMode = false;
+const selectedTrustedMobiles = new Set();
+
+const actionRow = document.createElement('div');
+actionRow.style.cssText =
+    'display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;';
 
 const registeredFilterBtn = document.createElement('button');
 registeredFilterBtn.type = 'button';
-registeredFilterBtn.textContent = 'Show registered Members only';
+registeredFilterBtn.textContent = 'Registered Members only';
 
-registeredFilterBtn.style.cssText =
-    'padding:4px 6px;background:transparent;color:#2A6EB0;border:0;font-size:12px;cursor:pointer;white-space:nowrap;';
-const actionRow = document.createElement('div');
+const allMembersBtn = document.createElement('button');
+allMembersBtn.type = 'button';
+allMembersBtn.textContent = 'All Members';
 
-actionRow.style.cssText =
-    'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;';
+const selectBtn = document.createElement('button');
+selectBtn.type = 'button';
+selectBtn.textContent = 'Select';
 
-registeredFilterBtn.textContent = 'Show registered Members only';
-registeredFilterBtn.style.cssText =
-    'padding:7px 0;background:transparent;color:#2878C8;border:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left;';
+[registeredFilterBtn, allMembersBtn, selectBtn].forEach(btn => {
+    btn.style.cssText =
+        'padding:6px 3px;background:transparent;color:#2878C8;border:0;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;';
+});
 
-importBtn.style.cssText =
-    'padding:7px 15px;background:#2878C8;color:#FFFFFF;border:0;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;';
-
-actionRow.append(registeredFilterBtn, importBtn);
+actionRow.append(
+    registeredFilterBtn,
+    allMembersBtn,
+    selectBtn
+);
 
 header.append(popupHeading, actionRow);
    const listBox = document.createElement('div');
@@ -1475,9 +1485,24 @@ header.append(popupHeading, actionRow);
     closeBtn.textContent = 'Close';
     closeBtn.className = 'memory-favourite-close-btn';
     closeBtn.onclick = () => listOverlay.remove();
+const deleteSelectedBtn = document.createElement('button');
+deleteSelectedBtn.type = 'button';
+deleteSelectedBtn.textContent = 'Delete';
+deleteSelectedBtn.disabled = true;
 
-    listPopup.append(header, listBox, closeBtn);
-    listOverlay.appendChild(listPopup);
+deleteSelectedBtn.style.cssText =
+    'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
+
+importBtn.style.cssText =
+    'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
+
+const footer = document.createElement('div');
+footer.style.cssText =
+    'display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;';
+
+footer.append(closeBtn, importBtn, deleteSelectedBtn);
+listPopup.append(header, listBox, footer);
+   listOverlay.appendChild(listPopup);
     document.body.appendChild(listOverlay);
 
     async function loadTrustedMembers() {
