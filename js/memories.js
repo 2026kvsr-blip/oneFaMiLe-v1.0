@@ -1581,69 +1581,30 @@ const textColor = registered ? '#2878C8' : '#999999';
 
                 details.append(memberName, mobile);
 
-                const deleteBtn = document.createElement('button');
-                deleteBtn.type = 'button';
-                deleteBtn.textContent = '×';
-                deleteBtn.title = 'Delete Trusted Member';
-                deleteBtn.style.cssText =
-                    'width:30px;height:30px;border:0;background:transparent;color:#d93025;font-size:23px;cursor:pointer;';
+               const memberCheckbox = document.createElement('input');
+memberCheckbox.type = 'checkbox';
+memberCheckbox.checked =
+    selectedTrustedMobiles.has(String(member.mobile || ''));
 
-                deleteBtn.onclick = async function() {
+memberCheckbox.style.cssText =
+    'width:18px;height:18px;min-width:18px;cursor:pointer;display:' +
+    (selectMode ? 'block' : 'none') + ';';
 
-                    const confirmed = await showFavouriteConfirm(
-                        'Delete this Trusted Member?'
-                    );
+memberCheckbox.onchange = function() {
+    const mobile = String(member.mobile || '');
 
-                    if (!confirmed) return;
+    if (memberCheckbox.checked) {
+        selectedTrustedMobiles.add(mobile);
+    } else {
+        selectedTrustedMobiles.delete(mobile);
+    }
 
-                    deleteBtn.disabled = true;
+    deleteSelectedBtn.disabled =
+        selectedTrustedMobiles.size === 0;
+};
 
-                    const closeProcessing = showFavouriteProcessing(
-                        'Deleting Trusted Member... Please wait.'
-                    );
-
-                    try {
-                        const deleteParams = new URLSearchParams({
-                            action: 'removeTrustedMember',
-                            sessionToken: token,
-                            familyId: familyId,
-                            mobile: String(member.mobile || '')
-                        });
-
-                        const deleteResponse = await fetch(MEMORY_API, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/x-www-form-urlencoded'
-                            },
-                            body: deleteParams
-                        });
-
-                        const deleteResult = await deleteResponse.json();
-
-                        if (deleteResult.status !== 'success') {
-                            throw new Error(
-                                deleteResult.message || 'Delete failed.'
-                            );
-                        }
-
-                        closeProcessing();
-                        showMemoryMessage(
-                            'Success',
-                            'Trusted Member deleted successfully.'
-                        );
-
-                        await loadTrustedMembers();
-
-                    } catch (error) {
-                        closeProcessing();
-                        deleteBtn.disabled = false;
-                        showMemoryMessage('Error', error.message);
-                    }
-                };
-
-                memberRow.append(serial, details, deleteBtn);
-                listBox.appendChild(memberRow);
-            });
+memberRow.append(serial, memberCheckbox, details);
+listBox.appendChild(memberRow);            });
 
         } catch (error) {
             listBox.textContent = 'Unable to load Trusted Members.';
@@ -1651,13 +1612,111 @@ const textColor = registered ? '#2878C8' : '#999999';
         }
     }
 registeredFilterBtn.onclick = async function() {
-
-    showRegisteredOnly = !showRegisteredOnly;
-
-   registeredFilterBtn.textContent = showRegisteredOnly
-    ? 'Show all Members'
-    : 'Show registered Members';
+    showRegisteredOnly = true;
     await loadTrustedMembers();
+};
+
+allMembersBtn.onclick = async function() {
+    showRegisteredOnly = false;
+    await loadTrustedMembers();
+};
+
+selectBtn.onclick = async function() {
+    selectMode = !selectMode;
+
+    selectBtn.textContent = selectMode
+        ? 'Cancel Select'
+        : 'Select';
+
+    if (!selectMode) {
+        selectedTrustedMobiles.clear();
+        deleteSelectedBtn.disabled = true;
+    }
+
+    await loadTrustedMembers();
+};
+   deleteSelectedBtn.onclick = async function() {
+
+    const selectedMobiles = Array.from(selectedTrustedMobiles);
+
+    if (!selectedMobiles.length) {
+        showMemoryMessage('Info', 'Please select members to delete.');
+        return;
+    }
+
+    const confirmed = await showFavouriteConfirm(
+        'Delete ' + selectedMobiles.length +
+        ' selected Trusted Members?'
+    );
+
+    if (!confirmed) return;
+
+    deleteSelectedBtn.disabled = true;
+    importBtn.disabled = true;
+
+    const closeProcessing = showFavouriteProcessing(
+        'Deleting selected Trusted Members... Please wait.'
+    );
+
+    let deletedCount = 0;
+
+    try {
+
+        for (const mobile of selectedMobiles) {
+
+            const deleteParams = new URLSearchParams({
+                action: 'removeTrustedMember',
+                sessionToken: token,
+                familyId: familyId,
+                mobile: mobile
+            });
+
+            const deleteResponse = await fetch(MEMORY_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: deleteParams
+            });
+
+            const deleteResult = await deleteResponse.json();
+
+            if (deleteResult.status !== 'success') {
+                throw new Error(
+                    deleteResult.message || 'Delete failed.'
+                );
+            }
+
+            selectedTrustedMobiles.delete(mobile);
+            deletedCount++;
+        }
+
+        closeProcessing();
+
+        showMemoryMessage(
+            'Success',
+            deletedCount + ' Trusted Members deleted successfully.'
+        );
+
+        await loadTrustedMembers();
+
+    } catch (error) {
+
+        closeProcessing();
+
+        showMemoryMessage(
+            'Error',
+            deletedCount + ' members deleted. ' + error.message
+        );
+
+        await loadTrustedMembers();
+
+    } finally {
+
+        importBtn.disabled = false;
+        deleteSelectedBtn.disabled =
+            selectedTrustedMobiles.size === 0;
+    }
 };
     importBtn.onclick = function() {
 
