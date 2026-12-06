@@ -1442,6 +1442,11 @@ async function showTrustedMembersFavourite3() {
 
     const popupHeading = document.createElement('strong');
     popupHeading.textContent = 'Favourite (Trusted Members)';
+   const trustedCountLabel = document.createElement('div');
+trustedCountLabel.style.cssText =
+    'font-size:12px;font-weight:600;color:#2878C8;text-align:center;padding:4px 0;';
+trustedCountLabel.textContent =
+    'Total Members: -- | Registered Members: --';
 popupHeading.style.cssText =
     'font-size:17px;font-weight:700;color:#2878C8;display:block;text-align:center;width:100%;';
 
