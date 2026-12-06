@@ -1587,10 +1587,18 @@ try {
                 );
             }
 
-            const members = Array.isArray(result.trustedMembers)
-                ? result.trustedMembers
-                : [];
+          members = Array.isArray(result.trustedMembers)
+    ? result.trustedMembers
+    : [];
+
+trustedMembersCache = members;
+}
+
 const visibleMembers = showRegisteredOnly
+    ? members.filter(member =>
+        member && member.isRegistered === true
+    )
+    : members;   
     ? members.filter(member =>
         member && member.isRegistered === true
     )
