@@ -1,5 +1,4 @@
 
-
 /* =====================================
    oneFaMiLe - MEMORIES FRONTEND
 ===================================== */
@@ -1497,7 +1496,6 @@ header.append(popupHeading, actionRow);
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = 'Close';
-    closeBtn.className = 'memory-favourite-close-btn';
     closeBtn.onclick = () => listOverlay.remove();
 const deleteSelectedBtn = document.createElement('button');
 deleteSelectedBtn.type = 'button';
@@ -1510,12 +1508,19 @@ deleteSelectedBtn.style.cssText =
 importBtn.style.cssText =
     'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
 
+const footerButtonStyle =
+    'flex:1;min-width:0;width:100%;height:38px;padding:8px 4px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;box-sizing:border-box;';
+
+closeBtn.style.cssText = footerButtonStyle;
+importBtn.style.cssText = footerButtonStyle;
+deleteSelectedBtn.style.cssText = footerButtonStyle;
+
 const footer = document.createElement('div');
 footer.style.cssText =
-    'display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;';
+    'display:flex;justify-content:space-between;align-items:stretch;gap:8px;margin-top:14px;width:100%;flex-wrap:nowrap;';
 
 footer.append(closeBtn, importBtn, deleteSelectedBtn);
-listPopup.append(header, listBox, footer);
+   listPopup.append(header, listBox, footer);
    listOverlay.appendChild(listPopup);
     document.body.appendChild(listOverlay);
 
