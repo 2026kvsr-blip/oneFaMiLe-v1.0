@@ -1904,12 +1904,13 @@ deleteBtn.onclick = async function(){
 
     const token =
         sessionStorage.getItem("sessionToken");
-
-    if(!token){
-        alert("Please login again.");
-        return;
-    }
-
+if(!token){
+    await showTrustedMemberPopup(
+        "Session Expired",
+        "Please login again."
+    );
+    return;
+}
     const data = new FormData();
 
     data.append("action", "removeTrustedMember");
@@ -1931,27 +1932,33 @@ deleteBtn.onclick = async function(){
 
         const result = await response.json();
 
-        if(result.status !== "success"){
-            alert(
-                result.message ||
-                "Unable to delete Trusted Member."
-            );
-            return;
-        }
+       if(result.status !== "success"){
+    await showTrustedMemberPopup(
+        "Unable to Delete",
+        result.message ||
+        "Unable to delete Trusted Member."
+    );
+    return;
+}
+await loadTrustedMembers();
 
-        await loadTrustedMembers();
-
+await showTrustedMemberPopup(
+    "Success",
+    "Trusted Member deleted successfully."
+);
     }catch(error){
 
-        console.error(
-            "DELETE TRUSTED MEMBER ERROR:",
-            error
-        );
+    console.error(
+        "DELETE TRUSTED MEMBER ERROR:",
+        error
+    );
 
-        alert("Unable to delete Trusted Member.");
+    await showTrustedMemberPopup(
+        "Error",
+        "Unable to delete Trusted Member."
+    );
 
-    }finally{
-
+}finally{
         deleteBtn.disabled = false;
 
     }
