@@ -1593,8 +1593,11 @@ async function loadTrustedMembers() {
                 ? { name: '', mobile: item, isRegistered: false }
                 : item;
 
-            const registered = member.isRegistered === true;
-            const textColor = registered ? '#2878C8' : '#999999';
+           const registered = member.isRegistered === true;
+
+const textColor = member.source === "direct"
+    ? "#28A745"
+    : (registered ? "#2878C8" : "#999999");
 
             const memberRow = document.createElement('div');
             memberRow.style.cssText =
