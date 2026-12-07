@@ -1644,8 +1644,8 @@ const textColor = member.source === "direct"
                     selectedTrustedMobiles.size === 0;
             };
 
-            memberRow.append(serial, memberCheckbox, details);
-            listBox.appendChild(memberRow);
+memberRow.append(serial, details, memberCheckbox);
+           listBox.appendChild(memberRow);
         });
 
     } catch (error) {
