@@ -3201,8 +3201,8 @@ document.getElementById('memorySaveBtn').addEventListener('click', async () => {
     // Mandatory Fields Validation
     if (!title || !date || !type || !category) {
         showMemoryMessage(
-            'Required Fields',
-            'Please Fill All the Mandatory Fields'
+'Required Fields - Memory Type: ' + type,
+           'Please Fill All the Mandatory Fields'
         );
         return;
     }
@@ -3216,15 +3216,15 @@ const hasVoices = selectedMemoryVoices.length > 0;
 
 if (type === 'Text' && !description) {
     showMemoryMessage(
-        'Required',
-        'Please enter Description.'
+'Memory Type is :' + type,
+       'Please enter Description.'
     );
     return;
 }
 
 if (type === 'Photo' && !hasPhotos) {
     showMemoryMessage(
-        'Required',
+'Memory Type is :' + type,
         'Please upload at least one Photo.'
     );
     return;
@@ -3232,7 +3232,7 @@ if (type === 'Photo' && !hasPhotos) {
 
 if (type === 'Voice' && !hasVoices) {
     showMemoryMessage(
-        'Required',
+'Memory Type is :' + type,
         'Please add at least one Voice Message.'
     );
     return;
