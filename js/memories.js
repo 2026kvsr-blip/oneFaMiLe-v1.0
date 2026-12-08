@@ -1583,9 +1583,11 @@ group.members = members
         familyId: String(familyId),
         userId: String(member.userId),
         name: String(member.name || ""),
-        mobile: String(member.mobile || ""),
-        const trustedListId = String(item.favouriteListId);
+       mobile: String(member.mobile || ""),
+email: String(member.email || "")
+}));
 
+const trustedListId = String(item.favouriteListId);
 const validUserIds = new Set(
     group.members.map(member =>
         String(member.userId)
@@ -2048,12 +2050,27 @@ const groupMembers = (group.members || [])
 
 groupCheck.disabled = !groupMembers.length;
 
-groupCheck.checked =
+const selectedGroupUserIds = new Set(
     (selectedFavouriteMembers[listId] || [])
-        .some(member =>
+        .filter(member =>
             String(member.familyId) === groupId
-        );
+        )
+        .map(member =>
+            String(member.userId)
+        )
+);
 
+const selectedCount = groupMembers.filter(member =>
+    selectedGroupUserIds.has(String(member.userId))
+).length;
+
+groupCheck.checked =
+    groupMembers.length > 0 &&
+    selectedCount === groupMembers.length;
+
+groupCheck.indeterminate =
+    selectedCount > 0 &&
+    selectedCount < groupMembers.length;
 groupCheck.onchange = function() {
 
     let selected = 
