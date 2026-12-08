@@ -603,8 +603,9 @@ if(treeViewBtn){
         id="familyVisibility"
         class="common-form-select">
 
-        <option value="Private">Private</option>
-        <option value="Public">Public</option>
+       <option value="Private">Private</option>
+<option value="Public">Public</option>
+<option value="Trusted Members">Trusted Members</option>
 
     </select>
 </div>
@@ -657,39 +658,9 @@ if(treeViewBtn){
 </div>
 
 
-<!-- SHOW TREE -->
+<input type="hidden" id="familyShowTree" value="Yes">
 
-<div class="family-settings-row">
-    <span>Show Tree</span>
-    <span>:</span>
-
-    <select
-        id="familyShowTree"
-        class="common-form-select">
-
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-
-    </select>
-</div>
-
-
-<!-- PERSONAL DETAILS -->
-
-<div class="family-settings-row">
-    <span>Personal Details</span>
-    <span>:</span>
-
-    <select
-        id="familyShowPersonalDetails"
-        class="common-form-select">
-
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
-    </select>
-</div>
-
+<input type="hidden" id="familyShowPersonalDetails" value="No">
 <!-- TRUSTED MEMBERS HEADING -->
 
 <div class="family-trusted-heading">
@@ -1005,8 +976,8 @@ const manageTrustedMembersBtn =
 
 if(manageTrustedMembersBtn){
 
-    manageTrustedMembersBtn.onclick =
-        function(){
+   manageTrustedMembersBtn.onclick =
+    window.openTrustedMembersPage = function(){
 
             showPage(
                 pageTitle(
@@ -2242,13 +2213,12 @@ loadTrustedMembers();
             
             /* BACK TO FAMILY SETTINGS */
 
-            document.getElementById(
-                "trustedMembersBackBtn"
-            ).onclick = function(){
+           document.getElementById(
+    "trustedMembersBackBtn"
+).onclick = function(){
 
-               familyBtn.click();
-            };
-
+    homeBtn.click();
+};
         };
 
 }
