@@ -1183,7 +1183,7 @@ if(manageTrustedMembersBtn){
                 `
             );
 
-
+function generateFamilyId(familyName){
 function showTrustedMemberPopup(title, message, confirmMode = false){
 
     return new Promise(resolve => {
@@ -2392,19 +2392,20 @@ saveBtn.disabled = true;
 
                     if(result.status !== "success"){
 
-                        alert(
-                            result.message ||
-                            "Unable to save Family Settings."
-                        );
-
+                       await showTrustedMemberPopup(
+    "Family Settings",
+    result.message ||
+    "Unable to save Family Settings."
+);
                         return;
                     }
 
-                    alert(
-                        "Family Settings saved successfully."
-                    );
+                  await showTrustedMemberPopup(
+    "Family Settings",
+    "Family Settings saved successfully."
+);
 
-                    familyBtn.click();
+familyBtn.click();
 
                 }catch(error){
 
@@ -2413,9 +2414,10 @@ saveBtn.disabled = true;
                         error
                     );
 
-                    alert(
-                        "Unable to save Family Settings."
-                    );
+                   await showTrustedMemberPopup(
+    "Family Settings",
+    "Unable to save Family Settings."
+);
 
                 }finally{
 
