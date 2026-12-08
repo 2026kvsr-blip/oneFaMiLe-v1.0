@@ -6583,10 +6583,14 @@ logoutMenuBtn.onclick = ()=>{
     signupOTPPage.classList.add("hidden");
     welcomePage.classList.remove("hidden");
     const msg = document.getElementById("logoutMessage");
+
+if(msg){
     msg.style.display = "block";
+
     setTimeout(()=>{
         msg.style.display = "none";
     },1500);
+}
 };
 
 /* ======================
