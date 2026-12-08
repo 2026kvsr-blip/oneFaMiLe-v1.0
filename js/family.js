@@ -8,8 +8,7 @@ console.log(
    oneFaMiLe
    FAMILY MODULE
    ===================================== */
-function showTrustedMemberPopup(title, message, confirmMode = false){
-
+function showTrustedMemberPopup(title, message, confirmMode = false, autoClose = 0){
     return new Promise(resolve => {
 
         const overlay = document.createElement("div");
@@ -81,6 +80,12 @@ function showTrustedMemberPopup(title, message, confirmMode = false){
         box.append(heading, text, buttons);
         overlay.appendChild(box);
         document.body.appendChild(overlay);
+        if(autoClose > 0 && !confirmMode){
+    setTimeout(() => {
+        overlay.remove();
+        resolve(true);
+    }, autoClose);
+}
     });
 }
 
@@ -2402,10 +2407,10 @@ saveBtn.disabled = true;
 
                   await showTrustedMemberPopup(
     "Family Settings",
-    "Family Settings saved successfully."
+    "Family Settings saved successfully.",
+    false,
+    2000
 );
-
-familyBtn.click();
 
                 }catch(error){
 
