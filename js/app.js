@@ -327,6 +327,16 @@ const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
 const trustedMembersMenuBtn =
     document.getElementById("trustedMembersMenuBtn");
+trustedMembersMenuBtn.onclick = function(){
+
+    closeSideMenu();
+
+    if(typeof window.openTrustedMembersPage === "function"){
+
+        window.openTrustedMembersPage();
+
+    }
+};
 const backSettingsBtn =
 document.getElementById("backSettingsBtn");
 
