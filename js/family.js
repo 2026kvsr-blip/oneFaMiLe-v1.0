@@ -974,6 +974,7 @@ const manageTrustedMembersBtn =
         "manageTrustedMembersBtn"
     );
 
+            
 if(manageTrustedMembersBtn){
 
    manageTrustedMembersBtn.onclick =
