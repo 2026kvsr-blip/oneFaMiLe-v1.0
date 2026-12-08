@@ -2421,6 +2421,7 @@ familyBtn.click();
                 }finally{
 
                     saveBtn.disabled = false;
+                    saveBtn.textContent = "Save Settings";
 
                 }
 
