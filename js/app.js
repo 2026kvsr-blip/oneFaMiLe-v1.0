@@ -325,6 +325,8 @@ const editProfileBtn =
 document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
+const trustedMembersMenuBtn =
+    document.getElementById("trustedMembersMenuBtn");
 const backSettingsBtn =
 document.getElementById("backSettingsBtn");
 
