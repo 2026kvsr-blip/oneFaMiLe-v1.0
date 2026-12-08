@@ -1914,11 +1914,91 @@ showMemoryMessage(
 
           
 function showFavouriteMembers() {
-if (Number(item.sortOrder) === 3) {
-    showTrustedMembersFavourite3();
-    return;
-}
-    // Previous open list close
+
+    if (Number(item.sortOrder) === 3) {
+
+        const groups = item.groups || [];
+
+        const groupOverlay = document.createElement('div');
+        groupOverlay.className = 'memory-delete-overlay';
+
+        const groupPopup = document.createElement('div');
+        groupPopup.className =
+            'memory-delete-box memory-favourite-popup';
+
+        const heading = document.createElement('h3');
+        heading.textContent = 'Trusted Members';
+
+        groupPopup.appendChild(heading);
+
+        groups.forEach(group => {
+
+            const groupBtn = document.createElement('button');
+
+            groupBtn.type = 'button';
+
+            groupBtn.textContent = group.familyName;
+
+            groupBtn.style.cssText = `
+                display:block;
+                width:100%;
+                margin:8px 0;
+                padding:12px;
+                border:1px solid #2878C8;
+                border-radius:8px;
+                background:#FFFFFF;
+                color:#2878C8;
+                font-size:15px;
+                font-weight:600;
+                text-align:left;
+                cursor:pointer;
+            `;
+
+            groupBtn.onclick = function() {
+
+                groupOverlay.remove();
+
+                showTrustedMembersFavourite3(group);
+
+            };
+
+            groupPopup.appendChild(groupBtn);
+
+        });
+
+        if (!groups.length) {
+
+            const message = document.createElement('p');
+
+            message.textContent = 'No Family Groups found.';
+
+            groupPopup.appendChild(message);
+
+        }
+
+        const closeBtn = document.createElement('button');
+
+        closeBtn.type = 'button';
+
+        closeBtn.textContent = 'Close';
+
+        closeBtn.className = 'memory-favourite-close-btn';
+
+        closeBtn.onclick = function() {
+
+            groupOverlay.remove();
+
+        };
+
+        groupPopup.appendChild(closeBtn);
+
+        groupOverlay.appendChild(groupPopup);
+
+        document.body.appendChild(groupOverlay);
+
+        return;
+    }
+   // Previous open list close
     if (openFavouriteMembers) {
         openFavouriteMembers.box.style.display = 'none';
     }
