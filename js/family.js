@@ -8,6 +8,81 @@ console.log(
    oneFaMiLe
    FAMILY MODULE
    ===================================== */
+function showTrustedMemberPopup(title, message, confirmMode = false){
+
+    return new Promise(resolve => {
+
+        const overlay = document.createElement("div");
+        overlay.style.cssText = `
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            z-index:999999;
+            padding:15px;
+        `;
+
+        const box = document.createElement("div");
+        box.style.cssText = `
+            width:100%;
+            max-width:340px;
+            background:#FFFFFF;
+            padding:22px;
+            border-radius:12px;
+            text-align:center;
+            box-sizing:border-box;
+            box-shadow:0 4px 18px rgba(0,0,0,0.2);
+        `;
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        heading.style.color = "#2A6EB0";
+
+        const text = document.createElement("p");
+        text.textContent = message;
+
+        const buttons = document.createElement("div");
+        buttons.style.cssText =
+            "display:flex;justify-content:center;gap:12px;margin-top:20px;";
+
+        function makeButton(label, color, value){
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = label;
+            btn.style.cssText = `
+                padding:9px 20px;
+                background:${color};
+                color:white;
+                border:0;
+                border-radius:7px;
+                cursor:pointer;
+                font-weight:600;
+            `;
+            btn.onclick = () => {
+                overlay.remove();
+                resolve(value);
+            };
+            return btn;
+        }
+
+        if(confirmMode){
+            buttons.append(
+                makeButton("Yes", "#d93025", true),
+                makeButton("Cancel", "#2878C8", false)
+            );
+        }else{
+            buttons.append(
+                makeButton("OK", "#2878C8", true)
+            );
+        }
+
+        box.append(heading, text, buttons);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+    });
+}
 
 /* =====================================
    GENERATE UNIQUE FAMILY ID
@@ -1183,82 +1258,6 @@ if(manageTrustedMembersBtn){
                 `
             );
 
-function generateFamilyId(familyName){
-function showTrustedMemberPopup(title, message, confirmMode = false){
-
-    return new Promise(resolve => {
-
-        const overlay = document.createElement("div");
-        overlay.style.cssText = `
-            position:fixed;
-            inset:0;
-            background:rgba(0,0,0,0.45);
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            z-index:999999;
-            padding:15px;
-        `;
-
-        const box = document.createElement("div");
-        box.style.cssText = `
-            width:100%;
-            max-width:340px;
-            background:#FFFFFF;
-            padding:22px;
-            border-radius:12px;
-            text-align:center;
-            box-sizing:border-box;
-            box-shadow:0 4px 18px rgba(0,0,0,0.2);
-        `;
-
-        const heading = document.createElement("h3");
-        heading.textContent = title;
-        heading.style.color = "#2A6EB0";
-
-        const text = document.createElement("p");
-        text.textContent = message;
-
-        const buttons = document.createElement("div");
-        buttons.style.cssText =
-            "display:flex;justify-content:center;gap:12px;margin-top:20px;";
-
-        function makeButton(label, color, value){
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = label;
-            btn.style.cssText = `
-                padding:9px 20px;
-                background:${color};
-                color:white;
-                border:0;
-                border-radius:7px;
-                cursor:pointer;
-                font-weight:600;
-            `;
-            btn.onclick = () => {
-                overlay.remove();
-                resolve(value);
-            };
-            return btn;
-        }
-
-        if(confirmMode){
-            buttons.append(
-                makeButton("Yes", "#d93025", true),
-                makeButton("Cancel", "#2878C8", false)
-            );
-        }else{
-            buttons.append(
-                makeButton("OK", "#2878C8", true)
-            );
-        }
-
-        box.append(heading, text, buttons);
-        overlay.appendChild(box);
-        document.body.appendChild(overlay);
-    });
-}
             
 /* =====================================
    ADD TRUSTED MEMBER
