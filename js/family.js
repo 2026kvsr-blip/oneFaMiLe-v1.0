@@ -2376,6 +2376,7 @@ formData.append(
 );
 
 saveBtn.disabled = true;
+                saveBtn.textContent = "Saving...";
                 try{
 
                     const response = await fetch(
