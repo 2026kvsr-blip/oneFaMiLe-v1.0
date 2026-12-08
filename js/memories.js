@@ -1408,20 +1408,9 @@ checkbox.checked = !!selectedFavouriteMembers[
     }
 });
 
-async function showTrustedMembersFavourite3() {
+async function showTrustedMembersFavourite3(group) {
 
-    const family = (() => {
-        try {
-            return JSON.parse(
-                localStorage.getItem('currentFamily') || '{}'
-            );
-        } catch (_) {
-            return {};
-        }
-    })();
-
-    const familyId = String(family.familyId || '');
-
+    const familyId = String(group?.familyId || '');
     if (!familyId) {
         showMemoryMessage('Error', 'Family ID not found.');
         return;
@@ -1439,7 +1428,8 @@ async function showTrustedMembersFavourite3() {
     'display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:14px;';
 
     const popupHeading = document.createElement('strong');
-    popupHeading.textContent = 'Favourite (Trusted Members)';
+popupHeading.textContent =
+    group.familyName || 'Trusted Members';
    const trustedCountLabel = document.createElement('div');
 trustedCountLabel.style.cssText =
     'font-size:12px;font-weight:600;color:#2878C8;text-align:center;padding:4px 0;';
@@ -2144,7 +2134,7 @@ openFavouriteMembers = {
 
     const name = document.createElement('div');
 name.textContent = isTrustedFavourite3
-    ? 'Favourite (Trusted Members)'
+    ? 'Trusted Members'
     : (item.listName || '');
           name.style.cssText =
                 'padding:12px 8px; margin:6px 0; cursor:pointer; user-select:none;';
