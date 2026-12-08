@@ -1384,7 +1384,18 @@ checkbox.checked = !!selectedFavouriteMembers[
     String(item.favouriteListId)
 ];
           checkbox.addEventListener('change', function() {
+
     const listId = String(item.favouriteListId);
+
+    if (isTrustedFavourite3 && checkbox.checked) {
+
+        checkbox.checked = false;
+
+        showFavouriteMembers();
+
+        return;
+    }
+
     if (checkbox.checked) {
        selectedFavouriteListIds.add(listId);
         selectedFavouriteMembers[listId] = [];
@@ -1962,8 +1973,74 @@ function showFavouriteMembers() {
 
             };
 
-            groupPopup.appendChild(groupBtn);
+const groupRow = document.createElement('div');
 
+groupRow.style.cssText = `
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+`;
+
+const groupCheck = document.createElement('input');
+
+groupCheck.type = 'checkbox';
+
+groupCheck.style.cssText = `
+    width:18px;
+    height:18px;
+    flex-shrink:0;
+`;
+
+const listId = String(item.favouriteListId);
+const groupId = String(group.familyId);
+
+const groupMembers = (group.members || [])
+    .filter(member => member.userId)
+    .map(member => ({
+        familyId: groupId,
+        userId: String(member.userId)
+    }));
+
+groupCheck.disabled = !groupMembers.length;
+
+groupCheck.checked =
+    (selectedFavouriteMembers[listId] || [])
+        .some(member =>
+            String(member.familyId) === groupId
+        );
+
+groupCheck.onchange = function() {
+
+    let selected = 
+        (selectedFavouriteMembers[listId] || [])
+        .filter(member =>
+            String(member.familyId) !== groupId
+        );
+
+    if (groupCheck.checked) {
+        selected.push(...groupMembers);
+    }
+
+    if (selected.length) {
+
+        selectedFavouriteMembers[listId] = selected;
+        selectedFavouriteListIds.add(listId);
+
+    } else {
+
+        delete selectedFavouriteMembers[listId];
+        selectedFavouriteListIds.delete(listId);
+
+    }
+
+    checkbox.checked = selected.length > 0;
+
+};
+
+groupRow.append(groupCheck, groupBtn);
+
+groupPopup.appendChild(groupRow);
         });
 
         if (!groups.length) {
