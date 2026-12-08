@@ -1387,15 +1387,16 @@ checkbox.checked = !!selectedFavouriteMembers[
 
     const listId = String(item.favouriteListId);
 
-    if (isTrustedFavourite3 && checkbox.checked) {
+   if (isTrustedFavourite3) {
 
-        checkbox.checked = false;
+    checkbox.checked =
+        (selectedFavouriteMembers[listId] || [])
+            .length > 0;
 
-        showFavouriteMembers();
+    showFavouriteMembers();
 
-        return;
-    }
-
+    return;
+}
     if (checkbox.checked) {
        selectedFavouriteListIds.add(listId);
         selectedFavouriteMembers[listId] = [];
