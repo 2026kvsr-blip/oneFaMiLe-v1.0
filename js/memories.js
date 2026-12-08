@@ -1571,7 +1571,50 @@ async function loadTrustedMembers() {
                 ? result.trustedMembers
                 : [];
 
-            trustedMembersCache = members;
+trustedMembersCache = members;
+
+group.members = members
+    .filter(member =>
+        member &&
+        member.isRegistered === true &&
+        member.userId
+    )
+    .map(member => ({
+        familyId: String(familyId),
+        userId: String(member.userId),
+        name: String(member.name || ""),
+        mobile: String(member.mobile || ""),
+        const trustedListId = String(item.favouriteListId);
+
+const validUserIds = new Set(
+    group.members.map(member =>
+        String(member.userId)
+    )
+);
+
+const remainingSelection =
+    (selectedFavouriteMembers[trustedListId] || [])
+        .filter(member =>
+            String(member.familyId) !== String(familyId) ||
+            validUserIds.has(String(member.userId))
+        );
+
+if (remainingSelection.length > 0) {
+
+    selectedFavouriteMembers[trustedListId] =
+        remainingSelection;
+
+    selectedFavouriteListIds.add(trustedListId);
+
+} else {
+
+    delete selectedFavouriteMembers[trustedListId];
+
+    selectedFavouriteListIds.delete(trustedListId);
+
+}
+
+checkbox.checked = remainingSelection.length > 0;   
         }
 
         const visibleMembers = showRegisteredOnly
