@@ -1699,8 +1699,60 @@ const textColor = member.source === "direct"
                     selectedTrustedMobiles.size === 0;
             };
 
-memberRow.append(serial, details, memberCheckbox);
-           listBox.appendChild(memberRow);
+const shareCheckbox = document.createElement('input');
+
+shareCheckbox.type = 'checkbox';
+
+const shareListId = String(item.favouriteListId);
+const shareGroupId = String(familyId);
+const shareUserId = String(member.userId || '');
+
+shareCheckbox.style.cssText =
+    'width:18px;height:18px;min-width:18px;cursor:pointer;';
+
+shareCheckbox.hidden =
+    selectMode || !registered || !shareUserId;
+
+shareCheckbox.checked =
+    (selectedFavouriteMembers[shareListId] || [])
+        .some(m =>
+            String(m.familyId) === shareGroupId &&
+            String(m.userId) === shareUserId
+        );
+
+shareCheckbox.onchange = function() {
+
+    let selected =
+        (selectedFavouriteMembers[shareListId] || [])
+            .filter(m =>
+                String(m.familyId) !== shareGroupId ||
+                String(m.userId) !== shareUserId
+            );
+
+    if (shareCheckbox.checked) {
+        selected.push({
+            familyId: shareGroupId,
+            userId: shareUserId
+        });
+    }
+
+    if (selected.length > 0) {
+        selectedFavouriteMembers[shareListId] = selected;
+        selectedFavouriteListIds.add(shareListId);
+    } else {
+        delete selectedFavouriteMembers[shareListId];
+        selectedFavouriteListIds.delete(shareListId);
+    }
+
+    checkbox.checked = selected.length > 0;
+};
+
+memberRow.append(
+    serial,
+    details,
+    shareCheckbox,
+    memberCheckbox
+);           listBox.appendChild(memberRow);
         });
 
     } catch (error) {
