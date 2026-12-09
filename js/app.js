@@ -6858,9 +6858,19 @@ const user = JSON.parse(sessionStorage.getItem("user"));
         user.loginUserName
     );
 
-    formData.append(
+       formData.append(
         "newPassCode",
         newPass
+    );
+
+    formData.append(
+        "oldPassCode",
+        oldPass
+    );
+
+    formData.append(
+        "sessionToken",
+        sessionStorage.getItem("sessionToken") || ""
     );
 
     try {
