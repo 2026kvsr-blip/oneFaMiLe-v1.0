@@ -8821,9 +8821,15 @@ if(sensitiveProfileChanged){
         new FormData();
 
     otpData.append(
-        "action",
-        "sendProfileChangeOTP"
-    );
+    "action",
+    "sendProfileChangeOTP"
+);
+
+// SEND LOGIN SESSION TOKEN
+otpData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     otpData.append(
         "currentMobile",
@@ -9939,11 +9945,16 @@ resendBtn.style.display = "inline-block";
                 new FormData();
 
 
-            resendData.append(
-                "action",
-                "sendProfileChangeOTP"
-                
-            );
+          resendData.append(
+    "action",
+    "sendProfileChangeOTP"
+);
+
+// SEND LOGIN SESSION TOKEN
+resendData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
 resendData.append(
     "isResend",
@@ -10271,14 +10282,19 @@ profileResendsRemaining =
 
 
             verifyData.append(
-                "action",
-                "verifyProfileChangeOTP"
-            );
+    "action",
+    "verifyProfileChangeOTP"
+);
 
+// SEND LOGIN SESSION TOKEN
+verifyData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
-            verifyData.append(
-                "currentMobile",
-                user.mobile || ""
+verifyData.append(
+    "currentMobile",
+    user.mobile || ""
             );
 
 
