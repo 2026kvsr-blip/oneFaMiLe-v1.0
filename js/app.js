@@ -10,6 +10,9 @@ const API_URL ="https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlS
 // ============================================
 
 let otpMode = "signup";
+
+// FORGOT PASS CODE RESET TOKEN
+let forgotResetToken = "";
 const loginSubmitBtn =
 document.getElementById("loginSubmitBtn");
 const forgotOTP = document.getElementById("forgotOTP");
@@ -1511,10 +1514,12 @@ CLEAR FORGOT PASS CODE
 
 function clearForgotPassCode(){
 
-forgotMobileNo.value="";
+    // CLEAR RESET AUTHORIZATION
+    forgotResetToken = "";
+
+    forgotMobileNo.value="";
 
 }
-
 /* =====================================
 CLEAR LOGIN
 ===================================== */
@@ -2742,7 +2747,10 @@ before trying again.
 
 async function sendForgotOTP(){
 
-    const mobile = forgotMobileNo.value.trim();
+    // CLEAR PREVIOUS RESET TOKEN
+    forgotResetToken = "";
+
+    const mobile = forgotMobileNo.value.trim();    
    if(isLocked("forgot")){
 
     updateLockUI(
@@ -3888,10 +3896,29 @@ if (otp.length !== 6) {
         const result = await response.json();
 
         if(result.status==="success"){
-          hideLoader();
-          signupOTPPage.classList.add("hidden");
-resetPassCodePage.classList.remove("hidden");
-            
+
+    // RECEIVE RESET TOKEN FROM BACKEND
+    forgotResetToken =
+        String(result.resetToken || "").trim();
+
+    if (!forgotResetToken) {
+
+        hideLoader();
+
+        showMessage(
+            "Reset authorization failed. Please request OTP again.",
+            "error",
+            3000
+        );
+
+        return;
+    }
+
+    hideLoader();
+
+    signupOTPPage.classList.add("hidden");
+
+    resetPassCodePage.classList.remove("hidden");            
         }else{
 
             showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
@@ -4158,9 +4185,12 @@ hideLoader();
     const resetData = new FormData();
 
     resetData.append("action","resetPassCode");
-    resetData.append("mobile",mobile);
-    resetData.append("newPassCode",newPassCode);
-
+resetData.append("mobile",mobile);
+resetData.append("newPassCode",newPassCode);
+resetData.append(
+    "resetToken",
+    String(verifyResult.resetToken || "").trim()
+);
     const resetResponse = await fetch(API_URL,{
         method:"POST",
         body:resetData
@@ -12105,13 +12135,24 @@ saveNewPassCodeBtn.onclick = async ()=>{
         return;
     }
 
-    console.log("Mobile =", forgotMobileNo.value);
-    const formData = new FormData();
+   // VALIDATE RESET TOKEN
+if (!forgotResetToken) {
 
-    formData.append("action","resetPassCode");
-    formData.append("mobile",forgotMobileNo.value.trim());
-    formData.append("newPassCode",pass1);
+    showMessage(
+        "Reset session expired. Please verify OTP again.",
+        "warning",
+        3000
+    );
 
+    return;
+}
+
+const formData = new FormData();
+
+formData.append("action","resetPassCode");
+formData.append("mobile",forgotMobileNo.value.trim());
+formData.append("newPassCode",pass1);
+formData.append("resetToken",forgotResetToken);
     const response = await fetch(API_URL,{
         method:"POST",
         body:formData
@@ -12121,11 +12162,14 @@ saveNewPassCodeBtn.onclick = async ()=>{
 
     showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
-    if(result.status==="success"){
+   if(result.status==="success"){
 
-        resetPassCodePage.classList.add("hidden");
+    // CLEAR USED RESET TOKEN
+    forgotResetToken = "";
 
-        loginPage.classList.remove("hidden");
+    resetPassCodePage.classList.add("hidden");
+
+    loginPage.classList.remove("hidden");        
         forgotMobileNo.value = "";
 newPassCode.value = "";
 confirmNewPassCode.value = "";
@@ -12140,10 +12184,12 @@ document.querySelector("#signupOTPPage input[type='text']").value = "";
 };
 backResetPassCodeBtn.onclick = ()=>{
 
+    // CLEAR RESET TOKEN ON BACK
+    forgotResetToken = "";
+
     resetPassCodePage.classList.add("hidden");
 
     signupOTPPage.classList.remove("hidden");
-
     // Clear Reset Pass Code fields
     newPassCode.value = "";
     confirmNewPassCode.value = "";
