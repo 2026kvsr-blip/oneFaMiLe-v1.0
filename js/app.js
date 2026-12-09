@@ -1227,8 +1227,9 @@ function startOtpTimer(timerId){
     signupOtpTimer.classList.remove("hidden");
 resendSignupOTPBtn.classList.add("hidden");
 otpLimitMsg.classList.add("hidden");
-    otpSeconds = 30;   // Test
-
+  
+// SET OTP VALIDITY BASED ON PURPOSE
+otpSeconds = otpMode === "signup" ? 300 : 30;
     updateOtpTimer(timerId);
 
     otpInterval = setInterval(() => {
@@ -3712,8 +3713,7 @@ REGISTER USER
 
 ====================== */
 
-async function registerUser(){
-
+async function registerUser(signupToken){
     const data = {
 
         action: "register",
@@ -3750,8 +3750,13 @@ const newPassCode = data.passCode;
 
     formData.append("action","register");
 
-    formData.append("loginUserName",data.loginUserName);
+// SEND VERIFIED SIGNUP TOKEN
+formData.append(
+    "signupToken",
+    String(signupToken || "").trim()
+);
 
+formData.append("loginUserName",data.loginUserName);
     formData.append("surName",data.surName);
 
     formData.append("middleName",data.middleName);
@@ -4070,20 +4075,25 @@ async function verifySignupOTP(){
     const formData = new FormData();
 
     formData.append(
-        "action",
-        "verifySignupOTP"
-    );
+    "action",
+    "verifySignupOTP"
+);
 
-    formData.append(
-        "mobile",
-        mobileNo.value.trim()
-    );
+formData.append(
+    "mobile",
+    mobileNo.value.trim()
+);
 
-    formData.append(
-        "otp",
-        otp
-    );
+// SEND SIGNUP EMAIL FOR OTP VERIFICATION
+formData.append(
+    "email",
+    emailId.value.trim().toLowerCase()
+);
 
+formData.append(
+    "otp",
+    otp
+);
 
     try{
 
@@ -4107,30 +4117,48 @@ async function verifySignupOTP(){
         // 4. WRONG OTP
         // ================================
 
-        if(result.status !== "success"){
+       if(result.status !== "success"){
 
-            hideLoader();
+    hideLoader();
 
-            showMessage(
-                "Wrong OTP entered.",
-                "warning",
-                3000
-            );
+    showMessage(
+        result.message || "OTP verification failed.",
+        "warning",
+        3000
+    );
 
-            registerOTP.focus();
+    registerOTP.focus();
 
-            return;
-        }
-
+    return;
+}
 
         // ================================
-        // 5. OTP CORRECT
-        // ================================
+// 5. OTP CORRECT
+// ================================
 
-        hideLoader();
+// RECEIVE SIGNUP VERIFICATION TOKEN
+const signupToken =
+    String(result.signupToken || "").trim();
 
-        await registerUser();
+// CHECK SIGNUP TOKEN
+if (!signupToken) {
 
+    hideLoader();
+
+    showMessage(
+        "Signup authorization failed. Please request OTP again.",
+        "error",
+        3000
+    );
+
+    return;
+
+}
+
+hideLoader();
+
+// PASS SIGNUP TOKEN TO REGISTRATION
+await registerUser(signupToken);
     }
     catch(error){
 
