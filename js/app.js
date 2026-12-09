@@ -6572,11 +6572,13 @@ sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
 
 /* CLEAR MEMORY FAVOURITES CACHE */
-
 window.memoryFavouritesDataCache = null;
 window.memoryFavouritesDataPromise = null;
+window.memoryFavouritesCacheToken = null;
 
-
+/* CLOSE MEMORY POPUP WINDOWS */
+document.querySelectorAll('.memory-delete-overlay')
+    .forEach(overlay => overlay.remove());
     /* =====================================
        CLEAR CURRENT USER FAMILY CACHE
        ===================================== */
