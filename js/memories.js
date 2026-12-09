@@ -2108,8 +2108,7 @@ groupCheck.onchange = function() {
 };
 
 groupRow.append(groupCheck, groupBtn);
-
-groupPopup.appendChild(groupRow);
+           groupPopup.appendChild(groupRow);
         });
 
         if (!groups.length) {
