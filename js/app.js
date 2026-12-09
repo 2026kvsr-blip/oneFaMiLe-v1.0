@@ -8999,10 +8999,16 @@ sessionStorage.setItem(
 
     const formData = new FormData();
 
-    formData.append(
-        "action",
-        "updateProfile"
-    );
+   formData.append(
+    "action",
+    "updateProfile"
+);
+
+// SEND LOGIN SESSION TOKEN
+formData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 formData.append(
     "loginUserName",
     loginUserName
@@ -10593,11 +10599,16 @@ async function updateProfileAfterOTP(
         new FormData();
 
 
-    formData.append(
-        "action",
-        "updateProfile"
-    );
+  formData.append(
+    "action",
+    "updateProfile"
+);
 
+// SEND LOGIN SESSION TOKEN
+formData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     formData.append(
         "loginUserName",
