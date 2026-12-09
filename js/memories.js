@@ -1456,8 +1456,8 @@ popupHeading.style.cssText =
     importBtn.style.cssText =
         'padding:7px 12px;background:#2A6EB0;color:white;border:0;border-radius:6px;cursor:pointer;';
 
-   let showRegisteredOnly = false;
-let selectMode = false;
+let showRegisteredOnly = true;
+   let selectMode = false;
 const selectedTrustedMobiles = new Set();
 
 const actionRow = document.createElement('div');
@@ -1531,6 +1531,9 @@ const footer = document.createElement('div');
 footer.style.cssText =
     'display:flex;justify-content:space-between;align-items:stretch;gap:8px;margin-top:14px;width:100%;flex-wrap:nowrap;';
 
+selectBtn.hidden = true;
+importBtn.hidden = true;
+deleteSelectedBtn.hidden = true;
 footer.append(closeBtn, importBtn, deleteSelectedBtn);
    listPopup.append(header, listBox, footer);
    listOverlay.appendChild(listPopup);
@@ -1567,10 +1570,15 @@ async function loadTrustedMembers() {
                 );
             }
 
-            members = Array.isArray(result.trustedMembers)
-                ? result.trustedMembers
-                : [];
+           const canManage = result.canManage === true;
 
+selectBtn.hidden = !canManage;
+importBtn.hidden = !canManage;
+deleteSelectedBtn.hidden = !canManage;
+
+members = Array.isArray(result.trustedMembers)
+    ? result.trustedMembers
+    : [];
 trustedMembersCache = members;
 
 group.members = members
