@@ -6567,8 +6567,14 @@ logoutMenuBtn.onclick = ()=>{
        CLEAR LOGIN SESSION
        ===================================== */
 
-    sessionStorage.removeItem("user");
-    sessionStorage.removeItem("passCode");
+   sessionStorage.removeItem("user");
+sessionStorage.removeItem("passCode");
+sessionStorage.removeItem("sessionToken");
+
+/* CLEAR MEMORY FAVOURITES CACHE */
+
+window.memoryFavouritesDataCache = null;
+window.memoryFavouritesDataPromise = null;
 
 
     /* =====================================
