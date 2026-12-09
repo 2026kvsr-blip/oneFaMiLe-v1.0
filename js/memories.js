@@ -1423,6 +1423,8 @@ checkbox.checked = !!selectedFavouriteMembers[
 async function showTrustedMembersFavourite3(group) {
 
     const familyId = String(group?.familyId || '');
+   const trustedListId = String(item.favouriteListId);
+
     if (!familyId) {
         showMemoryMessage('Error', 'Family ID not found.');
         return;
@@ -1595,7 +1597,6 @@ group.members = members
 email: String(member.email || "")
 }));
 
-const trustedListId = String(item.favouriteListId);
 const validUserIds = new Set(
     group.members.map(member =>
         String(member.userId)
@@ -1703,8 +1704,8 @@ const shareCheckbox = document.createElement('input');
 
 shareCheckbox.type = 'checkbox';
 
-const shareListId = String(item.favouriteListId);
-const shareGroupId = String(familyId);
+const shareListId = trustedListId;
+           const shareGroupId = String(familyId);
 const shareUserId = String(member.userId || '');
 
 shareCheckbox.style.cssText =
