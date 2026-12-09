@@ -1608,14 +1608,22 @@ async function loadTrustedMembers() {
                 body: params
             });
 
-            const result = await response.json();
+           const result = await response.json();
 
-            if (result.status !== 'success') {
-                throw new Error(
-                    result.message || 'Unable to load Trusted Members.'
-                );
-            }
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    !listOverlay.isConnected
+) {
+    listOverlay.remove();
+    return;
+}
 
+if (result.status !== 'success') {
+    throw new Error(
+        result.message || 'Unable to load Trusted Members.'
+    );
+}
            const canManage = result.canManage === true;
 
 selectBtn.hidden = !canManage;
@@ -2341,6 +2349,14 @@ const closeProcessing = showFavouriteProcessing(
                     }
 
                   
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token
+) {
+    closeProcessing();
+    return;
+}
+
 // Remove member from current group immediately
 group.members = (group.members || []).filter(m =>
     String(m.userId) !== String(member.userId)
