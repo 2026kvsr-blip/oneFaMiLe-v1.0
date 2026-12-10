@@ -4332,17 +4332,26 @@ familyParams.append(
             );
 
 
-        const familyResult =
-            await familyResponse.json();
+       const familyResult =
+    await familyResponse.json();
 
 
-        if(
-            familyResult.status !==
-            "success"
-        ){
-            return;
-        }
+// REJECT OLD SESSION RESPONSE
 
+if(
+    sessionStorage.getItem("sessionToken") !==
+    requestSessionToken
+){
+    return;
+}
+
+
+if(
+    familyResult.status !==
+    "success"
+){
+    return;
+}
 
         /* =====================================
            SAVE CURRENT FAMILY
@@ -4432,14 +4441,23 @@ ownerUserId:
 
 
         const memberResult =
-            await memberResponse.json();
+    await memberResponse.json();
 
 
-        if(
-            memberResult.status ===
-            "success"
-        ){
+// REJECT OLD SESSION RESPONSE
 
+if(
+    sessionStorage.getItem("sessionToken") !==
+    requestSessionToken
+){
+    return;
+}
+
+
+if(
+    memberResult.status ===
+    "success"
+){
             const members =
                 Array.isArray(
                     memberResult.members
