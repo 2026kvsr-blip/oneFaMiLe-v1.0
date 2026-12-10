@@ -16261,8 +16261,23 @@ params.append(
                    CREATE CURRENT FAMILY
                    ============================= */
 
-                currentFamily = {
+// VERIFY FAMILY OWNER USER ID
 
+const responseOwnerUserId =
+    String(result.ownerUserId || "").trim();
+
+const requestUserId =
+    String(loggedUser?.userId || "").trim();
+
+if(
+    !responseOwnerUserId ||
+    !requestUserId ||
+    responseOwnerUserId !== requestUserId
+){
+    return;
+}
+
+currentFamily = {
                     familyId:
                         result.familyId || "",
 
@@ -18277,11 +18292,27 @@ params.append(
             }
 
 
-            /* =========================
-               CREATE CURRENT FAMILY
-               ========================= */
+           /* =========================
+   CREATE CURRENT FAMILY
+   ========================= */
 
-            currentFamily = {
+// VERIFY FAMILY OWNER USER ID
+
+const responseOwnerUserId =
+    String(result.ownerUserId || "").trim();
+
+const requestUserId =
+    String(loggedUser?.userId || "").trim();
+
+if(
+    !responseOwnerUserId ||
+    !requestUserId ||
+    responseOwnerUserId !== requestUserId
+){
+    return;
+}
+
+currentFamily = {
 
                 familyId:
                     result.familyId || "",
@@ -18836,8 +18867,23 @@ params.append(
    SET CURRENT FAMILY FROM SERVER
    ================================ */
 
-const serverFamily = {
+// VERIFY FAMILY OWNER USER ID
 
+const responseOwnerUserId =
+    String(result.ownerUserId || "").trim();
+
+const requestUserId =
+    String(loggedUser?.userId || "").trim();
+
+if(
+    !responseOwnerUserId ||
+    !requestUserId ||
+    responseOwnerUserId !== requestUserId
+){
+    return;
+}
+
+const serverFamily = {
     familyId:
         result.familyId || "",
 
