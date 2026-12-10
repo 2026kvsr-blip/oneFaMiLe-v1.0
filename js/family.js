@@ -467,12 +467,37 @@ if(treeViewBtn){
        FAMILY SETTINGS PAGE
        ===================================== */
 
-    const familySettingsBtn =
-        document.getElementById(
-            "familySettingsBtn"
-        );
+   const familySettingsBtn =
+    document.getElementById(
+        "familySettingsBtn"
+    );
 
-    if(familySettingsBtn){
+// CHECK FAMILY OWNER FOR SETTINGS BUTTON
+
+const settingsFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
+
+const settingsUser = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+const settingsOwnerId =
+    String(settingsFamily?.ownerUserId || "").trim();
+
+const settingsUserId =
+    String(settingsUser?.userId || "").trim();
+
+const canViewFamilySettings =
+    !!sessionStorage.getItem("sessionToken") &&
+    settingsOwnerId !== "" &&
+    settingsUserId !== "" &&
+    settingsOwnerId === settingsUserId;
+
+if(familySettingsBtn){
+
+    familySettingsBtn.style.display =
+        canViewFamilySettings ? "" : "none";
 
         familySettingsBtn.onclick = function(){
 
@@ -500,24 +525,27 @@ if(treeViewBtn){
                     sessionStorage.getItem("user") || "null"
                 );
 
-            const ownerLogin =
-                String(
-                    currentFamily.loginId ||
-                    currentFamily.loginUserName ||
-                    ""
-                ).trim().toLowerCase();
+           // VERIFY PERMANENT FAMILY OWNER USER ID
 
-            const currentLogin =
-                String(
-                    loggedUser?.loginUserName || ""
-                ).trim().toLowerCase();
+const ownerUserId =
+    String(
+        currentFamily.ownerUserId || ""
+    ).trim();
 
-            if(
-                !ownerLogin ||
-                !currentLogin ||
-                ownerLogin !== currentLogin
-            ){
+const currentUserId =
+    String(
+        loggedUser?.userId || ""
+    ).trim();
 
+const settingsSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(
+    !settingsSessionToken ||
+    !ownerUserId ||
+    !currentUserId ||
+    ownerUserId !== currentUserId
+){
                 alert(
                     "Only the family owner can change Family Settings."
                 );
@@ -792,28 +820,30 @@ if(treeViewBtn){
 
             async function loadFamilySettings(){
 
-                const sessionToken =
-                    sessionStorage.getItem(
-                        "sessionToken"
-                    );
+               // VERIFY FAMILY SETTINGS SESSION
 
-                if(!sessionToken){
-                    /* Logout may clear the token while this card is still visible. */
-                    card.style.background = "#EAF8FF";
-                    card.style.borderColor = "#4A9FE8";
-                    name.style.color = "#2A6EB0";
-                    id.style.color = "#444";
-                    card.style.pointerEvents = "auto";
-                    return;
-                }
+const sessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(
+    !sessionToken ||
+    sessionToken !== settingsSessionToken
+){
+
+    alert("Login session expired. Please login again.");
+
+    return;
+
+}
 
                 const saveBtn =
                     document.getElementById(
                         "saveFamilySettingsBtn"
                     );
 
-                saveBtn.disabled = true;
+saveBtn.disabled = true;
 
+let settingsLoaded = false;
                 const formData = new FormData();
 
                 formData.append(
@@ -841,11 +871,22 @@ if(treeViewBtn){
                         }
                     );
 
-                    const result =
-                        await response.json();
+                   const result =
+    await response.json();
 
-                    if(result.status !== "success"){
+// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
 
+if(
+    sessionStorage.getItem("sessionToken") !== sessionToken ||
+    !saveBtn.isConnected ||
+    document.getElementById("saveFamilySettingsBtn") !== saveBtn
+){
+
+    return;
+
+}
+
+if(result.status !== "success"){
                         alert(
                             result.message ||
                             "Unable to load Family Settings."
@@ -922,30 +963,45 @@ document.getElementById(
 ).value =
     settings.autoAddMembers || "Yes";
 
-               }catch(error){
+// ALL FAMILY SETTINGS LOADED SUCCESSFULLY
 
+settingsLoaded = true;
+
+}catch(error){
     console.error(
         "FAMILY SETTINGS LOAD ERROR:",
         error
     );
 
-    const familySettingsPageOpen =
-        document.getElementById(
-            "saveFamilySettingsBtn"
-        ) !== null;
+   // VERIFY CURRENT SESSION AND SETTINGS PAGE
 
-    if(familySettingsPageOpen){
+const familySettingsPageOpen =
+    sessionStorage.getItem("sessionToken") === sessionToken &&
+    saveBtn.isConnected &&
+    document.getElementById("saveFamilySettingsBtn") === saveBtn;
 
-        alert(
-            "Unable to load Family Settings."
-        );
+if(familySettingsPageOpen){
+
+    alert(
+        "Unable to load Family Settings."
+    );
+
+}
+
+}finally{
+
+    if(
+        settingsLoaded &&
+        sessionStorage.getItem("sessionToken") === sessionToken &&
+        saveBtn.isConnected &&
+        document.getElementById("saveFamilySettingsBtn") === saveBtn
+    ){
+
+        saveBtn.disabled = false;
 
     }
 
-}finally{
-                    saveBtn.disabled = false;
-
-                }
+}
 
             }
 
@@ -2223,19 +2279,21 @@ loadTrustedMembers();
 
                 const saveBtn = this;
 
-                const sessionToken =
-                    sessionStorage.getItem(
-                        "sessionToken"
-                    );
+                // VERIFY FAMILY SETTINGS SAVE SESSION
 
-                if(!sessionToken){
-                    card.style.background = "#EAF8FF";
-                    card.style.borderColor = "#4A9FE8";
-                    name.style.color = "#2A6EB0";
-                    id.style.color = "#444";
-                    alert("Login session missing. Please login again.");
-                    return;
-                }
+const sessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(
+    !sessionToken ||
+    sessionToken !== settingsSessionToken
+){
+
+    alert("Login session expired. Please login again.");
+
+    return;
+
+}
 
                 const formData = new FormData();
 
@@ -2348,11 +2406,22 @@ saveBtn.disabled = true;
                         }
                     );
 
-                    const result =
-                        await response.json();
+                   const result =
+    await response.json();
 
-                    if(result.status !== "success"){
+// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
 
+if(
+    sessionStorage.getItem("sessionToken") !== sessionToken ||
+    !saveBtn.isConnected ||
+    document.getElementById("saveFamilySettingsBtn") !== saveBtn
+){
+
+    return;
+
+}
+
+if(result.status !== "success"){
                        await showTrustedMemberPopup(
     "Family Settings",
     result.message ||
@@ -2368,24 +2437,44 @@ saveBtn.disabled = true;
     2000
 );
 
-                }catch(error){
+               }catch(error){
 
-                    console.error(
-                        "FAMILY SETTINGS SAVE ERROR:",
-                        error
-                    );
+    console.error(
+        "FAMILY SETTINGS SAVE ERROR:",
+        error
+    );
 
-                   await showTrustedMemberPopup(
-    "Family Settings",
-    "Unable to save Family Settings."
-);
+    // SHOW ERROR ONLY FOR CURRENT SESSION AND PAGE
 
-                }finally{
+    if(
+        sessionStorage.getItem("sessionToken") === sessionToken &&
+        saveBtn.isConnected &&
+        document.getElementById("saveFamilySettingsBtn") === saveBtn
+    ){
 
-                    saveBtn.disabled = false;
-                    saveBtn.textContent = "Save Settings";
+        await showTrustedMemberPopup(
+            "Family Settings",
+            "Unable to save Family Settings."
+        );
 
-                }
+    }
+
+}finally{
+
+    // RESTORE BUTTON ONLY FOR CURRENT SESSION AND PAGE
+
+    if(
+        sessionStorage.getItem("sessionToken") === sessionToken &&
+        saveBtn.isConnected &&
+        document.getElementById("saveFamilySettingsBtn") === saveBtn
+    ){
+
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Settings";
+
+    }
+
+}
 
             };
 
