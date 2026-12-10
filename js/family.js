@@ -186,66 +186,51 @@ function preloadFamilyPageImages(){
    CLEAR FAMILY CACHE IF LOGIN USER CHANGED
    ===================================== */
 function clearOldFamilyCacheForCurrentUser(){
-    const loggedUser =
-        JSON.parse(
+
+    let loggedUser = null;
+    let storedFamily = null;
+
+    try {
+
+        loggedUser = JSON.parse(
             sessionStorage.getItem("user") || "null"
         );
-    const storedFamily =
-        JSON.parse(
+
+        storedFamily = JSON.parse(
             localStorage.getItem("currentFamily") || "null"
         );
-    if(!loggedUser){
-        return;
+
+    } catch(error){
+
+        loggedUser = null;
+        storedFamily = null;
+
     }
 
-    if(!storedFamily){
-        localStorage.removeItem("familyMembers");
-        return;
-    }
-    const loginMatch =
-        storedFamily.loginId &&
-        loggedUser.loginUserName &&
-        String(storedFamily.loginId)
-            .trim()
-            .toLowerCase() ===
-        String(loggedUser.loginUserName)
-            .trim()
-            .toLowerCase();
-    const emailMatch =
-        storedFamily.userMail &&
-        loggedUser.email &&
-        String(storedFamily.userMail)
-            .trim()
-            .toLowerCase() ===
-        String(loggedUser.email)
-            .trim()
-            .toLowerCase();
-    const mobileMatch =
-        storedFamily.mobile &&
-        loggedUser.mobile &&
-        String(storedFamily.mobile)
-            .trim() ===
-        String(loggedUser.mobile)
-            .trim();
+    const sessionToken =
+        sessionStorage.getItem("sessionToken") || "";
 
+    const currentUserId =
+        String(loggedUser?.userId || "").trim();
 
-    if(
-        !loginMatch &&
-        !emailMatch &&
-        !mobileMatch
-    ){
+    const cachedOwnerUserId =
+        String(storedFamily?.ownerUserId || "").trim();
 
-        console.log(
-            "LOGIN USER CHANGED → CLEAR OLD FAMILY CACHE"
-        );
+    const ownerMatch =
+        sessionToken !== "" &&
+        currentUserId !== "" &&
+        cachedOwnerUserId !== "" &&
+        currentUserId === cachedOwnerUserId;
+
+    if(!ownerMatch){
 
         localStorage.removeItem("currentFamily");
         localStorage.removeItem("familyMembers");
         localStorage.removeItem("editMember");
 
     }
-}
 
+}
 /* =====================================
    FIND THE FAMILY PAGE TITLE ICON ONLY
    Excludes bottom navigation buttons so their labels never change.
@@ -16188,10 +16173,18 @@ if(!currentFamily){
     "getUserFamilyTree"
 );
 
-// SEND LOGIN SESSION TOKEN
+// CAPTURE CURRENT REQUEST SESSION TOKEN
+
+const requestSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(!requestSessionToken){
+    return;
+}
+
 params.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    requestSessionToken
 );
 
         params.append(
@@ -16233,14 +16226,22 @@ params.append(
 
             }
         )
-        .then(
+               .then(
             function(result){
+
+                // REJECT OLD SESSION RESPONSE
+
+                if(
+                    sessionStorage.getItem("sessionToken") !==
+                    requestSessionToken
+                ){
+                    return;
+                }
 
                 console.log(
                     "ADD MEMBER FAMILY RESULT:",
                     result
                 );
-
 
                 if(
                     result.status !==
@@ -18186,10 +18187,18 @@ if(!currentFamily){
     "getUserFamilyTree"
 );
 
-// SEND LOGIN SESSION TOKEN
+// CAPTURE CURRENT REQUEST SESSION TOKEN
+
+const requestSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(!requestSessionToken){
+    return;
+}
+
 params.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    requestSessionToken
 );
 
     params.append(
@@ -18237,14 +18246,22 @@ params.append(
 
         }
     )
-    .then(
+        .then(
         function(result){
+
+            // REJECT OLD SESSION RESPONSE
+
+            if(
+                sessionStorage.getItem("sessionToken") !==
+                requestSessionToken
+            ){
+                return;
+            }
 
             console.log(
                 "ADD MEMBER → FAMILY RESULT:",
                 result
             );
-
 
             if(
                 result.status !==
@@ -18688,10 +18705,18 @@ if(
     "getUserFamilyTree"
 );
 
-// SEND LOGIN SESSION TOKEN
+// CAPTURE CURRENT REQUEST SESSION TOKEN
+
+const requestSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(!requestSessionToken){
+    return;
+}
+
 params.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    requestSessionToken
 );
 
     params.append(
@@ -18771,7 +18796,16 @@ params.append(
     }
 )
     .then(
-        function(result){
+    function(result){
+
+        // REJECT OLD SESSION RESPONSE
+
+        if(
+            sessionStorage.getItem("sessionToken") !==
+            requestSessionToken
+        ){
+            return;
+        }
 
             /* =========================
                FAMILY TREE FOUND
