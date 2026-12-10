@@ -16273,9 +16273,11 @@ params.append(
                         loggedUser.loginUserName ||
                         "",
 
-                    userId:
-                        loggedUser.userId || "",
+                   userId:
+    loggedUser.userId || "",
 
+ownerUserId:
+    String(result.ownerUserId || "").trim(),
                     userMail:
                         result.email ||
                         loggedUser.email ||
@@ -18275,8 +18277,11 @@ params.append(
                     loggedUser.loginUserName ||
                     "",
 
-                userId:
-                    loggedUser.userId || "",
+               userId:
+    loggedUser.userId || "",
+
+ownerUserId:
+    String(result.ownerUserId || "").trim(),
 
                 userMail:
                     result.email ||
@@ -18808,8 +18813,11 @@ const serverFamily = {
     loginId:
         loggedUser.loginUserName || "",
 
-    userId:
-        loggedUser.userId || "",
+   userId:
+    loggedUser.userId || "",
+
+ownerUserId:
+    String(result.ownerUserId || "").trim(),
 
     userMail:
         loggedUser.email || "",
