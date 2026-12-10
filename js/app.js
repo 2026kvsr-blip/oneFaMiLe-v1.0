@@ -4281,11 +4281,16 @@ async function loadCurrentLoginFamily(){
         const familyParams =
             new URLSearchParams();
 
-        familyParams.append(
-            "action",
-            "getUserFamilyTree"
-        );
+       familyParams.append(
+    "action",
+    "getUserFamilyTree"
+);
 
+// SEND LOGIN SESSION TOKEN
+familyParams.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
         familyParams.append(
             "loginUserName",
             loggedUser.loginUserName || ""
