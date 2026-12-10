@@ -4286,10 +4286,18 @@ async function loadCurrentLoginFamily(){
     "getUserFamilyTree"
 );
 
-// SEND LOGIN SESSION TOKEN
+// CAPTURE CURRENT REQUEST SESSION TOKEN
+
+const requestSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(!requestSessionToken){
+    return;
+}
+
 familyParams.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    requestSessionToken
 );
         familyParams.append(
             "loginUserName",
@@ -4401,11 +4409,10 @@ ownerUserId:
             currentFamily.familyId
         );
 
-        memberParams.append(
-            "sessionToken",
-            sessionStorage.getItem("sessionToken") || ""
-        );
-
+     memberParams.append(
+    "sessionToken",
+    requestSessionToken
+);
 
         const memberResponse =
             await fetch(
