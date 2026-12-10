@@ -4351,8 +4351,11 @@ familyParams.append(
             loginId:
                 loggedUser.loginUserName || "",
 
-            userId:
-                loggedUser.userId || "",
+           userId:
+    loggedUser.userId || "",
+
+ownerUserId:
+    String(familyResult.ownerUserId || "").trim(),
 
             userMail:
                 loggedUser.email || "",
