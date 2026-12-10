@@ -16183,11 +16183,16 @@ if(!currentFamily){
             new URLSearchParams();
 
 
-        params.append(
-            "action",
-            "getUserFamilyTree"
-        );
+     params.append(
+    "action",
+    "getUserFamilyTree"
+);
 
+// SEND LOGIN SESSION TOKEN
+params.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
         params.append(
             "loginUserName",
@@ -18174,10 +18179,16 @@ if(!currentFamily){
     const params =
         new URLSearchParams();
 
-    params.append(
-        "action",
-        "getUserFamilyTree"
-    );
+   params.append(
+    "action",
+    "getUserFamilyTree"
+);
+
+// SEND LOGIN SESSION TOKEN
+params.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     params.append(
         "loginUserName",
@@ -18668,9 +18679,15 @@ if(
         new URLSearchParams();
 
     params.append(
-        "action",
-        "getUserFamilyTree"
-    );
+    "action",
+    "getUserFamilyTree"
+);
+
+// SEND LOGIN SESSION TOKEN
+params.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     params.append(
         "loginUserName",
@@ -19191,6 +19208,12 @@ const params =
 params.append(
     "action",
     "checkFamilyAvailability"
+);
+
+// SEND LOGIN SESSION TOKEN
+params.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
 );
 
 
