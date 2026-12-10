@@ -4353,12 +4353,27 @@ if(
     return;
 }
 
-        /* =====================================
-           SAVE CURRENT FAMILY
-           ===================================== */
+       /* =====================================
+   SAVE CURRENT FAMILY
+   ===================================== */
 
-        const currentFamily = {
+// VERIFY FAMILY OWNER USER ID
 
+const responseOwnerUserId =
+    String(familyResult.ownerUserId || "").trim();
+
+const requestUserId =
+    String(loggedUser?.userId || "").trim();
+
+if(
+    !responseOwnerUserId ||
+    !requestUserId ||
+    responseOwnerUserId !== requestUserId
+){
+    return;
+}
+
+const currentFamily = {
             familyId:
                 familyResult.familyId || "",
 
