@@ -4851,8 +4851,13 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
             </div>
             
           </div>
-          <div class="memory-report-actions"><button type="button" id="memRptGenerate">Show Report</button><button type="button" id="memRptBack">← Back</button><button type="button" id="memRptHome">⌂ Home</button></div>
-          <div id="memRptStatus" class="memory-report-status" role="status" aria-live="polite"></div>
+<div class="memory-report-actions">
+    <button type="button" id="memRptGenerate">Show Report</button>
+    <button type="button" id="memRptReset">Reset</button>
+    <button type="button" id="memRptBack">← Back</button>
+    <button type="button" id="memRptHome">⌂ Home</button>
+</div>
+<div id="memRptStatus" class="memory-report-status" role="status" aria-live="polite"></div>
         </div>
         <div id="memRptResults"></div>
       </div>
@@ -5051,7 +5056,14 @@ mediaChecks.forEach(cb => {
     type.onchange=updateReportPeriods;
     updateReportPeriods();
     document.addEventListener('click',event=>{if(!periodPicker.hidden&&!event.target.closest('#memRptPeriodPicker')&&!event.target.closest('#memRptPeriodDisplay'))closePicker();},{once:false});
-    $('memRptBack').onclick=backFunction;
+   $('memRptReset').onclick = () => {
+    memoryReportsFilterPageNew(
+        backFunction,
+        customSearch,
+        accessMode
+    );
+};
+   $('memRptBack').onclick=backFunction;
     $('memRptHome').onclick=()=>{ if(typeof showHome==='function') showHome(); }; 
     $('memRptGenerate').onclick=async()=>{
       if ((accessMode === 'sensitive' || accessMode === 'all') && window.memoryReportPassVerifiedMode !== accessMode) {
@@ -5687,9 +5699,7 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
     </div>
 
 </div>
-<button type="button"
-    id="memoryReportReset"
-    class="expense-secondary">Reset</button>
+
               <button type="button" id="memoryReportBack" class="expense-secondary">← Back</button>
               <button type="button" id="memoryReportHome" class="expense-secondary">⌂ Home</button>
             </div>
@@ -6230,20 +6240,7 @@ event.preventDefault();
     });
 
 }
-         const reportReset =
-    document.getElementById('memoryReportReset');
-
-if (reportReset) {
-    reportReset.onclick = () => {
-
-        memoryReportsFilterPageNew(
-            backFunction,
-            customSearch,
-            accessMode
-        );
-
-    };
-}
+        
         const reportBack=document.getElementById('memoryReportBack');
         if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
         const reportHome=document.getElementById('memoryReportHome');
