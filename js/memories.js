@@ -5863,22 +5863,19 @@ exportContent.querySelectorAll('table')
         </body>
         </html>`;
 
-        if (format === 'pdf') {
+ if (format === 'pdf') {
 
     downloadBtn.disabled = true;
     downloadBtn.textContent = 'Downloading...';
 
     try {
 
-        if (!window.html2pdf) {
-
-            await new Promise((resolve, reject) => {
+        const loadPdfScript = src =>
+            new Promise((resolve, reject) => {
 
                 const script = document.createElement('script');
 
-                script.src =
-                    'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
-
+                script.src = src;
                 script.onload = resolve;
 
                 script.onerror = () => {
@@ -5890,72 +5887,205 @@ exportContent.querySelectorAll('table')
 
             });
 
+        if (!window.jspdf?.jsPDF) {
+
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'
+            );
+
         }
 
-        const pdfContent = document.createElement('div');
+        const { jsPDF } = window.jspdf;
 
-        pdfContent.style.cssText =
-'position:relative!important;left:0!important;top:0!important;transform:none!important;margin:0!important;width:281mm!important;min-width:281mm!important;max-width:281mm!important;height:auto;overflow:visible;box-sizing:border-box;padding:0;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';        pdfContent.innerHTML = `
-            <h2 style="text-align:center;font-size:16px;">
-                ${esc(heading)}
-            </h2>
-            ${exportContent.innerHTML}
-        `;
+        if (typeof jsPDF.API.autoTable !== 'function') {
 
-        pdfContent.querySelectorAll('table')
-            .forEach(table => {
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js'
+            );
 
-                table.style.cssText =
-'position:static!important;transform:none!important;margin:0 auto!important;left:auto!important;right:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;border-collapse:collapse;table-layout:fixed!important;font-size:9px;box-sizing:border-box;';            });
+        }
 
-        pdfContent.querySelectorAll('th, td')
-            .forEach(cell => {
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+        });
 
-                cell.style.cssText =
-'border:1px solid #888;padding:3px;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;min-width:0!important;max-width:none!important;width:auto!important;height:auto!important;overflow:visible!important;box-sizing:border-box;';
-                if (cell.tagName === 'TH') {
-                    cell.style.background = '#e5f0fb';
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        const margin = 8;
+        const tableWidth = pageWidth - (margin * 2);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.setTextColor(45, 82, 116);
+
+        doc.text(
+            heading,
+            pageWidth / 2,
+            13,
+            { align: 'center' }
+        );
+
+        let currentY = 21;
+
+        const tables = Array.from(
+            exportContent.querySelectorAll('table')
+        );
+
+        if (!tables.length) {
+            throw new Error('No report tables found.');
+        }
+
+        tables.forEach(table => {
+
+            let previous = table.previousElementSibling;
+
+            let sectionTitle = '';
+
+            if (previous && previous.tagName === 'H3') {
+                sectionTitle = previous.textContent.trim();
+            }
+
+            if (currentY > pageHeight - 35) {
+                doc.addPage();
+                currentY = 12;
+            }
+
+            if (sectionTitle) {
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(45, 82, 116);
+
+                doc.text(
+                    sectionTitle,
+                    pageWidth / 2,
+                    currentY,
+                    { align: 'center' }
+                );
+
+                currentY += 5;
+
+            }
+
+            doc.autoTable({
+
+                html: table,
+
+                startY: currentY,
+
+                theme: 'grid',
+
+                tableWidth: tableWidth,
+
+                margin: {
+                    top: 10,
+                    bottom: 10,
+                    left: margin,
+                    right: margin
+                },
+
+                useCss: false,
+
+                showHead: 'everyPage',
+
+                rowPageBreak: 'avoid',
+
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 7,
+                    cellPadding: 1.5,
+                    overflow: 'linebreak',
+                    cellWidth: 'auto',
+                    valign: 'middle',
+                    textColor: [30, 30, 30],
+                    lineColor: [150, 150, 150],
+                    lineWidth: 0.15
+                },
+
+                headStyles: {
+                    fillColor: [229, 240, 251],
+                    textColor: [30, 30, 30],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+
+                footStyles: {
+                    fillColor: [229, 240, 251],
+                    textColor: [30, 30, 30],
+                    fontStyle: 'bold'
+                },
+
+                showFoot: 'lastPage',
+
+                didParseCell: function(data) {
+
+                    const raw = data.cell.raw;
+
+                    if (raw && raw.querySelector) {
+
+                        const link = raw.querySelector('a[href]');
+
+                        if (link) {
+                            data.cell.styles.textColor =
+                                [0, 80, 180];
+                        }
+
+                    }
+
+                },
+
+                didDrawCell: function(data) {
+
+                    const raw = data.cell.raw;
+
+                    if (raw && raw.querySelector) {
+
+                        const link = raw.querySelector('a[href]');
+
+                        if (link && /^https?:\/\//i.test(link.href)) {
+
+                            doc.link(
+                                data.cell.x,
+                                data.cell.y,
+                                data.cell.width,
+                                data.cell.height,
+                                { url: link.href }
+                            );
+
+                        }
+
+                    }
+
                 }
 
             });
 
-        pdfContent.querySelectorAll('h3')
-            .forEach(title => {
+            currentY = doc.lastAutoTable.finalY + 10;
 
-                title.style.textAlign = 'center';
-                title.style.fontSize = '13px';
+        });
 
-            });
+        const totalPages = doc.getNumberOfPages();
 
-        await window.html2pdf()
-            .set({
-                margin: 8,
-                filename: 'oneFaMiLe_Memories_Report.pdf',
-                image: {
-                    type: 'jpeg',
-                    quality: 0.98
-                },
-               html2canvas: {
-    scale: 2,
-    backgroundColor: '#ffffff',
-    scrollX: 0,
-    scrollY: 0,
-    x: 0,
-    y: 0
-},
-                jsPDF: {
-                    unit: 'mm',
-                    format: 'a4',
-                    orientation: 'landscape'
-                },
-                pagebreak: {
-                    mode: ['css', 'legacy'],
-                    avoid: ['tr']
-                },
-                enableLinks: true
-            })
-            .from(pdfContent)
-            .save();
+        for (let page = 1; page <= totalPages; page++) {
+
+            doc.setPage(page);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(100);
+
+            doc.text(
+                page + ' / ' + totalPages,
+                pageWidth / 2,
+                pageHeight - 4,
+                { align: 'center' }
+            );
+
+        }
+
+        doc.save('oneFaMiLe_Memories_Report.pdf');
 
     } finally {
 
