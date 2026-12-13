@@ -5274,8 +5274,8 @@ const cols=[
     ...detailCols,
     ...mediaColumns.map(m=>m.head),
     ...(showDescription ? ['Description'] : []),
-    'Priority',
-...(showAllColumns && !isOther ? ['Sensitive'] : [])
+...(!isOther ? ['Priority'] : []),
+   ...(showAllColumns && !isOther ? ['Sensitive'] : [])
 ];
 const h=`<thead><tr>${cols.map(v=>
     th(v, v==='Photos'?'width="165"':'')
@@ -5298,16 +5298,52 @@ const favouriteListNames = favouriteDetails
     .map(item => String(item.listName || '').trim())
     .filter(Boolean)
     .join(', ');
-const favouriteMemberNames = favouriteDetails
-    .flatMap(item =>
-        Array.isArray(item.members)
-            ? item.members.map(member =>
-String(member.name || member.memberName || '').trim()            )
-            : []
-    )
-    .filter(name => name !== '')
-    .filter((name, index, arr) => arr.indexOf(name) === index)
-    .join(', ');
+const favouriteMemberNames = shareKind === 'group'
+    ? String(x.familyGroupNames || '')
+        .split(',')
+        .map(name => name.trim())
+        .filter(Boolean)
+        .map(name => name + ' - All Members')
+        .join(', ')
+    : favouriteDetails
+        .flatMap(item => {
+
+            const members = Array.isArray(item.members)
+                ? item.members
+                : [];
+
+            const isTrusted =
+                String(item.listName || '')
+                    .toLowerCase()
+                    .includes('trusted members');
+
+            if (isTrusted) {
+                return members.map(member => {
+                    const groupName = String(
+                        member.familyName || ''
+                    ).trim();
+
+                    if (!groupName) {
+                        return 'Trusted Members';
+                    }
+
+                    return /trusted members$/i.test(groupName)
+                        ? groupName
+                        : groupName + ' - Trusted Members';
+                });
+            }
+
+            return members.map(member =>
+                String(
+                    member.name || member.memberName || ''
+                ).trim()
+            );
+        })
+        .filter(Boolean)
+        .filter((name, index, arr) =>
+            arr.indexOf(name) === index
+        )
+        .join(', ');
               const visibleLabel =
     shareKind === 'group' ? 'My Groups' :
     shareKind === 'favourites' ? (favouriteListNames || 'My Favourites') :
@@ -5402,8 +5438,9 @@ if (showDescription) {
     vals.push(esc(x.description || ''));
 }
 
-vals.push(esc(x.priority || 'Low'));
-
+if (!isOther) {
+    vals.push(esc(x.priority || 'Low'));
+}
 if (showAllColumns && !isOther) {
    vals.push(
         String(x.isSensitive || '').toLowerCase() === 'true'
@@ -5558,14 +5595,48 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
           <div class="expense-panel">
             <div id="memoryReportOutput" class="expense-results">${output}</div>
             <div class="expense-report-actions">
-              <div class="expense-download-wrap">
-                <button type="button" id="memoryDownloadBtn" class="expense-secondary">Download ▾</button>
-                <div id="memoryDownloadMenu" class="expense-download-menu hidden">
-                  <button type="button" data-export="pdf">PDF</button>
-                  <button type="button" data-export="word">Word</button>
-                  <button type="button" data-export="excel">Excel</button>
-                </div>
-              </div>
+              <div class="expense-download-wrap"
+     style="position:relative;">
+
+    <button type="button"
+            id="memoryDownloadBtn"
+            class="expense-secondary">
+        Download ▾
+    </button>
+
+    <div id="memoryDownloadMenu"
+         style="
+            display:none;
+            position:absolute;
+            bottom:calc(100% + 5px);
+            left:0;
+            width:100%;
+            min-width:100px;
+            flex-direction:column;
+            background:#ffffff;
+            border:1px solid #2477c8;
+            border-radius:8px;
+            padding:5px;
+            box-sizing:border-box;
+            box-shadow:0 3px 12px rgba(0,0,0,.15);
+            z-index:99999;
+         ">
+
+        <button type="button" data-export="pdf">
+            PDF
+        </button>
+
+        <button type="button" data-export="word">
+            Word
+        </button>
+
+        <button type="button" data-export="excel">
+            Excel
+        </button>
+
+    </div>
+
+</div>
               <button type="button" id="memoryReportBack" class="expense-secondary">← Back</button>
               <button type="button" id="memoryReportHome" class="expense-secondary">⌂ Home</button>
             </div>
@@ -5626,29 +5697,229 @@ memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
-        const exportMemoryReport=format=>{
-          const heading=document.querySelector('.memory-report-view .expense-title')?.textContent||'oneFaMiLe Memories Report';
-          const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(heading)}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px;text-align:left}</style></head><body><h2>${esc(heading)}</h2>${reportOutput?.innerHTML||''}</body></html>`;
-          if(format==='pdf'){
-            const win=window.open('','_blank');
-            if(!win){showMessage('Popup blocked. Allow popups to print/save PDF.','warning',3000);return;}
-            win.document.open();win.document.write(html);win.document.close();win.focus();setTimeout(()=>win.print(),300);return;
-          }
-          const isWord=format==='word';
-          const blob=new Blob([html],{type:(isWord?'application/msword':'application/vnd.ms-excel')+';charset=utf-8'});
-          const url=URL.createObjectURL(blob),a=document.createElement('a');
-          a.href=url;a.download='oneFaMiLe_Memories_Report.'+(isWord?'doc':'xls');
-          document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-        };
-        if(downloadBtn&&downloadMenu){
-          downloadBtn.onclick=()=>downloadMenu.classList.toggle('hidden');
-          downloadMenu.querySelectorAll('[data-export]').forEach(btn=>btn.onclick=()=>{
-            downloadMenu.classList.add('hidden');exportMemoryReport(btn.dataset.export);
-          });
-          document.addEventListener('click',event=>{
-            if(!event.target.closest('.memory-report-view .expense-download-wrap'))downloadMenu.classList.add('hidden');
-          });
+       const exportMemoryReport = format => {
+
+    try {
+
+        const heading = document.querySelector(
+            '.memory-report-view .expense-title'
+        )?.textContent || 'oneFaMiLe Memories Report';
+
+        if (!reportOutput) {
+            throw new Error('Report not found.');
         }
+
+        const exportContent = reportOutput.cloneNode(true);
+
+        exportContent.querySelectorAll(
+            '.memory-report-table-scroll'
+        ).forEach(wrapper => {
+
+            wrapper.style.cssText =
+                'width:100%;overflow:visible;margin:10px 0;';
+
+        });
+
+        exportContent.querySelectorAll('table')
+            .forEach(table => {
+
+                table.style.minWidth = '0';
+                table.style.width = '100%';
+
+            });
+
+        exportContent.querySelectorAll('button')
+            .forEach(btn => {
+
+                const url = btn.getAttribute(
+                    'data-memory-photo'
+                );
+
+                if (url && /^https?:\/\//i.test(url)) {
+
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.textContent = 'View Photo';
+
+                    btn.replaceWith(link);
+
+                } else {
+
+                    btn.replaceWith(
+                        document.createTextNode(
+                            btn.textContent || ''
+                        )
+                    );
+
+                }
+
+            });
+
+        const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>${esc(heading)}</title>
+
+            <style>
+                @page {
+                    size: A4 landscape;
+                    margin: 8mm;
+                }
+
+                body {
+                    font-family: Arial, sans-serif;
+                    font-size: 11px;
+                    color: #222;
+                }
+
+                h2, h3 {
+                    text-align: center;
+                    color: #2d5274;
+                }
+
+                table {
+                    border-collapse: collapse;
+                    width: 100%;
+                    table-layout: auto;
+                }
+
+                th, td {
+                    border: 1px solid #888;
+                    padding: 5px;
+                    white-space: normal !important;
+                    overflow-wrap: anywhere;
+                }
+
+                th {
+                    background: #e5f0fb;
+                }
+
+                thead {
+                    display: table-header-group;
+                }
+
+                tr {
+                    break-inside: avoid;
+                }
+            </style>
+        </head>
+
+        <body>
+            <h2>${esc(heading)}</h2>
+            ${exportContent.innerHTML}
+        </body>
+        </html>`;
+
+        if (format === 'pdf') {
+
+            const printWindow = window.open('', '_blank');
+
+            if (!printWindow) {
+                throw new Error(
+                    'Please allow popups to save PDF.'
+                );
+            }
+
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+
+            printWindow.focus();
+
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+
+            return;
+        }
+
+        const isWord = format === 'word';
+
+        const extension = isWord ? 'doc' : 'xls';
+
+        const mimeType = isWord
+            ? 'application/msword'
+            : 'application/vnd.ms-excel';
+
+        const blob = new Blob(
+            ['\uFEFF', html],
+            { type: mimeType + ';charset=utf-8' }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = url;
+
+        link.download =
+            'oneFaMiLe_Memories_Report.' + extension;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        setTimeout(() => {
+
+            link.remove();
+            URL.revokeObjectURL(url);
+
+        }, 10000);
+
+    } catch (error) {
+
+        console.error('Memory Report Download:', error);
+
+        alert(error.message || 'Download failed.');
+
+    }
+
+};
+
+if (downloadBtn && downloadMenu) {
+
+    downloadBtn.onclick = event => {
+
+        event.stopPropagation();
+
+        downloadMenu.style.display =
+            downloadMenu.style.display === 'none'
+                ? 'flex'
+                : 'none';
+
+    };
+
+    downloadMenu.querySelectorAll('[data-export]')
+        .forEach(btn => {
+
+            btn.onclick = event => {
+
+                event.stopPropagation();
+
+                downloadMenu.style.display = 'none';
+
+                exportMemoryReport(btn.dataset.export);
+
+            };
+
+        });
+
+    document.addEventListener('click', event => {
+
+        if (!event.target.closest(
+            '.memory-report-view .expense-download-wrap'
+        )) {
+
+            downloadMenu.style.display = 'none';
+
+        }
+
+    });
+
+}
         const reportBack=document.getElementById('memoryReportBack');
         if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
         const reportHome=document.getElementById('memoryReportHome');
