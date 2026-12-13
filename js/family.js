@@ -23,6 +23,7 @@ function showTrustedMemberPopup(title, message, confirmMode = false, autoClose =
             padding:15px;
         `;
 
+        
         const box = document.createElement("div");
         box.style.cssText = `
             width:100%;
