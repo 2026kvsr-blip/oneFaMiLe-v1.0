@@ -1466,622 +1466,91 @@ checkbox.checked = !!selectedFavouriteMembers[
 
 async function showTrustedMembersFavourite3(group) {
 
-    const familyId = String(group?.familyId || '');
-   const trustedListId = String(item.favouriteListId);
-
-    if (!familyId) {
-        showMemoryMessage('Error', 'Family ID not found.');
-        return;
-    }
-
     const listOverlay = document.createElement('div');
+
     listOverlay.className = 'memory-delete-overlay';
 
     const listPopup = document.createElement('div');
-   listPopup.className =
-    'memory-delete-box memory-favourite-popup memory-trusted-members-popup';
 
-    const header = document.createElement('div');
-    header.style.cssText =
-    'display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:14px;';
+    listPopup.className =
+        'memory-delete-box memory-favourite-popup memory-trusted-members-popup';
 
-    const popupHeading = document.createElement('strong');
-popupHeading.textContent =
-    group.familyName || 'Trusted Members';
-   const trustedCountLabel = document.createElement('div');
-trustedCountLabel.style.cssText =
-    'font-size:12px;font-weight:600;color:#2878C8;text-align:center;padding:4px 0;';
-trustedCountLabel.textContent =
-    'Total Members: -- | Registered Members: --';
-popupHeading.style.cssText =
-    'font-size:17px;font-weight:700;color:#2878C8;display:block;text-align:center;width:100%;';
+    const heading = document.createElement('h3');
 
-    const importBtn = document.createElement('button');
-    importBtn.type = 'button';
-    importBtn.textContent = 'Import';
-    importBtn.style.cssText =
-        'padding:7px 12px;background:#2A6EB0;color:white;border:0;border-radius:6px;cursor:pointer;';
+    heading.textContent =
+        group.familyName || 'Trusted Members';
 
-let showRegisteredOnly = true;
-   let selectMode = false;
-const selectedTrustedMobiles = new Set();
+    const uniqueMembers = new Map();
 
-const actionRow = document.createElement('div');
-actionRow.style.cssText =
-    'display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;';
+    (group.members || []).forEach(member => {
 
-const registeredFilterBtn = document.createElement('button');
-registeredFilterBtn.type = 'button';
-registeredFilterBtn.textContent = 'Registered Members only';
+        const userId = String(member.userId || '').trim();
 
-const allMembersBtn = document.createElement('button');
-allMembersBtn.type = 'button';
-allMembersBtn.textContent = 'All Members';
+        if (userId && !uniqueMembers.has(userId)) {
+            uniqueMembers.set(userId, member);
+        }
 
-const selectBtn = document.createElement('button');
-selectBtn.type = 'button';
-selectBtn.textContent = 'Select';
+    });
 
-function updateTrustedFilterStyles() {
+    const members = Array.from(uniqueMembers.values());
 
-    const activeStyle =
-        'padding:6px 8px;background:#EAF3FC;color:#2878C8;border:1px solid #2878C8;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
+    const countLabel = document.createElement('div');
 
-    const inactiveStyle =
-        'padding:6px 8px;background:transparent;color:#2878C8;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;';
+    countLabel.style.cssText =
+        'font-size:13px;font-weight:600;color:#2878C8;text-align:center;margin-bottom:12px;';
 
-    registeredFilterBtn.style.cssText =
-        showRegisteredOnly ? activeStyle : inactiveStyle;
+    countLabel.textContent =
+        'Registered Members: ' + members.length;
 
-    allMembersBtn.style.cssText =
-        !showRegisteredOnly ? activeStyle : inactiveStyle;
+    const listBox = document.createElement('div');
 
-    selectBtn.style.cssText = inactiveStyle;
-}
+    listBox.style.cssText =
+        'flex:1;min-height:0;overflow-y:auto;text-align:left;';
 
-updateTrustedFilterStyles();
-actionRow.append(
-    registeredFilterBtn,
-    allMembersBtn,
-    selectBtn
-);
+    if (!members.length) {
 
-header.append(popupHeading, actionRow);
-   const listBox = document.createElement('div');
-   listBox.style.cssText =
-    'flex:1;min-height:0;overflow-y:auto;';
+        listBox.textContent =
+            'No Registered Members found.';
+
+    }
+
+    members.forEach((member, index) => {
+
+        const row = document.createElement('div');
+
+        row.style.cssText =
+            'padding:10px 5px;border-bottom:1px solid #eeeeee;color:#2878C8;font-size:14px;';
+
+        row.textContent =
+            (index + 1) + '. ' +
+            String(member.name || member.loginUserName || '');
+
+        listBox.appendChild(row);
+
+    });
 
     const closeBtn = document.createElement('button');
+
     closeBtn.type = 'button';
+
     closeBtn.textContent = 'Close';
+
+    closeBtn.className = 'memory-favourite-close-btn';
+
     closeBtn.onclick = () => listOverlay.remove();
-const deleteSelectedBtn = document.createElement('button');
-deleteSelectedBtn.type = 'button';
-deleteSelectedBtn.textContent = 'Delete';
-deleteSelectedBtn.disabled = true;
 
-deleteSelectedBtn.style.cssText =
-    'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
+    listPopup.append(
+        heading,
+        countLabel,
+        listBox,
+        closeBtn
+    );
 
-importBtn.style.cssText =
-    'padding:8px 16px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;';
+    listOverlay.appendChild(listPopup);
 
-const footerButtonStyle =
-    'flex:1;min-width:0;width:100%;height:32px;padding:5px 4px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;box-sizing:border-box;';
-
-closeBtn.style.cssText = footerButtonStyle;
-importBtn.style.cssText = footerButtonStyle;
-deleteSelectedBtn.style.cssText = footerButtonStyle;
-
-const footer = document.createElement('div');
-footer.style.cssText =
-    'display:flex;justify-content:space-between;align-items:stretch;gap:8px;margin-top:14px;width:100%;flex-wrap:nowrap;';
-
-selectBtn.hidden = true;
-importBtn.hidden = true;
-deleteSelectedBtn.hidden = true;
-footer.append(closeBtn, importBtn, deleteSelectedBtn);
-   listPopup.append(header, listBox, footer);
-   listOverlay.appendChild(listPopup);
     document.body.appendChild(listOverlay);
-let trustedMembersCache = null;
-    
-async function loadTrustedMembers() {
-
-    let members = trustedMembersCache;
-
-    try {
-        if (members === null) {
-            listBox.textContent = 'Loading Trusted Members...';
-
-            const params = new URLSearchParams({
-                action: 'getTrustedMembers',
-                sessionToken: token,
-                familyId: familyId
-            });
-
-            const response = await fetch(MEMORY_API, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: params
-            });
-
-           const result = await response.json();
-
-if (
-    sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token ||
-    !listOverlay.isConnected
-) {
-    listOverlay.remove();
-    return;
-}
-
-if (result.status !== 'success') {
-    throw new Error(
-        result.message || 'Unable to load Trusted Members.'
-    );
-}
-           const canManage = result.canManage === true;
-
-selectBtn.hidden = !canManage;
-importBtn.hidden = !canManage;
-deleteSelectedBtn.hidden = !canManage;
-
-members = Array.isArray(result.trustedMembers)
-    ? result.trustedMembers
-    : [];
-trustedMembersCache = members;
-
-group.members = members
-    .filter(member =>
-        member &&
-        member.isRegistered === true &&
-        member.userId
-    )
-    .map(member => ({
-        familyId: String(familyId),
-        userId: String(member.userId),
-        name: String(member.name || ""),
-       mobile: String(member.mobile || ""),
-email: String(member.email || "")
-}));
-
-const validUserIds = new Set(
-    group.members.map(member =>
-        String(member.userId)
-    )
-);
-
-const remainingSelection =
-    (selectedFavouriteMembers[trustedListId] || [])
-        .filter(member =>
-            String(member.familyId) !== String(familyId) ||
-            validUserIds.has(String(member.userId))
-        );
-
-if (remainingSelection.length > 0) {
-
-    selectedFavouriteMembers[trustedListId] =
-        remainingSelection;
-
-    selectedFavouriteListIds.add(trustedListId);
-
-} else {
-
-    delete selectedFavouriteMembers[trustedListId];
-
-    selectedFavouriteListIds.delete(trustedListId);
 
 }
-
-checkbox.checked = remainingSelection.length > 0;   
-        }
-
-        const visibleMembers = showRegisteredOnly
-            ? members.filter(member =>
-                member && member.isRegistered === true
-            )
-            : members;
-
-        listBox.replaceChildren();
-
-        if (!visibleMembers.length) {
-            listBox.textContent = showRegisteredOnly
-                ? 'No Registered Members found.'
-                : 'No Trusted Members added.';
-            return;
-        }
-
-        visibleMembers.forEach((item, index) => {
-            const member = typeof item === 'string'
-                ? { name: '', mobile: item, isRegistered: false }
-                : item;
-
-           const registered = member.isRegistered === true;
-
-const textColor = member.source === "direct"
-    ? "#28A745"
-    : (registered ? "#2878C8" : "#999999");
-
-            const memberRow = document.createElement('div');
-            memberRow.style.cssText =
-                'display:flex;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid #eeeeee;';
-
-            const serial = document.createElement('span');
-            serial.textContent = (index + 1) + '.';
-            serial.style.cssText =
-                'width:22px;color:#777;text-align:right;';
-
-            const details = document.createElement('div');
-            details.style.cssText = 'flex:1;min-width:0;';
-
-            const memberName = document.createElement('div');
-            memberName.textContent = member.name || '';
-            memberName.style.cssText =
-                `font-size:14px;font-weight:600;color:${textColor};`;
-
-            const mobile = document.createElement('div');
-            mobile.textContent = member.mobile || '';
-            mobile.style.cssText =
-                `font-size:13px;color:${textColor};margin-top:3px;`;
-
-            details.append(memberName, mobile);
-
-            const memberCheckbox = document.createElement('input');
-            memberCheckbox.type = 'checkbox';
-            memberCheckbox.checked =
-                selectedTrustedMobiles.has(String(member.mobile || ''));
-
-            memberCheckbox.style.cssText =
-                'width:18px;height:18px;min-width:18px;cursor:pointer;display:' +
-                (selectMode ? 'block' : 'none') + ';';
-
-            memberCheckbox.onchange = function() {
-                const mobile = String(member.mobile || '');
-
-                if (memberCheckbox.checked) {
-                    selectedTrustedMobiles.add(mobile);
-                } else {
-                    selectedTrustedMobiles.delete(mobile);
-                }
-
-                deleteSelectedBtn.disabled =
-                    selectedTrustedMobiles.size === 0;
-            };
-
-const shareCheckbox = document.createElement('input');
-
-shareCheckbox.type = 'checkbox';
-
-const shareListId = trustedListId;
-           const shareGroupId = String(familyId);
-const shareUserId = String(member.userId || '');
-
-shareCheckbox.style.cssText =
-    'width:18px;height:18px;min-width:18px;cursor:pointer;';
-
-shareCheckbox.hidden =
-    selectMode || !registered || !shareUserId;
-
-shareCheckbox.checked =
-    (selectedFavouriteMembers[shareListId] || [])
-        .some(m =>
-            String(m.familyId) === shareGroupId &&
-            String(m.userId) === shareUserId
-        );
-
-shareCheckbox.onchange = function() {
-
-    let selected =
-        (selectedFavouriteMembers[shareListId] || [])
-            .filter(m =>
-                String(m.familyId) !== shareGroupId ||
-                String(m.userId) !== shareUserId
-            );
-
-    if (shareCheckbox.checked) {
-        selected.push({
-            familyId: shareGroupId,
-            userId: shareUserId
-        });
-    }
-
-    if (selected.length > 0) {
-        selectedFavouriteMembers[shareListId] = selected;
-        selectedFavouriteListIds.add(shareListId);
-    } else {
-        delete selectedFavouriteMembers[shareListId];
-        selectedFavouriteListIds.delete(shareListId);
-    }
-
-    checkbox.checked = selected.length > 0;
-};
-
-memberRow.append(
-    serial,
-    details,
-    shareCheckbox,
-    memberCheckbox
-);           listBox.appendChild(memberRow);
-        });
-
-    } catch (error) {
-        listBox.textContent = 'Unable to load Trusted Members.';
-        showMemoryMessage('Error', error.message);
-    }
-}
-registeredFilterBtn.onclick = async function() {
-    showRegisteredOnly = true;
-    updateTrustedFilterStyles();
-    await loadTrustedMembers();
-};
-allMembersBtn.onclick = async function() {
-    showRegisteredOnly = false;
-    updateTrustedFilterStyles();
-    await loadTrustedMembers();
-};
-
-selectBtn.onclick = async function() {
-
-    selectMode = !selectMode;
-
-    selectBtn.textContent = 'Select';
-
-    if (!selectMode) {
-        selectedTrustedMobiles.clear();
-        deleteSelectedBtn.disabled = true;
-    }
-
-    await loadTrustedMembers();
-};
-   deleteSelectedBtn.onclick = async function() {
-
-    const selectedMobiles = Array.from(selectedTrustedMobiles);
-
-    if (!selectedMobiles.length) {
-        showMemoryMessage('Info', 'Please select members to delete.');
-        return;
-    }
-
-    const confirmed = await showFavouriteConfirm(
-        'Delete ' + selectedMobiles.length +
-        ' selected Trusted Members?'
-    );
-
-    if (!confirmed) return;
-
-    deleteSelectedBtn.disabled = true;
-importBtn.disabled = true;
-registeredFilterBtn.disabled = true;
-allMembersBtn.disabled = true;
-selectBtn.disabled = true;
-
-listBox.textContent =
-    'Deleting selected Trusted Members... Please wait.';
-
-const closeProcessing = () => {};
-
-    let deletedCount = 0;
-
-    try {
-
-        for (const mobile of selectedMobiles) {
-
-            const deleteParams = new URLSearchParams({
-                action: 'removeTrustedMember',
-                sessionToken: token,
-                familyId: familyId,
-                mobile: mobile
-            });
-
-            const deleteResponse = await fetch(MEMORY_API, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: deleteParams
-            });
-
-            const deleteResult = await deleteResponse.json();
-
-            if (deleteResult.status !== 'success') {
-                throw new Error(
-                    deleteResult.message || 'Delete failed.'
-                );
-            }
-
-            selectedTrustedMobiles.delete(mobile);
-            deletedCount++;
-        }
-
-        closeProcessing();
-
-selectMode = false;
-selectedTrustedMobiles.clear();
-selectBtn.textContent = 'Select';
-deleteSelectedBtn.disabled = true;
-
-showMemoryMessage(
-    'Success',
-    deletedCount + ' Trusted Members deleted successfully.'
-);
-trustedMembersCache = null;
-await loadTrustedMembers();
-       
-    } catch (error) {
-
-        closeProcessing();
-
-        showMemoryMessage(
-            'Error',
-            deletedCount + ' members deleted. ' + error.message
-        );
-
-        await loadTrustedMembers();
-
-    } finally {
-
-    importBtn.disabled = false;
-    registeredFilterBtn.disabled = false;
-    allMembersBtn.disabled = false;
-    selectBtn.disabled = false;
-
-    deleteSelectedBtn.disabled =
-        selectedTrustedMobiles.size === 0;
-}
-};
-    importBtn.onclick = function() {
-
-        const dialog = document.createElement('div');
-        dialog.className = 'memory-delete-overlay';
-
-        const dialogBox = document.createElement('div');
-        dialogBox.className =
-            'memory-delete-box memory-favourite-popup';
-
-        dialogBox.innerHTML = `
-            <h3>Import Existing Members</h3>
-            <p>Select Import Mode:</p>
-
-            <label style="display:block;margin:12px 0;text-align:left;">
-                <input type="radio" name="trustedImportMode" value="skip" checked>
-                <b>SKIP</b> — Keep existing details unchanged
-            </label>
-
-            <label style="display:block;margin:12px 0 18px;text-align:left;">
-                <input type="radio" name="trustedImportMode" value="override">
-                <b>OVERRIDE</b> — Replace existing details
-            </label>
-
-            <div style="display:flex;justify-content:center;gap:12px;margin-top:20px;">
-
-    <button type="button" id="confirmFavourite3Import"
-        style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:120px;">
-        Confirm Import
-    </button>
-
-    <button type="button" id="cancelFavourite3Import"
-    style="padding:9px 18px;background:#2878C8;color:#FFFFFF;border:0;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;min-width:90px;">
-    Cancel
-</button>
-</div>
-        `;
-
-        dialog.appendChild(dialogBox);
-        document.body.appendChild(dialog);
-
-        dialog.querySelector('#cancelFavourite3Import').onclick =
-            () => dialog.remove();
-
-        dialog.querySelector('#confirmFavourite3Import').onclick =
-            async function() {
-
-                const mode = dialog.querySelector(
-                    'input[name="trustedImportMode"]:checked'
-                ).value;
-
-                const confirmBtn = this;
-confirmBtn.disabled = true;
-confirmBtn.textContent = 'Importing...';
-
-dialog.remove();
-
-importBtn.disabled = true;
-deleteSelectedBtn.disabled = true;
-registeredFilterBtn.disabled = true;
-allMembersBtn.disabled = true;
-selectBtn.disabled = true;
-
-listBox.textContent =
-    'Importing Trusted Members... Please wait.';
-
-const closeProcessing = () => {};
-
-                try {
-                    const importParams = new URLSearchParams({
-                        action: 'importExistingTrustedMembers',
-                        sessionToken: token,
-                        familyId: familyId,
-                        mode: mode
-                    });
-
-                    const response = await fetch(MEMORY_API, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded'
-                        },
-                        body: importParams
-                    });
-
-                    const result = await response.json();
-
-                    if (result.status !== 'success') {
-                        throw new Error(
-                            result.message || 'Import failed.'
-                        );
-                    }
-
-                    dialog.remove();
-                    closeProcessing();
-
-                   const updatedDetails = (result.updatedMembers || [])
-    .map(member => {
-        const safeName = String(member.name || '').replace(
-            /[&<>"']/g,
-            ch => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            })[ch]
-        );
-
-        const safeMobile = String(member.mobile || '');
-
-        return safeName + ' - ' + safeMobile;
-    })
-    .join('<br>');
-
-const updatedListHtml = updatedDetails
-    ? `<div style="max-height:220px;overflow-y:auto;text-align:left;margin-top:8px;">${updatedDetails}</div>`
-    : 'No updated members';
-
-showMemoryMessage(
-    'Import Completed',
-    'Added: ' + result.added +
-    ' | Updated: ' + result.updated +
-    ' | Skipped: ' + result.skipped +
-    '<br><br><strong>Updated Members:</strong><br>' +
-    updatedListHtml
-);
-                    trustedMembersCache = null;
-                    await loadTrustedMembers();
-
-                } catch (error) {
-                    closeProcessing();
-                    confirmBtn.disabled = false;
-                    confirmBtn.textContent = 'Confirm Import';
-                    showMemoryMessage('Error', error.message);
-                }
-               finally {
-    importBtn.disabled = false;
-    registeredFilterBtn.disabled = false;
-    allMembersBtn.disabled = false;
-    selectBtn.disabled = false;
-
-    deleteSelectedBtn.disabled =
-        selectedTrustedMobiles.size === 0;
-}
-            };
-    };
-
-    await loadTrustedMembers();
-}
-
           
 function showFavouriteMembers() {
 
@@ -3620,25 +3089,35 @@ if (selectedMemoryShareType === 'favourites') {
             favouriteDetails.push({
                 favouriteListId: String(item.favouriteListId),
                 listName: String(item.listName || ''),
-                members: (selectedFavouriteMembers[listId] || []).map(member => {
-                    const group = (item.groups || []).find(
-                        g => String(g.familyId) === String(member.familyId)
-                    );
+               members: Array.from(
+    new Map(
+        (selectedFavouriteMembers[listId] || []).map(member => [
+            JSON.stringify([
+                String(member.familyId).trim(),
+                String(member.userId).trim()
+            ]),
+            member
+        ])
+    ).values()
+).map(member => {
+    const group = (item.groups || []).find(
+        g => String(g.familyId) === String(member.familyId)
+    );
 
-                    const person = group
-                        ? (group.members || []).find(
-                            m => String(m.userId) === String(member.userId)
-                        )
-                        : null;
+    const person = group
+        ? (group.members || []).find(
+            m => String(m.userId) === String(member.userId)
+        )
+        : null;
 
-                    return {
-                        familyId: String(member.familyId),
-                        userId: String(member.userId),
-                        memberName: person
-                            ? String(person.name || person.loginUserName || '')
-                            : ''
-                    };
-                })
+    return {
+        familyId: String(member.familyId).trim(),
+        userId: String(member.userId).trim(),
+        memberName: person
+            ? String(person.name || person.loginUserName || '')
+            : ''
+    };
+})
             });
         }
     });
