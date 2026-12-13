@@ -5606,33 +5606,38 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
 
     <div id="memoryDownloadMenu"
          style="
-            display:none;
-            position:absolute;
-            bottom:calc(100% + 5px);
-            left:0;
-            width:100%;
-            min-width:100px;
-            flex-direction:column;
-            background:#ffffff;
-            border:1px solid #2477c8;
-            border-radius:8px;
-            padding:5px;
-            box-sizing:border-box;
-            box-shadow:0 3px 12px rgba(0,0,0,.15);
-            z-index:99999;
-         ">
+    display:none;
+    position:absolute!important;
+    top:auto!important;
+    bottom:calc(100% + 6px)!important;
+    left:0!important;
+    right:auto!important;
+    width:100%!important;
+    min-width:100px!important;
+    flex-direction:column!important;
+    background:#ffffff!important;
+    border:1px solid #2477c8!important;
+    border-radius:8px!important;
+    padding:5px!important;
+    box-sizing:border-box!important;
+    box-shadow:0 3px 12px rgba(0,0,0,.15)!important;
+    z-index:999999!important;
+">
 
-        <button type="button" data-export="pdf">
-            PDF
-        </button>
+        <button type="button" data-export="pdf"
+    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;border-bottom:1px solid #d8e3f4!important;cursor:pointer;">
+    PDF
+</button>
 
-        <button type="button" data-export="word">
-            Word
-        </button>
+<button type="button" data-export="word"
+    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;border-bottom:1px solid #d8e3f4!important;cursor:pointer;">
+    Word
+</button>
 
-        <button type="button" data-export="excel">
-            Excel
-        </button>
+<button type="button" data-export="excel"
+    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;cursor:pointer;">
+    Excel
+</button>
 
     </div>
 
@@ -5711,22 +5716,24 @@ memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
 
         const exportContent = reportOutput.cloneNode(true);
 
-        exportContent.querySelectorAll(
-            '.memory-report-table-scroll'
-        ).forEach(wrapper => {
+       exportContent.querySelectorAll(
+    '.memory-report-table-scroll'
+).forEach(wrapper => {
 
-            wrapper.style.cssText =
-                'width:100%;overflow:visible;margin:10px 0;';
+    wrapper.replaceWith(
+        ...Array.from(wrapper.childNodes)
+    );
 
-        });
+});
 
-        exportContent.querySelectorAll('table')
-            .forEach(table => {
+exportContent.querySelectorAll('table')
+    .forEach(table => {
 
-                table.style.minWidth = '0';
-                table.style.width = '100%';
+        table.style.minWidth = '0';
+        table.style.width = '100%';
+        table.style.maxWidth = '100%';
 
-            });
+    });
 
         exportContent.querySelectorAll('button')
             .forEach(btn => {
@@ -5804,6 +5811,50 @@ memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
                 tr {
                     break-inside: avoid;
                 }
+                @media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    html, body {
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .memory-report-table-scroll {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        border: none !important;
+    }
+
+    table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 9px !important;
+    }
+
+    th, td {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 3px !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    h2, h3 {
+        text-align: center !important;
+    }
+
+}
             </style>
         </head>
 
