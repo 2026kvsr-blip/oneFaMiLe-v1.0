@@ -2113,8 +2113,21 @@ const availableMembers = (group.members || []).filter(member =>
 
             const groupCheck = document.createElement('input');
             groupCheck.type = 'checkbox';
-groupCheck.disabled = !availableMembers.length;
-          
+groupCheck.addEventListener('click', (event) => {
+
+    if (!availableMembers.length) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        groupCheck.checked = false;
+
+        showMemoryMessage(
+            'Select Members',
+            'Members not found in this group.'
+        );
+    }
+});          
             groupLabel.append(
                 groupCheck,
                 document.createTextNode(group.familyName || 'Family')
@@ -2837,7 +2850,21 @@ favouritesPanel.hidden = true;
 
 });
             });
-          groupCheck.addEventListener('change', () => {
+         groupCheck.addEventListener('change', () => {
+
+    if (groupCheck.checked && !(group.members || []).length) {
+
+        groupCheck.checked = false;
+
+        membersBox.hidden = true;
+
+        showMemoryMessage(
+            'Select Members',
+            'Members not found in this group.'
+        );
+
+        return;
+    }
 
     const showMembers =
         selectedMemoryShareType === 'custom' &&
