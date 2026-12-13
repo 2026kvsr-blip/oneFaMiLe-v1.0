@@ -5243,18 +5243,22 @@ const mediaColumns=[
   {key:'Voice Msg',head:'Voice',kind:'voice',field:'voiceMessages'}
 ].filter(m=>showAllMedia||selectedMedia.includes(m.key));
 
-const baseCols=['S.No','Date'];
+const renderMemorySection = (rows, isOther) => {
+
+const baseCols = ['S.No', 'Date'];
 
 const showAllColumns = filters.columns === 'All';
 
-const infoCols = showAllColumns
-    ? [
-        'Created By',
-        'My Family Group',
-        'Visible To',
-        'Favourite Members'
-      ]
-    : ['Visible To'];
+const infoCols = isOther
+    ? ['Created By']
+    : showAllColumns
+        ? [
+            'Created By',
+            'My Family Group',
+            'Visible To',
+            'Favourite Members'
+          ]
+        : ['Visible To'];
 const detailCols=[
     'Title','Memory Type','Category','Place'
 ];
@@ -5271,7 +5275,7 @@ const cols=[
     ...mediaColumns.map(m=>m.head),
     ...(showDescription ? ['Description'] : []),
     'Priority',
-    ...(showAllColumns ? ['Sensitive'] : [])
+...(showAllColumns && !isOther ? ['Sensitive'] : [])
 ];
 const h=`<thead><tr>${cols.map(v=>
     th(v, v==='Photos'?'width="165"':'')
@@ -5298,8 +5302,7 @@ const favouriteMemberNames = favouriteDetails
     .flatMap(item =>
         Array.isArray(item.members)
             ? item.members.map(member =>
-                String(member.memberName || '').trim()
-            )
+String(member.name || member.memberName || '').trim()            )
             : []
     )
     .filter(name => name !== '')
@@ -5309,8 +5312,9 @@ const favouriteMemberNames = favouriteDetails
     shareKind === 'group' ? 'My Groups' :
     shareKind === 'favourites' ? (favouriteListNames || 'My Favourites') :
     shareKind === 'custom' ? 'Custom' : 'Private';
-const createdByText = String(x.createdByName || x.createdBy || '').trim();
-
+const createdByText = isOther
+    ? String(x.createdBy || '').trim()
+    : String(x.createdByName || x.createdBy || '').trim();
 const createdByCell = createdByText.toLowerCase() === 'my self'
     ? esc(createdByText)
     : `<span style="color:#7b2cbf;font-weight:600;">${esc(createdByText)}</span>`;
@@ -5363,17 +5367,25 @@ const vals = [
     dateLabel
 ];
 
-if (showAllColumns) {
-    vals.push(
-        createdByCell,
-        esc(x.familyGroupNames || '')
-    );
-}
+if (isOther) {
 
-vals.push(esc(visibleLabel));
+    vals.push(createdByCell);
 
-if (showAllColumns) {
-    vals.push(esc(favouriteMemberNames));
+} else {
+
+    if (showAllColumns) {
+        vals.push(
+            createdByCell,
+            esc(x.familyGroupNames || '')
+        );
+    }
+
+    vals.push(esc(visibleLabel));
+
+    if (showAllColumns) {
+        vals.push(esc(favouriteMemberNames));
+    }
+
 }
 
 vals.push(
@@ -5392,8 +5404,8 @@ if (showDescription) {
 
 vals.push(esc(x.priority || 'Low'));
 
-if (showAllColumns) {
-    vals.push(
+if (showAllColumns && !isOther) {
+   vals.push(
         String(x.isSensitive || '').toLowerCase() === 'true'
             ? 'Yes'
             : 'No'
@@ -5485,8 +5497,31 @@ if (rows.length) {
     `;
 }
 
-output = table(h, finalBody);
-        }
+return table(h, finalBody);
+};
+
+const myRows = rows.filter(x => x._owned);
+const otherRows = rows.filter(x => !x._owned);
+
+const sectionHeading = title => `
+    <h3 style="
+        color:#2d5274;
+        text-align:center;
+        margin:18px 0 8px;
+        font-size:16px;
+        font-weight:600;
+    ">${title}</h3>
+`;
+
+output =
+    sectionHeading('My Memories') +
+    renderMemorySection(myRows, false);
+
+if (otherRows.length) {
+    output +=
+        sectionHeading('Other Memories') +
+        renderMemorySection(otherRows, true);
+}        }
         window.memoryReportData={filters,rows};
 let periodLabel = period.value;
 
