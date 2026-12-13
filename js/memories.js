@@ -3934,9 +3934,19 @@ const clearMemoryDescriptionBtn =
     document.getElementById('clearMemoryDescription');
 
 function updateMemoryDescriptionClearButton() {
-    clearMemoryDescriptionBtn.style.display =
-        memoryDescription.value.trim().length > 0 ? 'inline-flex' : 'none';
+    clearMemoryDescriptionBtn.style.setProperty(
+        'display',
+        memoryDescription.value.trim().length > 0
+            ? 'inline-flex'
+            : 'none',
+        'important'
+    );
 }
+
+document.getElementById('memoryForm')
+    .addEventListener('reset', () => {
+        setTimeout(updateMemoryDescriptionClearButton, 0);
+    });
 
 memoryDescription.addEventListener('input', () => {
     updateMemoryDescriptionClearButton();
@@ -4794,16 +4804,7 @@ function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMo
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
             <div class="expense-field" id="memRptDescriptionField"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Enter any part of Description"></div>
            
-<div class="memory-check-field" id="memRptMediaField">
-    <label class="expense-label">Media Type</label>
-    <div class="memory-check-row">
-      <label><input type="checkbox" name="memRptMedia" value="Photos" checked>Photos</label>
-      <label><input type="checkbox" name="memRptMedia" value="Videos">Videos</label>
-      <label><input type="checkbox" name="memRptMedia" value="Voice Msg">Voice</label>
-      <label><input type="checkbox" name="memRptMedia" value="Text Msg">Text Msg</label>
-      <label><input type="checkbox" name="memRptMedia" value="All">All</label>
-    </div>
-</div>
+
             <div class="memory-report-bottom-row">
               <div class="expense-field" id="memRptVisibleField">
                 <label class="expense-label" for="memRptVisibleTo">Visible To</label>
@@ -5061,8 +5062,14 @@ mediaChecks.forEach(cb => {
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
       if(customSearch&&from&&to&&from>to){showMessage('From Date cannot be later than To Date.','warning',3000);return;}
-      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,mediaTypes:Array.from(document.querySelectorAll('input[name="memRptMedia"]:checked')).map(cb=>cb.value),myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,visibleTo:$('memRptVisibleTo').value,description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
-      const status=$('memRptStatus'),resultBox=$('memRptResults'),run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
+      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,
+                     periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',
+                     title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,
+mediaTypes:['All'],
+                     myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,visibleTo:$('memRptVisibleTo').value,
+                     description:$('memRptDescription').value.trim(),columns:$('memRptColumns').value,customSearch};
+      const status=$('memRptStatus'),resultBox=$('memRptResults'),
+         run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
       try{
         const api='https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
         const params=new URLSearchParams({action:'getMemoryReports',sessionToken:token});
@@ -5414,8 +5421,16 @@ if (isOther) {
     if (showAllColumns) {
         vals.push(
             createdByCell,
-            esc(x.familyGroupNames || '')
-        );
+esc(
+    [...new Set(
+        String(x.familyGroupNames || '')
+            .split(',')
+            .map(name => name
+                .replace(/\s*-\s*Trusted Members$/i, '')
+                .trim())
+            .filter(Boolean)
+    )].join(', ')
+)        );
     }
 
     vals.push(esc(visibleLabel));
