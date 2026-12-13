@@ -5319,18 +5319,20 @@ const favouriteMemberNames = shareKind === 'group'
 
             if (isTrusted) {
                 return members.map(member => {
-                    const groupName = String(
-                        member.familyName || ''
-                    ).trim();
 
-                    if (!groupName) {
-                        return 'Trusted Members';
-                    }
+    const groupName = String(
+        member.familyName || ''
+    )
+        .replace(/\s*-\s*Trusted Members$/i, '')
+        .trim();
 
-                    return /trusted members$/i.test(groupName)
-                        ? groupName
-                        : groupName + ' - Trusted Members';
-                });
+    if (!groupName) {
+        return 'Trusted Members';
+    }
+
+    return groupName + ' - Trusted Members';
+
+});
             }
 
             return members.map(member =>
