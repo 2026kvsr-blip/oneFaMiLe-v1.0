@@ -5895,8 +5895,7 @@ exportContent.querySelectorAll('table')
         const pdfContent = document.createElement('div');
 
         pdfContent.style.cssText =
-'width:100%;max-width:100%;height:auto;min-height:0;overflow:visible;box-sizing:border-box;padding:8px;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';
-        pdfContent.innerHTML = `
+'position:relative!important;left:0!important;top:0!important;transform:none!important;margin:0!important;width:281mm!important;min-width:281mm!important;max-width:281mm!important;height:auto;overflow:visible;box-sizing:border-box;padding:0;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';        pdfContent.innerHTML = `
             <h2 style="text-align:center;font-size:16px;">
                 ${esc(heading)}
             </h2>
@@ -5907,8 +5906,7 @@ exportContent.querySelectorAll('table')
             .forEach(table => {
 
                 table.style.cssText =
-'width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;border-collapse:collapse;table-layout:fixed!important;font-size:9px;box-sizing:border-box;overflow:visible!important;';
-            });
+'position:static!important;transform:none!important;margin:0 auto!important;left:auto!important;right:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;border-collapse:collapse;table-layout:fixed!important;font-size:9px;box-sizing:border-box;';            });
 
         pdfContent.querySelectorAll('th, td')
             .forEach(cell => {
@@ -5937,16 +5935,13 @@ exportContent.querySelectorAll('table')
                     type: 'jpeg',
                     quality: 0.98
                 },
-                html2canvas: {
+               html2canvas: {
     scale: 2,
     backgroundColor: '#ffffff',
     scrollX: 0,
     scrollY: 0,
-    windowWidth: 1062,
-    windowHeight: Math.max(
-        800,
-        pdfContent.scrollHeight
-    )
+    x: 0,
+    y: 0
 },
                 jsPDF: {
                     unit: 'mm',
