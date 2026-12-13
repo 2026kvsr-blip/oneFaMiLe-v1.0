@@ -1194,20 +1194,25 @@ function showScreen(page){
 
 }
     page.classList.remove("hidden");
-   const appTitle =
-document.getElementById("appTitle");
+      const appTitle =
+        document.getElementById("appTitle");
 
-if(page === welcomePage){
+    const brandName =
+        document.getElementById("headerBrandName");
 
-    appTitle.textContent = "Welcome to oneFaMiLe";
-    appTitle.style.fontSize = "20px";
+    if(page === welcomePage){
 
-}else{
+        brandName.textContent = "Welcome to oneFaMiLe";
+        appTitle.style.fontSize = "20px";
 
-    appTitle.textContent = "oneFaMiLe";
-    appTitle.style.fontSize = "24px";
+    }else{
 
-}
+        brandName.textContent = "oneFaMiLe";
+        appTitle.style.fontSize = "24px";
+
+    }
+
+    updateSideMenuUser();
     window.scrollTo(0,0);
 
 }
@@ -7134,20 +7139,42 @@ if(dob){
     });
 }
 function updateSideMenuUser(){
-    const greeting = document.getElementById("menuGreeting");
-    const userName = document.getElementById("menuUserName");
-    if(!greeting || !userName) return;
-    const user = JSON.parse(sessionStorage.getItem("user"));
-    if(!user){
-        greeting.textContent = "";
-        userName.textContent = "";
-        return;
+
+    const greeting =
+        document.getElementById("menuGreeting");
+
+    const userName =
+        document.getElementById("menuUserName");
+
+    const headerName =
+        document.getElementById("headerProfileName");
+
+    const user =
+        JSON.parse(sessionStorage.getItem("user"));
+
+    const fullName = user
+        ? `${user.surName || ""} ${user.middleName || ""} ${user.lastName || ""}`
+            .replace(/\s+/g, " ")
+            .trim()
+        : "";
+
+    if(headerName){
+
+        headerName.textContent = fullName;
+
+        headerName.style.display =
+            fullName ? "block" : "none";
+
     }
-    greeting.textContent = "Hi";
-    userName.textContent =
-        `${user.surName} ${user.middleName} ${user.lastName}`
-        .replace(/\s+/g," ")
-        .trim();
+
+    if(greeting){
+        greeting.textContent = user ? "Hi" : "";
+    }
+
+    if(userName){
+        userName.textContent = fullName;
+    }
+
 }
 
 function formatDateForProfile(dateValue){
@@ -9187,7 +9214,7 @@ if(editProfilePhotoChanged){
             "user",
             JSON.stringify(user)
         );
-
+        updateSideMenuUser();
 
        // ================================
 // SUCCESS
@@ -10829,7 +10856,7 @@ user.place =
             JSON.stringify(user)
         );
 
-
+        updateSideMenuUser();
         // =====================================
         // REMOVE PENDING PROFILE DATA
         // =====================================
