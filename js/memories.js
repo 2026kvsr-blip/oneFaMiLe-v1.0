@@ -5624,20 +5624,20 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
     z-index:999999!important;
 ">
 
-        <button type="button" data-export="pdf"
-    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;border-bottom:1px solid #d8e3f4!important;cursor:pointer;">
+       <a href="#" data-export="pdf"
+   style="display:block;padding:8px;text-align:center;color:#2d5274;text-decoration:none;font-size:14px;cursor:pointer;">
     PDF
-</button>
+</a>
 
-<button type="button" data-export="word"
-    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;border-bottom:1px solid #d8e3f4!important;cursor:pointer;">
+<a href="#" data-export="word"
+   style="display:block;padding:8px;text-align:center;color:#2d5274;text-decoration:none;font-size:14px;cursor:pointer;">
     Word
-</button>
+</a>
 
-<button type="button" data-export="excel"
-    style="display:block!important;width:100%!important;padding:9px!important;background:#fff!important;color:#2d5274!important;border:0!important;cursor:pointer;">
+<a href="#" data-export="excel"
+   style="display:block;padding:8px;text-align:center;color:#2d5274;text-decoration:none;font-size:14px;cursor:pointer;">
     Excel
-</button>
+</a>
 
     </div>
 
@@ -5702,8 +5702,7 @@ memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
-       const exportMemoryReport = format => {
-
+const exportMemoryReport = async format => {
     try {
 
         const heading = document.querySelector(
@@ -5866,26 +5865,109 @@ exportContent.querySelectorAll('table')
 
         if (format === 'pdf') {
 
-            const printWindow = window.open('', '_blank');
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = 'Downloading...';
 
-            if (!printWindow) {
-                throw new Error(
-                    'Please allow popups to save PDF.'
-                );
-            }
+    try {
 
-            printWindow.document.open();
-            printWindow.document.write(html);
-            printWindow.document.close();
+        if (!window.html2pdf) {
 
-            printWindow.focus();
+            await new Promise((resolve, reject) => {
 
-            setTimeout(() => {
-                printWindow.print();
-            }, 500);
+                const script = document.createElement('script');
 
-            return;
+                script.src =
+                    'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
+
+                script.onload = resolve;
+
+                script.onerror = () => {
+                    script.remove();
+                    reject(new Error('PDF library loading failed.'));
+                };
+
+                document.head.appendChild(script);
+
+            });
+
         }
+
+        const pdfContent = document.createElement('div');
+
+        pdfContent.style.cssText =
+            'width:100%;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';
+
+        pdfContent.innerHTML = `
+            <h2 style="text-align:center;font-size:16px;">
+                ${esc(heading)}
+            </h2>
+            ${exportContent.innerHTML}
+        `;
+
+        pdfContent.querySelectorAll('table')
+            .forEach(table => {
+
+                table.style.cssText =
+                    'width:100%;min-width:0;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;';
+
+            });
+
+        pdfContent.querySelectorAll('th, td')
+            .forEach(cell => {
+
+                cell.style.cssText =
+                    'border:1px solid #888;padding:4px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;';
+
+                if (cell.tagName === 'TH') {
+                    cell.style.background = '#e5f0fb';
+                }
+
+            });
+
+        pdfContent.querySelectorAll('h3')
+            .forEach(title => {
+
+                title.style.textAlign = 'center';
+                title.style.fontSize = '13px';
+
+            });
+
+        await window.html2pdf()
+            .set({
+                margin: 8,
+                filename: 'oneFaMiLe_Memories_Report.pdf',
+                image: {
+                    type: 'jpeg',
+                    quality: 0.98
+                },
+                html2canvas: {
+                    scale: 2,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: 'landscape'
+                },
+                pagebreak: {
+                    mode: ['css', 'legacy'],
+                    avoid: ['tr']
+                },
+                enableLinks: true
+            })
+            .from(pdfContent)
+            .save();
+
+    } finally {
+
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = 'Download ▾';
+
+    }
+
+    return;
+
+}
 
         const isWord = format === 'word';
 
@@ -5947,7 +6029,7 @@ if (downloadBtn && downloadMenu) {
         .forEach(btn => {
 
             btn.onclick = event => {
-
+event.preventDefault();
                 event.stopPropagation();
 
                 downloadMenu.style.display = 'none';
