@@ -4,7 +4,7 @@ Part 1A.3
 ===================================== */
 
 /* WELCOME SCREEN */
-const API_URL ="https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
+const API_URL ="https://script.google.com/macros/s/AKfycby4Z2Ee53zu8WudP2kpp1lFNFYWVkdNoKbcovxMLjoP/dev";
 // ============================================
 // CORS-SAFE API REQUEST USING HIDDEN IFRAME
 // ============================================
