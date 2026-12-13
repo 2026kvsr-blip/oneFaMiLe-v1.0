@@ -5895,8 +5895,7 @@ exportContent.querySelectorAll('table')
         const pdfContent = document.createElement('div');
 
         pdfContent.style.cssText =
-            'width:100%;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';
-
+'width:100%;max-width:100%;height:auto;min-height:0;overflow:visible;box-sizing:border-box;padding:8px;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:10px;';
         pdfContent.innerHTML = `
             <h2 style="text-align:center;font-size:16px;">
                 ${esc(heading)}
@@ -5908,16 +5907,14 @@ exportContent.querySelectorAll('table')
             .forEach(table => {
 
                 table.style.cssText =
-                    'width:100%;min-width:0;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;';
-
+'width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;border-collapse:collapse;table-layout:fixed!important;font-size:9px;box-sizing:border-box;overflow:visible!important;';
             });
 
         pdfContent.querySelectorAll('th, td')
             .forEach(cell => {
 
                 cell.style.cssText =
-                    'border:1px solid #888;padding:4px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;';
-
+'border:1px solid #888;padding:3px;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;min-width:0!important;max-width:none!important;width:auto!important;height:auto!important;overflow:visible!important;box-sizing:border-box;';
                 if (cell.tagName === 'TH') {
                     cell.style.background = '#e5f0fb';
                 }
@@ -5941,9 +5938,16 @@ exportContent.querySelectorAll('table')
                     quality: 0.98
                 },
                 html2canvas: {
-                    scale: 2,
-                    backgroundColor: '#ffffff'
-                },
+    scale: 2,
+    backgroundColor: '#ffffff',
+    scrollX: 0,
+    scrollY: 0,
+    windowWidth: 1062,
+    windowHeight: Math.max(
+        800,
+        pdfContent.scrollHeight
+    )
+},
                 jsPDF: {
                     unit: 'mm',
                     format: 'a4',
