@@ -1566,7 +1566,7 @@ function renderTrustedSection(title, sectionMembers) {
 }
 
 renderTrustedSection(
-    'Imported from Family Group',
+    'Members from Family Group',
     importedMembers
 );
 
