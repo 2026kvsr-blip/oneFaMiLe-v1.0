@@ -4747,8 +4747,8 @@ function memoryReportsStyleOnce() {
 }
 .memory-report-view .expense-report-actions>.expense-download-wrap,.memory-report-view .expense-report-actions>button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
       .memory-report-view .expense-report-actions>.expense-download-wrap>button{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
-      .memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{height:42px!important;padding:8px 4px!important;border:1.5px solid #2477c8!important;border-radius:8px!important;background:transparent!important;background-color:transparent!important;color:#2477c8!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap!important}
-      @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
+      .memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportReset,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{height:42px!important;padding:8px 4px!important;border:1.5px solid #2477c8!important;border-radius:8px!important;background:transparent!important;background-color:transparent!important;color:#2477c8!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap!important}
+      @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportReset,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
     .memory-report-page .memory-custom-grid #memRptFromField {
@@ -5687,6 +5687,9 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
     </div>
 
 </div>
+<button type="button"
+    id="memoryReportReset"
+    class="expense-secondary">Reset</button>
               <button type="button" id="memoryReportBack" class="expense-secondary">← Back</button>
               <button type="button" id="memoryReportHome" class="expense-secondary">⌂ Home</button>
             </div>
@@ -6226,6 +6229,20 @@ event.preventDefault();
 
     });
 
+}
+         const reportReset =
+    document.getElementById('memoryReportReset');
+
+if (reportReset) {
+    reportReset.onclick = () => {
+
+        memoryReportsFilterPageNew(
+            backFunction,
+            customSearch,
+            accessMode
+        );
+
+    };
 }
         const reportBack=document.getElementById('memoryReportBack');
         if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
