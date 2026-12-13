@@ -1021,7 +1021,34 @@ if(manageTrustedMembersBtn){
 
    manageTrustedMembersBtn.onclick =
     window.openTrustedMembersPage = function(){
+const currentFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
 
+const loggedUser = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+const sessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if (!sessionToken || !loggedUser?.userId) {
+    alert("Please login again.");
+    return;
+}
+
+if (!currentFamily?.familyId) {
+    alert("Family not found.");
+    return;
+}
+
+if (
+    String(currentFamily.ownerUserId || "").trim() !==
+    String(loggedUser.userId || "").trim()
+) {
+    alert("Only the family owner can manage Trusted Members.");
+    return;
+}
             showPage(
                 pageTitle(
                     "Trusted Members",
