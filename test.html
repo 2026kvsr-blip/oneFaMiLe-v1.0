@@ -1,1 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
 
+  
+                <link rel="icon" href="images/favicon.ico">
+
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+</script>
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+</script>
+  
+  <head>
+     
+ 
+    <meta charset="UTF-8">
+
+       <meta
+name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<title>oneFaMiLe</title>
+
+<link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/family.css">
+<link rel="stylesheet" href="css/expense.css">
+<link rel="stylesheet" href="css/memories.css">
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+</head>
+
+  <!-- COMMON LOADER -->
+<div id="appLoader" class="hidden">
+
+    <div class="loader-box">
+
+        <div class="loader-spinner"></div>
+
+        <div id="loaderText">
+            Loading...
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     COMMON MESSAGE
+===================================== -->
+
+<div id="appMessage" class="hidden">
+
+    <span id="appMessageText"></span>
+
+</div>
+    
+   <body>
+     <div id="commonFormTest"></div>
+    
+
+  
+<!-- TOP BAR -->
+
+<header class="topbar">
+
+    <div id="menuBtn" class="menu-btn">
+
+        <i class="fa-solid fa-bars"></i>
+
+    </div>
+
+    <div id="appTitle" class="app-title">
+
+        oneFaMiLe
+
+    </div>
+
+</header>
+       <!-- SIDE MENU -->
+
+<div id="sideMenu" class="side-menu">
+
+<div class="menu-header">
+
+<span>oneFaMiLe</span>
+
+<button id="closeMenuBtn">✖</button>
+
+</div>
+
+<div class="menu-user">
+    <span id="menuGreeting"></span>
+    <span id="menuUserName"></span>
+</div>
+
+   
+<button id="profileMenuBtn">👤 My Profile</button>
+
+<button id="settingsMenuBtn">⚙️ Settings</button>
+<button id="trustedMembersMenuBtn">👥 Trusted Members</button>
+<button id="aboutMenuBtn">ℹ️ About</button>
+
+<button id="logoutMenuBtn">🚪 Logout</button>
+
+</div>
+
+<div id="menuOverlay" class="menu-overlay"></div>
+
+
+<!-- WELCOME SCREEN -->
+
+<section id="welcomePage">
+
+<div class="welcome-box">
+
+    <div class="welcome-title-bar">
+
+        <div class="language">
+
+            <select id="languageSelect">
+
+                <option>English</option>
+                <option>తెలుగు</option>
+                <option>हिन्दी</option>
+                <option>ಕನ್ನಡ</option>
+                <option>தமிழ்</option>
+                <option>മലയാളം</option>
+
+            </select>
+
+        </div>
+
+    </div><p id="welcomeSlogan">
+
+oneFaMiLe
+<br>
+one Structure
+<br>
+one Code
+
+</p>
+
+<div id="welcomeContent">
+
+<div id="welcomeAbout">
+
+</div>
+
+</div>
+
+</div>
+
+<div class="auth-buttons">
+
+<button id="loginBtn">
+
+Login
+
+</button>
+
+
+<button id="signupBtn">
+
+SignUp
+
+</button>
+
+</div>
+
+</section>
+
+
+
+<!-- LOGIN SCREEN -->
+
+<section
+
+id="loginPage"
+
+class="hidden">
+
+<h3>
+
+Login
+</h3>
+
+<input
+id="loginId"
+type="text"
+style="font-size:18px;"
+maxlength="30"
+placeholder="Mobile / Email / UserID">
+<div class="password-box">
+    <input
+    type="password"
+    id="loginPassCode"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="Enter Pass Code">
+    <span id="toggleLoginPass" class="eye-icon">
+    <i class="fa-solid fa-eye"></i>
+</span>
+</div>
+<div id="loginLockArea">
+
+    <div
+id="loginLockMsg"
+class="hidden otp-limit">
+
+</div>
+</div>
+
+  
+<button id="loginSubmitBtn">
+Login
+</button>
+<div class="forgot-password">
+    <a href="#" id="forgotPassCodeBtn">Forgot Pass Code?</a>
+</div>
+
+<button
+
+id="backLoginBtn">
+
+← Back
+
+</button>
+
+</section>
+
+
+
+
+<!-- OTP SCREEN -->
+
+<section
+
+id="otpPage"
+
+class="hidden">
+
+<h3 id="otpPageHeading">
+Verify OTP
+</h3>
+
+
+<input
+type="tel"
+id="forgotOTP"
+inputmode="numeric"
+maxlength="6"
+placeholder="Enter OTP">
+
+  <!-- OTP TIMER -->
+<div id="otpTimer" class="otp-timer">
+00:30
+</div>
+
+
+<button
+
+id="verifyOTPBtn">
+
+Verify OTP
+
+</button>
+<button
+id="resendForgotOTPBtn"
+class="hidden">
+
+Resend OTP
+
+</button>
+
+<button
+
+id="backOTPBtn">
+
+← Back
+
+</button>
+
+</section>
+
+<!-- SIGNUP -->
+<section
+id="signupPage"
+class="hidden">
+
+<h3>
+
+Sign Up
+
+</h3>
+
+<input
+type="text"
+id="loginUserName"
+  maxlength="20"
+placeholder="Login User Name">
+
+<input
+type="text"
+id="surName"
+  maxlength="30"
+
+placeholder="Surname">
+
+<input
+id="middleName"
+type="text"
+maxlength="30"
+placeholder="Middle Name (Optional)">
+  
+<input
+type="text"
+id="lastName"
+  maxlength="30"
+
+placeholder="Last Name">
+
+<input
+type="email"
+id="emailId"
+placeholder="Email ID">
+
+<input
+type="tel"
+id="mobileNo"
+placeholder="Mobile Number">
+<label>Gender</label>
+<select id="gender">
+    <option value="">Select Gender</option>
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+</select>
+
+<label>Date of Birth</label>
+<input type="date" id="dateOfBirth">
+
+<label>Place</label>
+<input
+type="text"
+id="place"
+maxlength="50"
+placeholder="Place">
+
+<label>State</label>
+<input
+type="text"
+id="state"
+maxlength="50"
+placeholder="State">
+
+<label>Country</label>
+<input
+type="text"
+id="country"
+maxlength="50"
+placeholder="Country">
+  
+<button
+    type="button"
+    id="signupOTPBtn">
+    Send OTP
+</button>
+  <button
+id="backSignupBtn">
+
+← Back
+
+</button>
+</section>
+
+<!-- FORGOT PASS CODE -->
+
+<section
+id="forgotPassCodePage"
+class="hidden">
+
+<h3>
+Forgot Pass Code
+</h3>
+
+<input
+type="tel"
+id="forgotMobileNo"
+maxlength="10"
+inputmode="numeric"    
+placeholder="Enter Mobile Number">
+<div id="forgotLockArea">
+
+    <div
+    id="forgotLockMsg"
+    class="hidden otp-limit">
+
+    </div>
+
+</div>
+<button
+id="sendForgotOTPBtn">
+Send OTP
+</button>
+
+<button
+id="backForgotBtn">
+← Back
+</button>
+
+</section>
+        
+     <!-- SIGNUP OTP -->
+
+<section
+id="signupOTPPage"
+class="hidden">
+
+<h3>
+
+Verify OTP
+
+</h3>
+
+
+<input
+type="tel"
+id="registerOTP"
+inputmode="numeric"
+maxlength="6"
+placeholder="Enter OTP">
+
+
+<div id="signupOtpArea">
+
+    <div
+        id="signupOtpTimer"
+        class="otp-timer">
+        00:30
+    </div>
+
+    <div
+id="resendSignupOTPBtn"
+class="hidden otp-link">
+
+Didn't receive OTP?
+
+<br>
+
+<i class="fa-solid fa-rotate-right"></i>
+
+<span>Resend OTP</span>
+
+</div>
+  <div
+id="otpSendingMsg"
+class="hidden otp-sending">
+
+    <i class="fa-solid fa-spinner fa-spin"></i>
+
+    Sending OTP...
+
+</div>   
+  
+ <div
+id="otpLimitMsg"
+class="hidden otp-limit">
+
+Maximum resend limit reached.
+
+<br><br>
+
+Try again in
+
+<span id="cooldownTimer">
+01:00
+</span>
+
+</div>
+
+</div>
+<div
+id="signupPassCodeBox"
+class="password-box">
+    <input
+        id="sensitivePassCode"
+        maxlength="6"
+        type="password"
+        inputmode="numeric"
+
+        placeholder="Enter Pass Code">
+
+    <span id="toggleSensitivePassCode" class="eye-icon">
+    <i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+<div
+id="signupConfirmPassCodeBox"
+class="password-box">
+
+    <input
+        id="registerConfirmPassCode"
+        maxlength="6"
+        type="password"
+        inputmode="numeric"
+
+        placeholder="Confirm Pass Code">
+
+    <span id="toggleRegisterConfirmPassCode" class="eye-icon">
+    <i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+<button
+id="registerBtn">
+
+Register
+
+</button>
+
+  
+<button
+id="backSignupOTPBtn">
+
+← Back
+
+</button>
+
+</section>
+
+<!-- RESET PASS CODE -->
+
+<section
+id="resetPassCodePage"
+class="hidden">
+
+<h3>
+
+Reset Pass Code
+
+</h3>
+
+<div class="password-box">
+
+<input
+type="password"
+id="newPassCode"
+maxlength="6"
+placeholder="Enter New Pass Code">
+
+<span id="toggleNewPassCode"
+class="eye-icon">
+    <i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+
+<div class="password-box">
+
+<input
+type="password"
+id="confirmNewPassCode"
+maxlength="6"
+placeholder="Confirm New Pass Code">
+
+<span id="toggleConfirmNewPassCode"
+class="eye-icon">
+    <i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+
+<button
+id="saveNewPassCodeBtn">
+
+Save Pass Code
+
+</button>
+
+<button
+id="backResetPassCodeBtn">
+
+← Back
+
+</button>
+
+</section>
+
+ 
+<!-- CHANGE PASS CODE -->
+
+<section
+id="changePasswordPage"
+class="hidden">
+<div class="change-password-container">
+
+<h2>
+Change Pass Code
+</h2>
+
+<div class="password-box">
+
+<input
+type="password"
+id="oldPassCode"
+maxlength="6"
+placeholder="Enter Old Pass Code">
+
+<span id="toggleOldPassCode"
+class="eye-icon">
+<i class="fa-solid fa-eye"></i>
+</span>
+
+</div> 
+
+<div class="password-box">
+
+<input
+type="password"
+id="changeNewPassCode"
+maxlength="6"
+placeholder="Enter New Pass Code">
+
+<span id="toggleChangeNewPassCode"
+class="eye-icon">
+<i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+
+<div class="password-box">
+
+<input
+type="password"
+id="changeConfirmPassCode"
+maxlength="6"
+placeholder="Confirm New Pass Code">
+
+<span id="toggleChangeConfirmPassCode"
+class="eye-icon">
+<i class="fa-solid fa-eye"></i>
+</span>
+
+</div>
+
+<div class="change-password-buttons">
+
+    <button id="changePasswordBtn">
+        Change Pass Code
+    </button>
+
+    <button id="backChangePasswordBtn">
+        ← Back
+    </button>
+
+</div>
+
+      </div>
+
+</section>  
+
+<!-- SETTINGS PAGE -->
+
+<section id="settingsPage" class="hidden">
+
+<h3>
+
+⚙️ Settings
+
+</h3>
+
+<button id="languageSettingsBtn" class="settings-btn">
+
+    <span>
+        🌐 Language
+    </span>
+
+    <div class="settings-right">
+
+        <span id="currentLanguageText">
+            English
+        </span>
+
+        <span class="arrow">
+            >
+        </span>
+
+    </div>
+
+</button>
+       <button id="changePassSettingsBtn" class="settings-btn">
+
+    <span>
+        🔒 Change Pass Code
+    </span>
+
+    <span class="arrow">
+        >
+    </span>
+
+</button>
+
+<button id="backupSettingsBtn" class="settings-btn">
+
+    <span>
+        💾 Backup
+    </span>
+
+    <span class="arrow">
+        >
+    </span>
+
+</button>
+
+<button id="restoreSettingsBtn" class="settings-btn">
+
+    <span>
+        📥 Restore
+    </span>
+
+    <span class="arrow">
+        >
+    </span>
+
+</button>
+
+<button id="aboutSettingsBtn" class="settings-btn">
+
+    <span>
+        ℹ️ About
+    </span>
+
+    <span class="arrow">
+        >
+    </span>
+
+</button>
+       <div class="settings-back">
+
+    <button id="backSettingsBtn" class="back-btn">
+
+        ← Back
+
+    </button>
+
+</div>
+</section>
+     <!-- MY PROFILE PAGE -->
+
+<section id="profilePage" class="hidden">
+
+    <h3>
+        👤 My Profile
+    </h3>
+
+    <div class="profile-box">
+
+        <div class="profile-row">
+            <span>Login User Name</span>
+            <strong id="profileLoginUserName">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Name</span>
+            <strong id="profileName">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Mobile Number</span>
+            <strong id="profileMobile">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Email</span>
+            <strong id="profileEmail">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Gender</span>
+            <strong id="profileGender">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Date of Birth</span>
+            <strong id="profileDOB">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Place</span>
+            <strong id="profilePlace">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>State</span>
+            <strong id="profileState">-</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Country</span>
+            <strong id="profileCountry">-</strong>
+        </div>
+
+    </div>
+
+    <div align="center">
+<button
+    id="editProfileBtn"
+    class="grid-btn">
+
+    ✏️ Edit Profile
+
+</button>
+        <button
+            id="profileBackBtn"
+            class="back-btn">
+
+            ← Back
+
+        </button>
+
+    </div>
+
+</section>
+<!-- BACKUP PAGE -->
+
+<section id="backupPage" class="hidden">
+
+<h3>💾 Backup</h3>
+
+<div class="settings-card">
+
+    <div class="backup-title">
+
+        Last Backup
+
+    </div>
+
+    <div id="lastBackupText">
+
+        Never
+
+    </div>
+
+</div>
+
+<button id="createBackupBtn" class="settings-btn">
+
+    <span>☁️ Create Backup</span>
+
+    <span class="arrow">></span>
+
+</button>
+
+<button id="exportBackupBtn" class="settings-btn">
+
+    <span>📤 Export Backup</span>
+
+    <span class="arrow">></span>
+
+</button>
+
+<button id="backBackupBtn" class="settings-btn back-settings-btn">
+
+    <span>← Back</span>
+
+</button>
+
+</section>
+<!-- RESTORE PAGE -->
+
+<section id="restorePage" class="hidden">
+
+<h3>
+
+📥 Restore
+
+</h3>
+
+<div class="settings-card">
+
+    <div class="backup-title">
+
+        Select Backup File
+
+    </div>
+
+    <input
+        type="file"
+        id="restoreFile"
+        accept=".json">
+
+</div>
+
+<button id="restoreBackupBtn" class="settings-btn">
+
+    <span>📥 Restore Backup</span>
+
+    <span class="arrow">></span>
+
+</button>
+
+<button id="backRestoreBtn"
+class="settings-btn back-settings-btn">
+
+    <span>← Back</span>
+
+</button>
+
+</section>
+          
+          
+<!-- LANGUAGE PAGE -->
+
+<section id="languagePage" class="hidden">
+
+<h3>
+
+🌐 Language
+
+</h3>
+
+<button class="language-item" data-lang="English">English</button>
+
+<button class="language-item" data-lang="తెలుగు">తెలుగు</button>
+
+<button class="language-item" data-lang="हिन्दी">हिन्दी</button>
+
+<button class="language-item" data-lang="ಕನ್ನಡ">ಕನ್ನಡ</button>
+
+<button class="language-item" data-lang="தமிழ்">தமிழ்</button>
+
+<button class="language-item" data-lang="മലയാളം">മലയാളം</button>
+
+<div class="settings-back">
+
+<button id="backLanguageBtn" class="back-btn">
+
+← Back
+
+</button>
+
+</div>
+
+</section>
+
+
+          
+<!-- DASHBOARD -->
+
+<section
+
+id="dashboard"
+
+class="hidden">
+
+
+<div
+
+id="topContainer"
+
+class="top-container">
+
+<button id="expensesBtn">
+
+<img
+src="images/navigation/Expenses.png"
+data-normal="images/navigation/Expenses.png"
+data-active="images/navigation/expenses-active.png"
+class="nav-icon">
+
+<span>Expenses</span>
+
+</button>
+
+
+<button id="activitiesBtn">
+
+<img
+src="images/navigation/Activities.png"
+data-normal="images/navigation/Activities.png"
+data-active="images/navigation/activities-active.png"
+
+  
+class="nav-icon">
+
+<span>
+
+Activities
+
+</span>
+
+</button>
+
+
+<button id="loansBtn">
+
+<img
+src="images/navigation/Loans.png"
+data-normal="images/navigation/Loans.png"
+data-active="images/navigation/loans-active.png"
+  
+class="nav-icon">
+
+<span>
+
+Loans
+
+</span>
+
+</button>
+
+
+<button id="incomeBtn">
+
+<img
+src="images/navigation/Income.png"
+data-normal="images/navigation/Income.png"
+data-active="images/navigation/income-active.png"
+  
+class="nav-icon">
+
+<span>
+
+Income
+
+</span>
+
+</button>
+
+
+<button id="healthBtn">
+
+<img
+src="images/navigation/Health.png"
+data-normal="images/navigation/Health.png"
+data-active="images/navigation/health-active.png"  
+class="nav-icon">
+
+<span>
+
+Health
+
+</span>
+
+</button>
+
+</div>
+
+
+<div id="homeContent">
+
+<div class="welcome-box">
+<h2 id="homeWelcomeHeading">
+    Welcome to oneFaMiLe
+</h2>
+<p id="homeWelcomeSlogan"></p>
+
+<div id="homeWelcomeContent">
+
+<div id="homeWelcomeAbout"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="bottom-container">
+
+<button
+id="homeBtn">
+
+<img
+src="images/navigation/Home.png"
+ data-normal="images/navigation/Home.png"
+data-active="images/navigation/home-active.png" 
+class="nav-icon">
+
+<span>
+
+Home
+
+</span>
+
+</button>
+
+
+<button
+id="familyBtn">
+
+<img
+src="images/navigation/Family.png"
+ data-normal="images/navigation/Family.png"
+data-active="images/navigation/family-active.png" 
+class="nav-icon">
+
+<span>
+
+Family
+
+</span>
+
+</button>
+
+
+<button
+id="memoriesBtn">
+
+<img
+src="images/navigation/Memories.png"
+data-normal="images/navigation/Memories.png"
+data-active="images/navigation/memories-active.png"
+  
+class="nav-icon">
+
+<span>
+
+Memories
+
+</span>
+
+</button>
+
+<button
+id="chartsBtn">
+
+<img
+src="images/navigation/Charts.png"
+  data-normal="images/navigation/Charts.png"
+data-active="images/navigation/charts-active.png"
+class="nav-icon">
+
+<span>
+
+Charts
+
+</span>
+
+</button>
+
+<button
+id="reportsBtn">
+
+     
+<img
+src="images/navigation/Reports.png"
+data-normal="images/navigation/Reports.png"
+data-active="images/navigation/reports-active.png"  
+class="nav-icon">
+
+<span>
+
+Reports
+
+</span>
+
+</button>
+
+</div>
+
+</section>
+
+
+
+<script src="js/language.js"></script>
+
+<script src="js/app.js"></script>
+<script src="js/common.js"></script>    
+<script src="js/family.js"></script>
+<script src="js/expense.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/memories.js"></script>
+     <script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+
+</html>
