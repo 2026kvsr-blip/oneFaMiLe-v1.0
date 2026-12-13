@@ -1507,14 +1507,49 @@ async function showTrustedMembersFavourite3(group) {
     listBox.style.cssText =
         'flex:1;min-height:0;overflow-y:auto;text-align:left;';
 
-    if (!members.length) {
+    const importedMembers = members.filter(member =>
+    ['imported', 'auto'].includes(
+        String(member.source || '').trim().toLowerCase()
+    )
+);
 
-        listBox.textContent =
-            'No Registered Members found.';
+const otherMembers = members.filter(member =>
+    String(member.source || '').trim().toLowerCase() === 'direct'
+);
 
+const unknownMembers = members.filter(member =>
+    !['imported', 'auto', 'direct'].includes(
+        String(member.source || '').trim().toLowerCase()
+    )
+);
+
+function renderTrustedSection(title, sectionMembers) {
+
+    const sectionHeading = document.createElement('div');
+
+    sectionHeading.style.cssText =
+        'background:#EAF3FF;color:#2878C8;font-size:14px;font-weight:600;padding:8px;border-radius:5px;margin-top:8px;';
+
+    sectionHeading.textContent =
+        title + ' (' + sectionMembers.length + ')';
+
+    listBox.appendChild(sectionHeading);
+
+    if (!sectionMembers.length) {
+
+        const emptyRow = document.createElement('div');
+
+        emptyRow.style.cssText =
+            'padding:8px;color:#888;font-size:13px;';
+
+        emptyRow.textContent = 'No Members';
+
+        listBox.appendChild(emptyRow);
+
+        return;
     }
 
-    members.forEach((member, index) => {
+    sectionMembers.forEach((member, index) => {
 
         const row = document.createElement('div');
 
@@ -1528,6 +1563,26 @@ async function showTrustedMembersFavourite3(group) {
         listBox.appendChild(row);
 
     });
+}
+
+renderTrustedSection(
+    'Imported from Family Group',
+    importedMembers
+);
+
+renderTrustedSection(
+    'Other Members Added',
+    otherMembers
+);
+
+if (unknownMembers.length) {
+
+    renderTrustedSection(
+        'Source Not Identified',
+        unknownMembers
+    );
+
+}
 
     const closeBtn = document.createElement('button');
 
