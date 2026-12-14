@@ -911,6 +911,124 @@ function renderTrustedSearchResults(){
     const filtered =
         updateTrustedSearchCount();
 
+    if (isFamilyTrustedPage) {
+
+        list.querySelectorAll(
+            "[data-trusted-section]"
+        ).forEach(element => element.remove());
+
+        const cards = Array.from(
+            list.querySelectorAll("[data-trusted-mobile]")
+        );
+
+        const cardMap = new Map();
+
+        cards.forEach(card => {
+
+            cardMap.set(
+                card.dataset.trustedMobile,
+                card
+            );
+
+            card.style.display = "none";
+
+        });
+
+        const getSource = member =>
+            String(member.source || "")
+                .trim().toLowerCase();
+
+        const familyMembers = filtered.filter(member =>
+            ["imported", "auto"].includes(getSource(member))
+        );
+
+        const otherMembers = filtered.filter(member =>
+            getSource(member) === "direct"
+        );
+
+        const unknownMembers = filtered.filter(member =>
+            !["imported", "auto", "direct"]
+                .includes(getSource(member))
+        );
+
+        function renderSection(title, sectionMembers) {
+
+            const heading = document.createElement("div");
+
+            heading.dataset.trustedSection = "heading";
+
+            heading.style.cssText = `
+                background:#EAF3FF;
+                color:#2878C8;
+                font-size:14px;
+                font-weight:600;
+                padding:8px;
+                border-radius:5px;
+                margin:8px 0;
+            `;
+
+            heading.textContent =
+                title + " (" + sectionMembers.length + ")";
+
+            list.appendChild(heading);
+
+            if (!sectionMembers.length) {
+
+                const empty = document.createElement("div");
+
+                empty.dataset.trustedSection = "empty";
+
+                empty.style.cssText =
+                    "padding:8px;color:#888;font-size:13px;";
+
+                empty.textContent = "No Members";
+
+                list.appendChild(empty);
+
+                return;
+            }
+
+            sectionMembers.forEach(member => {
+
+                const card = cardMap.get(
+                    member.mobile.trim()
+                );
+
+                if (card) {
+
+                    card.style.display = "";
+
+                    list.appendChild(card);
+
+                }
+
+            });
+
+        }
+
+        renderSection(
+            "Members from Family Group",
+            familyMembers
+        );
+
+        renderSection(
+            "Other Members Added",
+            otherMembers
+        );
+
+        if (unknownMembers.length) {
+
+            renderSection(
+                "Source Not Identified",
+                unknownMembers
+            );
+
+        }
+
+        return;
+
+    }
+
     const visibleMobiles = new Set(
         filtered.map(function(member){
             return member.mobile;
