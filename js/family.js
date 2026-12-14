@@ -297,12 +297,12 @@ if (
                     max-width:450px;
                     margin:auto;
                 ">
-
+${!isFamilyTrustedPage ? `
                     <p style="
                         text-align:center;
                         color:#2A6EB0;
                     ">
-                        Add or remove trusted mobile numbers
+                        Add or remove Trusted Member
                     </p>
 
                     <!-- TRUSTED MEMBER NAME -->
@@ -438,6 +438,7 @@ if (
     </button>
 
 </div>
+` : ""}
                     <h3 style="
     color:#2A6EB0;
     margin-top:25px;
@@ -536,6 +537,20 @@ border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><di
         <div id="trustedMembersList" style="max-height:320px;overflow-y:auto;text-align:left;">No trusted members added.</div>
     </div>
     <div id="trustedSelectedMemberDetails" style="display:none;margin-top:12px;padding:12px;border:1px solid #2A6EB0;border-radius:8px;background:#F0F8FF;color:#2A6EB0;"></div>
+    ${isFamilyTrustedPage ? `
+    <div style="
+        text-align:center;
+        margin-top:15px;
+    ">
+        <button
+            type="button"
+            id="trustedMembersBackBtn"
+            class="back-btn"
+            style="min-width:120px;">
+            ← Back
+        </button>
+    </div>
+` : ""}
 </div>
                 </div>
                 `
@@ -989,21 +1004,32 @@ function renderTrustedSearchResults(){
                 return;
             }
 
-            sectionMembers.forEach(member => {
+            sectionMembers.forEach((member, index) => {
 
-                const card = cardMap.get(
-                    member.mobile.trim()
-                );
+    const card = cardMap.get(
+        member.mobile.trim()
+    );
 
-                if (card) {
+    if (card) {
 
-                    card.style.display = "";
+        const nameElement =
+            card.firstElementChild
+                ?.firstElementChild
+                ?.firstElementChild;
 
-                    list.appendChild(card);
+        if (nameElement) {
+            nameElement.textContent =
+                (index + 1) + ". " +
+                (member.name || "Trusted Member");
+        }
 
-                }
+        card.style.display = "";
 
-            });
+        list.appendChild(card);
+
+    }
+
+});
 
         }
 
@@ -1246,6 +1272,9 @@ memberDetails.appendChild(mobile);
 
 /* MEMBER SELECTION: ONE DETAILS BOX OUTSIDE DROPDOWN */
 card.onclick = function(event){
+
+    if (isFamilyTrustedPage) return;
+
     if(event.target.closest("button")) return;
     const dropdown = document.getElementById("trustedSearchDropdown");
     const input = document.getElementById("trustedMembersSearch");
@@ -1375,8 +1404,9 @@ await showTrustedMemberPopup(
 }
 };
 memberRow.appendChild(memberDetails);
-memberRow.appendChild(deleteBtn);
-
+if (!isFamilyTrustedPage) {
+    memberRow.appendChild(deleteBtn);
+}
 card.appendChild(memberRow);
 
 // Email will appear only when a member is selected.
