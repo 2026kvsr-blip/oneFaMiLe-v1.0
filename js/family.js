@@ -452,7 +452,8 @@ if (
         autocomplete="off"
         style="width:100%;box-sizing:border-box;">
 
-    <div id="trustedSearchDropdown" style="display:none;margin-top:8px;border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><div style="
+<div id="trustedSearchDropdown" data-keep-open="${isFamilyTrustedPage ? "yes" : "no"}" style="display:${isFamilyTrustedPage ? "block" : "none"};margin-top:8px;
+border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><div style="
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -727,9 +728,9 @@ if (!window.trustedDropdownOutsideClickBound) {
             dropdown.contains(event.target) ||
             input.contains(event.target);
 
-        if (!clickedInside) {
-            dropdown.style.display = "none";
-        }
+        if (!clickedInside && dropdown.dataset.keepOpen !== "yes") {
+    dropdown.style.display = "none";
+}
 
     });
 
@@ -1249,8 +1250,10 @@ card.onclick = function(event){
     const dropdown = document.getElementById("trustedSearchDropdown");
     const input = document.getElementById("trustedMembersSearch");
     const detailsBox = document.getElementById("trustedSelectedMemberDetails");
+    if (!isFamilyTrustedPage) {
     if(input) input.value = String(member.name || member.mobile || "");
     if(dropdown) dropdown.style.display = "none";
+}
     if(detailsBox){
         detailsBox.replaceChildren();
         [
