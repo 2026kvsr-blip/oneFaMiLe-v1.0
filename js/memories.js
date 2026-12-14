@@ -1565,24 +1565,58 @@ function renderTrustedSection(title, sectionMembers) {
     });
 }
 
-renderTrustedSection(
-    'Members from Family Group',
-    importedMembers
-);
+let trustedNameAscending = true;
 
-renderTrustedSection(
-    'Other Members Added',
-    otherMembers
-);
+function sortTrustedMembers(sectionMembers) {
 
-if (unknownMembers.length) {
+    return [...sectionMembers].sort((a, b) => {
+
+        const nameA = String(
+            a.name || a.loginUserName || ''
+        );
+
+        const nameB = String(
+            b.name || b.loginUserName || ''
+        );
+
+        const comparison = nameA.localeCompare(
+            nameB,
+            undefined,
+            { sensitivity: 'base' }
+        );
+
+        return trustedNameAscending
+            ? comparison
+            : -comparison;
+
+    });
+}
+
+function renderTrustedMembersList() {
+
+    listBox.replaceChildren();
 
     renderTrustedSection(
-        'Source Not Identified',
-        unknownMembers
+        'Members from Family Group',
+        sortTrustedMembers(importedMembers)
     );
 
+    renderTrustedSection(
+        'Other Members Added',
+        sortTrustedMembers(otherMembers)
+    );
+
+    if (unknownMembers.length) {
+
+        renderTrustedSection(
+            'Source Not Identified',
+            sortTrustedMembers(unknownMembers)
+        );
+
+    }
 }
+
+renderTrustedMembersList();
 
     const closeBtn = document.createElement('button');
 
@@ -1594,12 +1628,53 @@ if (unknownMembers.length) {
 
     closeBtn.onclick = () => listOverlay.remove();
 
-    listPopup.append(
-        heading,
-        countLabel,
-        listBox,
-        closeBtn
-    );
+    const sortRow = document.createElement('div');
+
+sortRow.style.cssText = `
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:8px;
+`;
+
+countLabel.style.marginBottom = '0';
+
+const sortBtn = document.createElement('button');
+
+sortBtn.type = 'button';
+
+sortBtn.textContent = 'A ↓ Z';
+
+sortBtn.style.cssText = `
+    background:#FFFFFF;
+    color:#2878C8;
+    border:1px solid #2878C8;
+    border-radius:5px;
+    padding:5px 10px;
+    font-size:13px;
+    cursor:pointer;
+`;
+
+sortBtn.onclick = function() {
+
+    trustedNameAscending = !trustedNameAscending;
+
+    sortBtn.textContent = trustedNameAscending
+        ? 'A ↓ Z'
+        : 'Z ↓ A';
+
+    renderTrustedMembersList();
+};
+
+sortRow.append(countLabel, sortBtn);
+
+listPopup.append(
+    heading,
+    sortRow,
+    listBox,
+    closeBtn
+);
 
     listOverlay.appendChild(listPopup);
 
