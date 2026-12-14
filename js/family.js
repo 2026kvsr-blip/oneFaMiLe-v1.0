@@ -253,8 +253,11 @@ function findFamilyPageTitleImage(){
 /* =====================================
    FAMILY MAIN PAGE
    ===================================== */
- window.openTrustedMembersPage = function(){
-const currentFamily = JSON.parse(
+window.openTrustedMembersPage = function(openFrom = "mainSettings"){
+
+    const isFamilyTrustedPage =
+        openFrom === "familySettings";
+    const currentFamily = JSON.parse(
     localStorage.getItem("currentFamily") || "null"
 );
 
@@ -2289,8 +2292,11 @@ const manageTrustedMembersBtn =
             
 if(manageTrustedMembersBtn){
 
-    manageTrustedMembersBtn.onclick =
-        window.openTrustedMembersPage;
+    manageTrustedMembersBtn.onclick = function(){
+
+    window.openTrustedMembersPage("familySettings");
+
+};
 
 }
             document.getElementById(
