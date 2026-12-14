@@ -253,774 +253,7 @@ function findFamilyPageTitleImage(){
 /* =====================================
    FAMILY MAIN PAGE
    ===================================== */
-
-familyBtn.onclick = () => {
-
-    clearOldFamilyCacheForCurrentUser();
-
-    setActiveButton(familyBtn);
-    document.getElementById("otherFamilyNavigation")?.remove();
- showPage(
-    `
-<div style="margin-top:-40px;">    `
-    +
-    pageTitle(
-        "Family",
-        "images/colorbtns/Family1.png"
-    )
-    +
-    `
-    </div>
-
-    <!-- FAMILY TABS -->
-    <!-- FAMILY TABS -->
-<div
-    id="familyTabs"
-    style="
-        display:flex;
-        gap:8px;
-        margin:40px 15px 18px;
-    ">
-
-            <button
-                id="myFamilyTab"
-                type="button"
-                style="
-                    flex:1;
-                    padding:11px 5px;
-                    border:1px solid #2A6EB0;
-                    border-radius:8px;
-                    background:#2A6EB0;
-                    color:white;
-                    font-weight:600;
-                ">
-                My Family
-            </button>
-
-            <button
-                id="otherFamiliesTab"
-                type="button"
-                style="
-                    flex:1;
-                    padding:11px 5px;
-                    border:1px solid #2A6EB0;
-                    border-radius:8px;
-                    background:transparent;
-                    color:#2A6EB0;
-                    font-weight:600;
-                ">
-                Other Families
-            </button>
-
-        </div>
-
-        <div class="grid-3x2">
-            <button
-                id="addMemberBtn"
-                class="grid-btn">
-                <img
-                    src="images/colorbtns/AddMember1.png"
-                    class="btn-icon">
-                <span>
-                    Add Member
-                </span>
-            </button>
-            <button
-                id="addFamilyBtn"
-                class="grid-btn">
-                <img
-                    src="images/colorbtns/AddFamily1.png"
-                    class="btn-icon">
-                <span>
-                    Create Family
-                </span>
-            </button>
-
-            <button
-                id="searchMemberBtn"
-                class="grid-btn">
-
-                <img
-                    src="images/colorbtns/CustomSearch1.png"
-                    class="btn-icon">
-
-                <span>
-Update Member
-</span>
-
-            </button>
-
-            <button
-                id="relationsBtn"
-                class="grid-btn">
-
-                <img
-                    src="images/colorbtns/Relations1.png"
-                    class="btn-icon">
-
-                <span>
-                    Relations
-                </span>
-
-            </button>
-
-            <button
-                id="treeViewBtn"
-                class="grid-btn">
-
-                <img
-                    src="images/colorbtns/TreeView1.png"
-                    class="btn-icon">
-
-                <span>
-                    Tree View
-                </span>
-
-            </button>
-
-
-            <button
-                id="familyAboutBtn"
-                
-                class="grid-btn">
-
-                <img
-                    src="images/colorbtns/About1.png"
-                    class="btn-icon">
-
-                <span>
-                    About
-                </span>
-
-            </button>
-
-       
-        </div>
-
-        <!-- FAMILY SETTINGS: MY FAMILY ONLY -->
-        <div
-            id="familySettingsContainer"
-            style="
-                text-align:center;
-                margin:15px 0;
-            ">
-
-           <button
-    id="familySettingsBtn"
-    type="button"
-    class="back-btn"
-    style="
-        background:#2A6EB0;
-        color:white;
-        width:210px;
-        max-width:95%;
-        white-space:nowrap;
-        box-sizing:border-box;
-    ">
-    ⚙ Family Settings
-</button>
-        </div>
-
-        <div align="center" id="familyBackContainer">
-
-            <button
-                id="familyBack"
-                class="back-btn">
-
-                ← Back
-
-            </button>
-
-        </div>
-
-        `
-
-    );
-   /* =====================================
-   FAMILY → TREE VIEW
-   ===================================== */
-
-const treeViewBtn =
-    document.getElementById(
-        "treeViewBtn"
-    );
-
-if(treeViewBtn){
-
-    treeViewBtn.onclick =
-        function(){
-
-            console.log(
-                "TREE VIEW CLICKED"
-            );
-
-            window.familyTreeReturnAction = function(){
-                familyBtn.click();
-            };
-
-            openFamilyTreePage();
-
-        };
-
-}
-
-    /* =====================================
-       FAMILY SETTINGS PAGE
-       ===================================== */
-
-   const familySettingsBtn =
-    document.getElementById(
-        "familySettingsBtn"
-    );
-
-// CHECK FAMILY OWNER FOR SETTINGS BUTTON
-
-const settingsFamily = JSON.parse(
-    localStorage.getItem("currentFamily") || "null"
-);
-
-const settingsUser = JSON.parse(
-    sessionStorage.getItem("user") || "null"
-);
-
-const settingsOwnerId =
-    String(settingsFamily?.ownerUserId || "").trim();
-
-const settingsUserId =
-    String(settingsUser?.userId || "").trim();
-
-const canViewFamilySettings =
-    !!sessionStorage.getItem("sessionToken") &&
-    settingsOwnerId !== "" &&
-    settingsUserId !== "" &&
-    settingsOwnerId === settingsUserId;
-
-if(familySettingsBtn){
-
-    familySettingsBtn.style.display =
-        canViewFamilySettings ? "" : "none";
-
-        familySettingsBtn.onclick = function(){
-
-            const currentFamily =
-                JSON.parse(
-                    localStorage.getItem(
-                        "currentFamily"
-                    ) || "null"
-                );
-
-            
-            if(!currentFamily){
-
-                alert("Family not found.");
-
-                return;
-            }
-
-            /* =================================
-               CHECK FAMILY OWNER
-               ================================= */
-
-            const loggedUser =
-                JSON.parse(
-                    sessionStorage.getItem("user") || "null"
-                );
-
-           // VERIFY PERMANENT FAMILY OWNER USER ID
-
-const ownerUserId =
-    String(
-        currentFamily.ownerUserId || ""
-    ).trim();
-
-const currentUserId =
-    String(
-        loggedUser?.userId || ""
-    ).trim();
-
-const settingsSessionToken =
-    sessionStorage.getItem("sessionToken") || "";
-
-if(
-    !settingsSessionToken ||
-    !ownerUserId ||
-    !currentUserId ||
-    ownerUserId !== currentUserId
-){
-                alert(
-                    "Only the family owner can change Family Settings."
-                );
-
-                return;
-            }
-
-            showPage(
-                pageTitle(
-                    "Family Settings",
-                    "images/colorbtns/Family1.png"
-                ) +
-
-                `
-                <div style="
-                    max-width:420px;
-                    margin:15px auto;
-                    padding:15px;
-                ">
-
-                    <h3>Privacy & Permissions</h3>
-
-     <style>
-    .family-settings-row {
-        display: grid;
-        grid-template-columns:
-            minmax(0, 1fr) 12px 100px;
-        align-items: center;
-        gap: 6px;
-        margin: 5px 0;
-        text-align: left;
-    }
-
-    .family-settings-row span {
-        font-size: 14px;
-        color: #2A6EB0;
-    }
-
-    .family-settings-row select {
-        width: 100%;
-        min-width: 0;
-        height: 34px;
-        min-height: 34px;
-        padding: 3px 8px;
-        margin: 0;
-        font-size: 14px;
-        box-sizing: border-box;
-    }
-    .family-trusted-heading {
-        text-align: center;
-        color: #2A6EB0;
-        font-size: 17px;
-        font-weight: bold;
-        margin: 22px 0 14px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid #2A6EB0;
-    }
-</style>
-
-
-<!-- FAMILY VISIBILITY -->
-
-<div class="family-settings-row">
-    <span>Visibility</span>
-    <span>:</span>
-
-    <select
-        id="familyVisibility"
-        class="common-form-select">
-
-       <option value="Private">Private</option>
-<option value="Public">Public</option>
-<option value="Trusted Members">Trusted Members</option>
-
-    </select>
-</div>
-
-
-<!-- OLD COLUMNS G AND H: PRESERVE FOR COMPATIBILITY -->
-
-<select id="familyAllowEdit" style="display:none">
-    <option value="No">No</option>
-    <option value="Yes">Yes</option>
-</select>
-
-<select id="familyAllowAdd" style="display:none">
-    <option value="No">No</option>
-    <option value="Yes">Yes</option>
-</select>
-
-
-<!-- SHOW SEARCH -->
-
-<div class="family-settings-row">
-    <span>Show Search</span>
-    <span>:</span>
-
-    <select
-        id="familyShowSearch"
-        class="common-form-select">
-
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-
-    </select>
-</div>
-
-
-<!-- SHOW RELATIONS -->
-
-<div class="family-settings-row">
-    <span>Show Relations</span>
-    <span>:</span>
-
-    <select
-        id="familyShowRelations"
-        class="common-form-select">
-
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-
-    </select>
-</div>
-
-
-<input type="hidden" id="familyShowTree" value="Yes">
-
-<input type="hidden" id="familyShowPersonalDetails" value="No">
-<!-- TRUSTED MEMBERS HEADING -->
-
-<div class="family-trusted-heading">
-    Trusted Members
-</div>
-
-
-
-
-<div style="
-    display:flex;
-    justify-content:center;
-    margin:12px 0 18px;
-">
-
-    <button
-        type="button"
-        id="manageTrustedMembersBtn"
-        class="back-btn"
-        style="
-    width:100%;
-    margin:0;
-    border:2px solid #28A745;
-    color:#28A745;
-    background:transparent;
-">
-        Manage Members
-    </button>
-
-</div>
-
-<div class="family-settings-row">
-
-    <label for="familyAutoAddMembers">
-        Auto Add Members
-    </label>
-
-    <span>:</span>
-
-    <select
-        id="familyAutoAddMembers"
-        class="common-form-select">
-
-        <option value="Yes" selected>Yes</option>
-        <option value="No">No</option>
-
-    </select>
-
-</div>
-<!-- TRUSTED FULL VIEW -->
-<div class="family-settings-row">
-    <span>Trusted Full View</span>
-    <span>:</span>
-
-    <select
-        id="familyTrustedContactsFullView"
-        class="common-form-select">
-
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
-    </select>
-</div>
-
-
-<!-- TRUSTED ADD -->
-
-<div class="family-settings-row">
-    <span>Trusted Add</span>
-    <span>:</span>
-
-    <select
-        id="familyTrustedAllowAdd"
-        class="common-form-select">
-
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
-    </select>
-</div>
-
-
-<!-- TRUSTED EDIT -->
-
-<div class="family-settings-row">
-    <span>Trusted Edit</span>
-    <span>:</span>
-
-    <select
-        id="familyTrustedAllowEdit"
-        class="common-form-select">
-
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
-    </select>
-</div>
-
-
-<div style="
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
-    margin-top:20px;
-    width:100%;
-">
-
-    <button
-    id="saveFamilySettingsBtn"
-    class="back-btn"
-    style="
-        flex:1;
-        min-width:0;
-        margin:0;
-        white-space:nowrap;
-        border:2px solid #28A745;
-        color:#28A745;
-        background:transparent;
-    ">
-    Save Settings
-</button>
-    <button
-        id="familySettingsBackBtn"
-        class="back-btn"
-        style="
-            flex:1;
-            min-width:0;
-            margin:0;
-            white-space:nowrap;
-        ">
-        ← Back
-    </button>
-
-</div>
-                </div>
-                `
-            );
-
-           
-            /* =====================================
-               LOAD SAVED FAMILY SETTINGS
-               ===================================== */
-
-            async function loadFamilySettings(){
-
-               // VERIFY FAMILY SETTINGS SESSION
-
-const sessionToken =
-    sessionStorage.getItem("sessionToken") || "";
-
-if(
-    !sessionToken ||
-    sessionToken !== settingsSessionToken
-){
-
-    alert("Login session expired. Please login again.");
-
-    return;
-
-}
-
-                const saveBtn =
-                    document.getElementById(
-                        "saveFamilySettingsBtn"
-                    );
-
-saveBtn.disabled = true;
-
-let settingsLoaded = false;
-                const formData = new FormData();
-
-                formData.append(
-                    "action",
-                    "getFamilySettings"
-                );
-
-                formData.append(
-                    "sessionToken",
-                    sessionToken
-                );
-
-                formData.append(
-                    "familyId",
-                    currentFamily.familyId
-                );
-
-                try{
-
-                    const response = await fetch(
-                        API_URL,
-                        {
-                            method: "POST",
-                            body: formData
-                        }
-                    );
-
-                   const result =
-    await response.json();
-
-// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
-
-if(
-    sessionStorage.getItem("sessionToken") !== sessionToken ||
-    !saveBtn.isConnected ||
-    document.getElementById("saveFamilySettingsBtn") !== saveBtn
-){
-
-    return;
-
-}
-
-if(result.status !== "success"){
-                        alert(
-                            result.message ||
-                            "Unable to load Family Settings."
-                        );
-
-                        return;
-                    }
-
-                    const settings =
-                        result.settings || {};
-
-                    document.getElementById(
-                        "familyVisibility"
-                    ).value =
-                        settings.visibility || "Private";
-
-                    document.getElementById(
-                        "familyAllowEdit"
-                    ).value =
-                        settings.allowEdit || "No";
-
-                    document.getElementById(
-                        "familyAllowAdd"
-                    ).value =
-                        settings.allowAdd || "No";
-
-                    document.getElementById(
-                        "familyShowSearch"
-                    ).value =
-                        settings.showSearch || "Yes";
-
-                    document.getElementById(
-                        "familyShowRelations"
-                    ).value =
-                        settings.showRelations || "Yes";
-
-                   document.getElementById(
-    "familyShowTree"
-).value =
-    settings.showTree || "Yes";
-
-
-/* =====================================
-   LOAD NEW FAMILY SETTINGS: M TO Q
-   ===================================== */
-
-document.getElementById(
-    "familyShowPersonalDetails"
-).value =
-    settings.showPersonalDetails || "No";
-
-
-document.getElementById(
-    "familyTrustedContactsFullView"
-).value =
-    settings.trustedContactsFullView || "No";
-
-
-document.getElementById(
-    "familyTrustedAllowAdd"
-).value =
-    settings.trustedAllowAdd || "No";
-
-
-document.getElementById(
-    "familyTrustedAllowEdit"
-).value =
-    settings.trustedAllowEdit || "No";
-
-/* AUTO ADD MEMBERS - COLUMN R */
-
-document.getElementById(
-    "familyAutoAddMembers"
-).value =
-    settings.autoAddMembers || "Yes";
-
-// ALL FAMILY SETTINGS LOADED SUCCESSFULLY
-
-settingsLoaded = true;
-
-}catch(error){
-    console.error(
-        "FAMILY SETTINGS LOAD ERROR:",
-        error
-    );
-
-   // VERIFY CURRENT SESSION AND SETTINGS PAGE
-
-const familySettingsPageOpen =
-    sessionStorage.getItem("sessionToken") === sessionToken &&
-    saveBtn.isConnected &&
-    document.getElementById("saveFamilySettingsBtn") === saveBtn;
-
-if(familySettingsPageOpen){
-
-    alert(
-        "Unable to load Family Settings."
-    );
-
-}
-
-}finally{
-
-    if(
-        settingsLoaded &&
-        sessionStorage.getItem("sessionToken") === sessionToken &&
-        saveBtn.isConnected &&
-        document.getElementById("saveFamilySettingsBtn") === saveBtn
-    ){
-
-        saveBtn.disabled = false;
-
-    }
-
-}
-
-            }
-
-            loadFamilySettings();
-            /* =====================================
-   MANAGE TRUSTED MEMBERS PAGE
-   ===================================== */
-
-const manageTrustedMembersBtn =
-    document.getElementById(
-        "manageTrustedMembersBtn"
-    );
-
-            
-if(manageTrustedMembersBtn){
-
-   manageTrustedMembersBtn.onclick =
-    window.openTrustedMembersPage = function(){
+ window.openTrustedMembersPage = function(){
 const currentFamily = JSON.parse(
     localStorage.getItem("currentFamily") || "null"
 );
@@ -2290,6 +1523,774 @@ loadTrustedMembers();
     homeBtn.click();
 };
         };
+
+familyBtn.onclick = () => {
+
+    clearOldFamilyCacheForCurrentUser();
+
+    setActiveButton(familyBtn);
+    document.getElementById("otherFamilyNavigation")?.remove();
+ showPage(
+    `
+<div style="margin-top:-40px;">    `
+    +
+    pageTitle(
+        "Family",
+        "images/colorbtns/Family1.png"
+    )
+    +
+    `
+    </div>
+
+    <!-- FAMILY TABS -->
+    <!-- FAMILY TABS -->
+<div
+    id="familyTabs"
+    style="
+        display:flex;
+        gap:8px;
+        margin:40px 15px 18px;
+    ">
+
+            <button
+                id="myFamilyTab"
+                type="button"
+                style="
+                    flex:1;
+                    padding:11px 5px;
+                    border:1px solid #2A6EB0;
+                    border-radius:8px;
+                    background:#2A6EB0;
+                    color:white;
+                    font-weight:600;
+                ">
+                My Family
+            </button>
+
+            <button
+                id="otherFamiliesTab"
+                type="button"
+                style="
+                    flex:1;
+                    padding:11px 5px;
+                    border:1px solid #2A6EB0;
+                    border-radius:8px;
+                    background:transparent;
+                    color:#2A6EB0;
+                    font-weight:600;
+                ">
+                Other Families
+            </button>
+
+        </div>
+
+        <div class="grid-3x2">
+            <button
+                id="addMemberBtn"
+                class="grid-btn">
+                <img
+                    src="images/colorbtns/AddMember1.png"
+                    class="btn-icon">
+                <span>
+                    Add Member
+                </span>
+            </button>
+            <button
+                id="addFamilyBtn"
+                class="grid-btn">
+                <img
+                    src="images/colorbtns/AddFamily1.png"
+                    class="btn-icon">
+                <span>
+                    Create Family
+                </span>
+            </button>
+
+            <button
+                id="searchMemberBtn"
+                class="grid-btn">
+
+                <img
+                    src="images/colorbtns/CustomSearch1.png"
+                    class="btn-icon">
+
+                <span>
+Update Member
+</span>
+
+            </button>
+
+            <button
+                id="relationsBtn"
+                class="grid-btn">
+
+                <img
+                    src="images/colorbtns/Relations1.png"
+                    class="btn-icon">
+
+                <span>
+                    Relations
+                </span>
+
+            </button>
+
+            <button
+                id="treeViewBtn"
+                class="grid-btn">
+
+                <img
+                    src="images/colorbtns/TreeView1.png"
+                    class="btn-icon">
+
+                <span>
+                    Tree View
+                </span>
+
+            </button>
+
+
+            <button
+                id="familyAboutBtn"
+                
+                class="grid-btn">
+
+                <img
+                    src="images/colorbtns/About1.png"
+                    class="btn-icon">
+
+                <span>
+                    About
+                </span>
+
+            </button>
+
+       
+        </div>
+
+        <!-- FAMILY SETTINGS: MY FAMILY ONLY -->
+        <div
+            id="familySettingsContainer"
+            style="
+                text-align:center;
+                margin:15px 0;
+            ">
+
+           <button
+    id="familySettingsBtn"
+    type="button"
+    class="back-btn"
+    style="
+        background:#2A6EB0;
+        color:white;
+        width:210px;
+        max-width:95%;
+        white-space:nowrap;
+        box-sizing:border-box;
+    ">
+    ⚙ Family Settings
+</button>
+        </div>
+
+        <div align="center" id="familyBackContainer">
+
+            <button
+                id="familyBack"
+                class="back-btn">
+
+                ← Back
+
+            </button>
+
+        </div>
+
+        `
+
+    );
+   /* =====================================
+   FAMILY → TREE VIEW
+   ===================================== */
+
+const treeViewBtn =
+    document.getElementById(
+        "treeViewBtn"
+    );
+
+if(treeViewBtn){
+
+    treeViewBtn.onclick =
+        function(){
+
+            console.log(
+                "TREE VIEW CLICKED"
+            );
+
+            window.familyTreeReturnAction = function(){
+                familyBtn.click();
+            };
+
+            openFamilyTreePage();
+
+        };
+
+}
+
+    /* =====================================
+       FAMILY SETTINGS PAGE
+       ===================================== */
+
+   const familySettingsBtn =
+    document.getElementById(
+        "familySettingsBtn"
+    );
+
+// CHECK FAMILY OWNER FOR SETTINGS BUTTON
+
+const settingsFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
+
+const settingsUser = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+const settingsOwnerId =
+    String(settingsFamily?.ownerUserId || "").trim();
+
+const settingsUserId =
+    String(settingsUser?.userId || "").trim();
+
+const canViewFamilySettings =
+    !!sessionStorage.getItem("sessionToken") &&
+    settingsOwnerId !== "" &&
+    settingsUserId !== "" &&
+    settingsOwnerId === settingsUserId;
+
+if(familySettingsBtn){
+
+    familySettingsBtn.style.display =
+        canViewFamilySettings ? "" : "none";
+
+        familySettingsBtn.onclick = function(){
+
+            const currentFamily =
+                JSON.parse(
+                    localStorage.getItem(
+                        "currentFamily"
+                    ) || "null"
+                );
+
+            
+            if(!currentFamily){
+
+                alert("Family not found.");
+
+                return;
+            }
+
+            /* =================================
+               CHECK FAMILY OWNER
+               ================================= */
+
+            const loggedUser =
+                JSON.parse(
+                    sessionStorage.getItem("user") || "null"
+                );
+
+           // VERIFY PERMANENT FAMILY OWNER USER ID
+
+const ownerUserId =
+    String(
+        currentFamily.ownerUserId || ""
+    ).trim();
+
+const currentUserId =
+    String(
+        loggedUser?.userId || ""
+    ).trim();
+
+const settingsSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(
+    !settingsSessionToken ||
+    !ownerUserId ||
+    !currentUserId ||
+    ownerUserId !== currentUserId
+){
+                alert(
+                    "Only the family owner can change Family Settings."
+                );
+
+                return;
+            }
+
+            showPage(
+                pageTitle(
+                    "Family Settings",
+                    "images/colorbtns/Family1.png"
+                ) +
+
+                `
+                <div style="
+                    max-width:420px;
+                    margin:15px auto;
+                    padding:15px;
+                ">
+
+                    <h3>Privacy & Permissions</h3>
+
+     <style>
+    .family-settings-row {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr) 12px 100px;
+        align-items: center;
+        gap: 6px;
+        margin: 5px 0;
+        text-align: left;
+    }
+
+    .family-settings-row span {
+        font-size: 14px;
+        color: #2A6EB0;
+    }
+
+    .family-settings-row select {
+        width: 100%;
+        min-width: 0;
+        height: 34px;
+        min-height: 34px;
+        padding: 3px 8px;
+        margin: 0;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    .family-trusted-heading {
+        text-align: center;
+        color: #2A6EB0;
+        font-size: 17px;
+        font-weight: bold;
+        margin: 22px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #2A6EB0;
+    }
+</style>
+
+
+<!-- FAMILY VISIBILITY -->
+
+<div class="family-settings-row">
+    <span>Visibility</span>
+    <span>:</span>
+
+    <select
+        id="familyVisibility"
+        class="common-form-select">
+
+       <option value="Private">Private</option>
+<option value="Public">Public</option>
+<option value="Trusted Members">Trusted Members</option>
+
+    </select>
+</div>
+
+
+<!-- OLD COLUMNS G AND H: PRESERVE FOR COMPATIBILITY -->
+
+<select id="familyAllowEdit" style="display:none">
+    <option value="No">No</option>
+    <option value="Yes">Yes</option>
+</select>
+
+<select id="familyAllowAdd" style="display:none">
+    <option value="No">No</option>
+    <option value="Yes">Yes</option>
+</select>
+
+
+<!-- SHOW SEARCH -->
+
+<div class="family-settings-row">
+    <span>Show Search</span>
+    <span>:</span>
+
+    <select
+        id="familyShowSearch"
+        class="common-form-select">
+
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+
+    </select>
+</div>
+
+
+<!-- SHOW RELATIONS -->
+
+<div class="family-settings-row">
+    <span>Show Relations</span>
+    <span>:</span>
+
+    <select
+        id="familyShowRelations"
+        class="common-form-select">
+
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+
+    </select>
+</div>
+
+
+<input type="hidden" id="familyShowTree" value="Yes">
+
+<input type="hidden" id="familyShowPersonalDetails" value="No">
+<!-- TRUSTED MEMBERS HEADING -->
+
+<div class="family-trusted-heading">
+    Trusted Members
+</div>
+
+
+
+
+<div style="
+    display:flex;
+    justify-content:center;
+    margin:12px 0 18px;
+">
+
+    <button
+        type="button"
+        id="manageTrustedMembersBtn"
+        class="back-btn"
+        style="
+    width:100%;
+    margin:0;
+    border:2px solid #28A745;
+    color:#28A745;
+    background:transparent;
+">
+        Manage Members
+    </button>
+
+</div>
+
+<div class="family-settings-row">
+
+    <label for="familyAutoAddMembers">
+        Auto Add Members
+    </label>
+
+    <span>:</span>
+
+    <select
+        id="familyAutoAddMembers"
+        class="common-form-select">
+
+        <option value="Yes" selected>Yes</option>
+        <option value="No">No</option>
+
+    </select>
+
+</div>
+<!-- TRUSTED FULL VIEW -->
+<div class="family-settings-row">
+    <span>Trusted Full View</span>
+    <span>:</span>
+
+    <select
+        id="familyTrustedContactsFullView"
+        class="common-form-select">
+
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+
+    </select>
+</div>
+
+
+<!-- TRUSTED ADD -->
+
+<div class="family-settings-row">
+    <span>Trusted Add</span>
+    <span>:</span>
+
+    <select
+        id="familyTrustedAllowAdd"
+        class="common-form-select">
+
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+
+    </select>
+</div>
+
+
+<!-- TRUSTED EDIT -->
+
+<div class="family-settings-row">
+    <span>Trusted Edit</span>
+    <span>:</span>
+
+    <select
+        id="familyTrustedAllowEdit"
+        class="common-form-select">
+
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+
+    </select>
+</div>
+
+
+<div style="
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-top:20px;
+    width:100%;
+">
+
+    <button
+    id="saveFamilySettingsBtn"
+    class="back-btn"
+    style="
+        flex:1;
+        min-width:0;
+        margin:0;
+        white-space:nowrap;
+        border:2px solid #28A745;
+        color:#28A745;
+        background:transparent;
+    ">
+    Save Settings
+</button>
+    <button
+        id="familySettingsBackBtn"
+        class="back-btn"
+        style="
+            flex:1;
+            min-width:0;
+            margin:0;
+            white-space:nowrap;
+        ">
+        ← Back
+    </button>
+
+</div>
+                </div>
+                `
+            );
+
+           
+            /* =====================================
+               LOAD SAVED FAMILY SETTINGS
+               ===================================== */
+
+            async function loadFamilySettings(){
+
+               // VERIFY FAMILY SETTINGS SESSION
+
+const sessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(
+    !sessionToken ||
+    sessionToken !== settingsSessionToken
+){
+
+    alert("Login session expired. Please login again.");
+
+    return;
+
+}
+
+                const saveBtn =
+                    document.getElementById(
+                        "saveFamilySettingsBtn"
+                    );
+
+saveBtn.disabled = true;
+
+let settingsLoaded = false;
+                const formData = new FormData();
+
+                formData.append(
+                    "action",
+                    "getFamilySettings"
+                );
+
+                formData.append(
+                    "sessionToken",
+                    sessionToken
+                );
+
+                formData.append(
+                    "familyId",
+                    currentFamily.familyId
+                );
+
+                try{
+
+                    const response = await fetch(
+                        API_URL,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                   const result =
+    await response.json();
+
+// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
+
+if(
+    sessionStorage.getItem("sessionToken") !== sessionToken ||
+    !saveBtn.isConnected ||
+    document.getElementById("saveFamilySettingsBtn") !== saveBtn
+){
+
+    return;
+
+}
+
+if(result.status !== "success"){
+                        alert(
+                            result.message ||
+                            "Unable to load Family Settings."
+                        );
+
+                        return;
+                    }
+
+                    const settings =
+                        result.settings || {};
+
+                    document.getElementById(
+                        "familyVisibility"
+                    ).value =
+                        settings.visibility || "Private";
+
+                    document.getElementById(
+                        "familyAllowEdit"
+                    ).value =
+                        settings.allowEdit || "No";
+
+                    document.getElementById(
+                        "familyAllowAdd"
+                    ).value =
+                        settings.allowAdd || "No";
+
+                    document.getElementById(
+                        "familyShowSearch"
+                    ).value =
+                        settings.showSearch || "Yes";
+
+                    document.getElementById(
+                        "familyShowRelations"
+                    ).value =
+                        settings.showRelations || "Yes";
+
+                   document.getElementById(
+    "familyShowTree"
+).value =
+    settings.showTree || "Yes";
+
+
+/* =====================================
+   LOAD NEW FAMILY SETTINGS: M TO Q
+   ===================================== */
+
+document.getElementById(
+    "familyShowPersonalDetails"
+).value =
+    settings.showPersonalDetails || "No";
+
+
+document.getElementById(
+    "familyTrustedContactsFullView"
+).value =
+    settings.trustedContactsFullView || "No";
+
+
+document.getElementById(
+    "familyTrustedAllowAdd"
+).value =
+    settings.trustedAllowAdd || "No";
+
+
+document.getElementById(
+    "familyTrustedAllowEdit"
+).value =
+    settings.trustedAllowEdit || "No";
+
+/* AUTO ADD MEMBERS - COLUMN R */
+
+document.getElementById(
+    "familyAutoAddMembers"
+).value =
+    settings.autoAddMembers || "Yes";
+
+// ALL FAMILY SETTINGS LOADED SUCCESSFULLY
+
+settingsLoaded = true;
+
+}catch(error){
+    console.error(
+        "FAMILY SETTINGS LOAD ERROR:",
+        error
+    );
+
+   // VERIFY CURRENT SESSION AND SETTINGS PAGE
+
+const familySettingsPageOpen =
+    sessionStorage.getItem("sessionToken") === sessionToken &&
+    saveBtn.isConnected &&
+    document.getElementById("saveFamilySettingsBtn") === saveBtn;
+
+if(familySettingsPageOpen){
+
+    alert(
+        "Unable to load Family Settings."
+    );
+
+}
+
+}finally{
+
+    if(
+        settingsLoaded &&
+        sessionStorage.getItem("sessionToken") === sessionToken &&
+        saveBtn.isConnected &&
+        document.getElementById("saveFamilySettingsBtn") === saveBtn
+    ){
+
+        saveBtn.disabled = false;
+
+    }
+
+}
+
+            }
+
+            loadFamilySettings();
+            /* =====================================
+   MANAGE TRUSTED MEMBERS PAGE
+   ===================================== */
+
+const manageTrustedMembersBtn =
+    document.getElementById(
+        "manageTrustedMembersBtn"
+    );
+
+            
+if(manageTrustedMembersBtn){
+
+    manageTrustedMembersBtn.onclick =
+        window.openTrustedMembersPage;
 
 }
             document.getElementById(
