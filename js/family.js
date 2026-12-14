@@ -2125,8 +2125,8 @@ if(
     color:#28A745;
     background:transparent;
 ">
-        Manage Members
-    </button>
+Trusted Members List
+</button>
 
 </div>
 
