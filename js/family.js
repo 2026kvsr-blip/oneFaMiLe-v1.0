@@ -1269,7 +1269,272 @@ memberDetails.style.cssText = `
 
 memberDetails.appendChild(name);
 memberDetails.appendChild(mobile);
+if (!isFamilyTrustedPage) {
 
+    const approvalLabel =
+        document.createElement("div");
+
+    const isRegistered =
+        member.isRegistered === true;
+
+    const approvalStatus =
+        String(member.approvalStatus || "Pending")
+            .trim();
+
+    approvalLabel.style.cssText = `
+        font-size:12px;
+        font-weight:600;
+        margin-top:5px;
+    `;
+
+    if (!isRegistered) {
+
+        approvalLabel.textContent =
+            "Not Registered";
+
+        approvalLabel.style.color = "#888888";
+
+    } else {
+
+        approvalLabel.textContent =
+            "Registered – " + approvalStatus;
+
+        approvalLabel.style.color =
+            approvalStatus === "Approved"
+                ? "#28A745"
+                : approvalStatus === "Pending"
+                    ? "#D97706"
+                    : "#DC3545";
+    }
+
+       memberDetails.appendChild(approvalLabel);
+
+    if (
+        isRegistered &&
+        result.isOwner === true &&
+        member.userId
+    ) {
+
+        const approvalActions =
+            document.createElement("div");
+
+        approvalActions.style.cssText = `
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+            margin-top:8px;
+        `;
+
+        function createApprovalButton(
+            label,
+            newStatus,
+            color
+        ) {
+
+            const btn =
+                document.createElement("button");
+
+            btn.type = "button";
+
+            btn.textContent = label;
+
+            btn.dataset.approvalStatus = newStatus;
+
+            btn.style.cssText = `
+                background:#FFFFFF;
+                color:${color};
+                border:1px solid ${color};
+                border-radius:5px;
+                padding:5px 10px;
+                font-size:12px;
+                font-weight:600;
+                cursor:pointer;
+            `;
+btn.onclick = async function(event) {
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (btn.disabled) return;
+
+    btn.disabled = true;
+
+    try {
+
+        const confirmed =
+            await showTrustedMemberPopup(
+                "Confirm " + label,
+                "Are you sure you want to " +
+                label.toLowerCase() + " for " +
+                (member.name || member.mobile) + "?",
+                true
+            );
+
+        if (!confirmed) return;
+
+const token =
+    sessionStorage.getItem("sessionToken");
+
+if (!token) {
+
+    await showTrustedMemberPopup(
+        "Session Expired",
+        "Please login again."
+    );
+
+    return;
+}
+
+const data = new FormData();
+
+data.append(
+    "action",
+    "updateTrustedMemberApproval"
+);
+
+data.append("sessionToken", token);
+
+data.append(
+    "familyId",
+    currentFamily.familyId
+);
+
+data.append(
+    "memberUserId",
+    String(member.userId || "").trim()
+);
+
+data.append(
+    "mobile",
+    String(member.mobile || "").trim()
+);
+
+data.append(
+    "approvalStatus",
+    newStatus
+);
+
+approvalActions.querySelectorAll("button")
+    .forEach(button => {
+        button.disabled = true;
+    });
+
+btn.textContent = "Processing...";
+
+try {
+
+    const response = await fetch(
+        API_URL,
+        {
+            method: "POST",
+            body: data
+        }
+    );
+
+    const approvalResult =
+        await response.json();
+
+    if (approvalResult.status !== "success") {
+
+        await showTrustedMemberPopup(
+            "Unable to Update",
+            approvalResult.message ||
+            "Unable to update approval."
+        );
+
+        return;
+    }
+
+    await loadTrustedMembers();
+
+    const dropdown =
+        document.getElementById(
+            "trustedSearchDropdown"
+        );
+
+    if (dropdown) {
+        dropdown.style.display = "block";
+    }
+
+    await showTrustedMemberPopup(
+        "Success",
+        "Trusted member approval status: " +
+        approvalResult.approvalStatus
+    );
+
+} catch (error) {
+
+    console.error(
+        "TRUSTED APPROVAL ERROR:",
+        error
+    );
+
+    await showTrustedMemberPopup(
+        "Error",
+        "Unable to confirm the approval update. Please refresh and check the status."
+    );
+
+} finally {
+
+    btn.textContent = label;
+
+    approvalActions.querySelectorAll("button")
+        .forEach(button => {
+            button.disabled = false;
+        });
+
+}
+    } finally {
+
+        btn.disabled = false;
+
+    }
+
+};
+            approvalActions.appendChild(btn);
+
+        }
+
+        if (approvalStatus === "Pending") {
+
+            createApprovalButton(
+                "Approve",
+                "Approved",
+                "#28A745"
+            );
+
+            createApprovalButton(
+                "Reject",
+                "Rejected",
+                "#DC3545"
+            );
+
+        } else if (approvalStatus === "Approved") {
+
+            createApprovalButton(
+                "Revoke Approval",
+                "Revoked",
+                "#DC3545"
+            );
+
+        } else if (
+            approvalStatus === "Rejected" ||
+            approvalStatus === "Revoked"
+        ) {
+
+            createApprovalButton(
+                "Approve",
+                "Approved",
+                "#28A745"
+            );
+
+        }
+
+        memberDetails.appendChild(approvalActions);
+
+    }
+
+}
 /* MEMBER SELECTION: ONE DETAILS BOX OUTSIDE DROPDOWN */
 card.onclick = function(event){
 
