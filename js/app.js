@@ -5801,9 +5801,26 @@ document.getElementById("verifyPass").onclick = async () => {
 
         if (typeof successFunction === "function") {
 
-            successFunction();
+    const sensitiveAccessToken = String(
+        result.sensitiveAccessToken || ""
+    ).trim();
 
-        } else {
+    if (
+        moduleName === "Memory" &&
+        !sensitiveAccessToken
+    ) {
+        showMessage(
+            "Sensitive Access Token missing.",
+            "error",
+            3000
+        );
+
+        return;
+    }
+
+    successFunction(sensitiveAccessToken);
+
+} else {
 
             reportsLayout(
                 moduleName + " " + reportType,
