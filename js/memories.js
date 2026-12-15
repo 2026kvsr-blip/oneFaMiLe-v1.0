@@ -1473,8 +1473,16 @@ async function showTrustedMembersFavourite3(group) {
 
         let selected = selectedFavouriteMembers[listId] || [];
 
-        selectedTrustedGroupIDs.delete(groupId);
+if (selectedTrustedGroupIDs.has(groupId)) {
 
+    selectedTrustedGroupIDs.delete(groupId);
+
+    selectionHelp.textContent =
+        'Individual selection active. Future registered members will not receive this memory through this group selection.';
+
+    selectionHelp.style.color = '#C77700';
+
+}
         selected = selected.filter(member =>
             !(
                 String(member.familyId) === groupId &&
@@ -1512,7 +1520,13 @@ async function showTrustedMembersFavourite3(group) {
 
     heading.textContent =
         group.familyName || 'Trusted Members';
+const selectionHelp = document.createElement('div');
 
+selectionHelp.style.cssText =
+    'font-size:12px;color:#52677b;line-height:1.5;margin-bottom:8px;';
+
+selectionHelp.textContent =
+    'Changing individual selections shares this memory only with the selected members.';
     const uniqueMembers = new Map();
 
     (group.members || []).forEach(member => {
@@ -1738,11 +1752,11 @@ sortRow.append(countLabel, sortBtn);
 
 listPopup.append(
     heading,
+    selectionHelp,
     sortRow,
     listBox,
     closeBtn
 );
-
     listOverlay.appendChild(listPopup);
 
     document.body.appendChild(listOverlay);
@@ -1766,7 +1780,15 @@ function showFavouriteMembers() {
         heading.textContent = 'Trusted Members';
 
         groupPopup.appendChild(heading);
+const sharingHelp = document.createElement('div');
 
+sharingHelp.style.cssText =
+    'font-size:12px;color:#52677b;line-height:1.5;margin-bottom:10px;';
+
+sharingHelp.textContent =
+    'Select group checkbox to share with all current and future approved members. Tap group name to select individual members.';
+
+groupPopup.appendChild(sharingHelp);
         groups.forEach(group => {
 
             const groupBtn = document.createElement('button');
