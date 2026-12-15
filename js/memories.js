@@ -4926,21 +4926,29 @@ document.addEventListener("click", function(event) {
    MEMORIES REPORTS + CUSTOM SEARCH
    Kept in memories.js so app.js only needs small route changes.
 ========================================================== */
-async function loadSecureMemoryMedia(memoryId, fileId) {
+async function loadSecureMemoryMedia(
+    memoryId,
+    fileId,
+    sensitiveAccessToken = '',
+    reportSessionToken = '',
+    accessMode = 'normal'
+) {
 
     const token =
         sessionStorage.getItem('sessionToken') || '';
 
-    if (!token) {
+    if (!token || token !== reportSessionToken) {
         throw new Error('Please login again.');
     }
 
     const params = new URLSearchParams({
-        action: 'getMemoryMedia',
-        sessionToken: token,
-        memoryId: String(memoryId),
-        fileId: String(fileId)
-    });
+    action: 'getMemoryMedia',
+    sessionToken: token,
+    memoryId: String(memoryId),
+    fileId: String(fileId),
+    reportAccess: accessMode,
+    sensitiveAccessToken: sensitiveAccessToken
+});
 
     const response = await fetch(
         "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec",
@@ -5480,8 +5488,12 @@ mediaTypes:['All'],
          run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
       try{
         const api='https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
-        const params=new URLSearchParams({action:'getMemoryReports',sessionToken:token});
-        const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
+const params = new URLSearchParams({
+    action: 'getMemoryReports',
+    sessionToken: token,
+    reportAccess: accessMode,
+    sensitiveAccessToken: sensitiveAccessToken
+});        const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
         const data=await response.json();if(data.status!=='success')throw new Error(data.message||'Unable to load Memories.');
         const allRows=[...(data.myMemories||[]).map(x=>({...x,_owned:true})),...(data.sharedMemories||[]).map(x=>({...x,_owned:false}))];
         const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
@@ -6095,10 +6107,13 @@ memoryPhotoOutput
 
         try {
 
-            const blob = await loadSecureMemoryMedia(
-                btn.dataset.memoryId,
-                btn.dataset.fileId
-            );
+           const blob = await loadSecureMemoryMedia(
+    btn.dataset.memoryId,
+    btn.dataset.fileId,
+    sensitiveAccessToken,
+    token,
+    accessMode
+);
 
             if (!btn.isConnected) return;
 
