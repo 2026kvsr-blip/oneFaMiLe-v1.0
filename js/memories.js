@@ -14,7 +14,6 @@ function memoryStyleOnce() {
     
             margin: 0 auto;
         }
-
         .memory-page .expense-panel {
             padding: 12px;
             background: #f0f7ff;
