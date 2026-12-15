@@ -287,8 +287,10 @@ if (
 }
             showPage(
                 pageTitle(
-                    "Trusted Members",
-                    "images/colorbtns/Family1.png"
+                    isFamilyTrustedPage
+    ? "Registered Trusted Members"
+    : "Trusted Members",
+"images/colorbtns/Family1.png"
                 ) +
 
                 `
@@ -825,10 +827,18 @@ async function loadTrustedMembers(){
             return;
         }
 
-       const members =
+     const allTrustedMembers =
     Array.isArray(result.trustedMembers)
         ? result.trustedMembers
         : [];
+
+const members = isFamilyTrustedPage
+    ? allTrustedMembers.filter(member =>
+        member &&
+        member.isRegistered === true &&
+        String(member.approvalStatus || "").trim() === "Approved"
+    )
+    : allTrustedMembers;
 
 const trustedMembersData = members.map(function(item) {
     return typeof item === "string"
@@ -851,7 +861,10 @@ const countElement =
 
 if (countElement) {
     countElement.textContent =
-        "Total Members: " + trustedMembersData.length;
+        (isFamilyTrustedPage
+            ? "Registered Members: "
+            : "Total Members: ") +
+        trustedMembersData.length;
 }
 
 list.replaceChildren();
@@ -1191,12 +1204,13 @@ if(trustedSortMobile){
     };
 }
 
-if(members.length === 0){
-            list.textContent =
-                "No trusted members added.";
+if (members.length === 0) {
+    list.textContent = isFamilyTrustedPage
+        ? "No approved registered trusted members."
+        : "No trusted members added.";
 
-            return;
-        }
+    return;
+}
 
         members.forEach(function(item){
 
