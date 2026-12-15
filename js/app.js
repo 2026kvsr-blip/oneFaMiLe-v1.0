@@ -6777,7 +6777,10 @@ showMessage("New Pass Codes do not match.","warning",3000);
 formData.append("loginId", user.loginUserName);
     formData.append("oldPassCode", oldPass);
     formData.append("newPassCode", newPass);
-
+formData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
     try {
 
         const response = await fetch(API_URL, {
@@ -6790,11 +6793,6 @@ formData.append("loginId", user.loginUserName);
         showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
         if (result.status === "success") {
-
-            sessionStorage.setItem(
-                "passCode",
-                newPass
-            );
 
             oldPassCode.value = "";
             changeNewPassCode.value = "";
@@ -6999,12 +6997,7 @@ const user = JSON.parse(sessionStorage.getItem("user"));
         const result = await response.json();
         if (result.status == "success") {
 
-            sessionStorage.setItem(
-                
-                "passCode",
-                newPass
-            );
-
+           
             showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
             homeBtn.click();
