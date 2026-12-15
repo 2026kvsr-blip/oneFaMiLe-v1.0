@@ -1369,9 +1369,17 @@ btn.onclick = async function(event) {
     event.preventDefault();
     event.stopPropagation();
 
-    if (btn.disabled) return;
+   if (btn.disabled) return;
 
-    btn.disabled = true;
+const approvalButtons = Array.from(
+    list.querySelectorAll(
+        "button[data-approval-status]"
+    )
+);
+
+approvalButtons.forEach(button => {
+    button.disabled = true;
+});
 
     try {
 
@@ -1389,13 +1397,34 @@ btn.onclick = async function(event) {
 const token =
     sessionStorage.getItem("sessionToken");
 
-if (!token) {
+if (!token || token !== sessionToken) {
 
     await showTrustedMemberPopup(
-        "Session Expired",
+        "Session Changed",
         "Please login again."
     );
 
+    return;
+}
+
+if (
+    !list.isConnected ||
+    !card.isConnected ||
+    document.getElementById(
+        "trustedMembersList"
+    ) !== list
+) {
+    return;
+}
+
+const activeFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
+
+if (
+    String(activeFamily?.familyId || "").trim() !==
+    String(currentFamily.familyId || "").trim()
+) {
     return;
 }
 
@@ -1475,7 +1504,24 @@ try {
         "Trusted member approval status: " +
         approvalResult.approvalStatus
     );
+if (
+    list.isConnected &&
+    document.getElementById(
+        "trustedMembersList"
+    ) === list &&
+    sessionStorage.getItem("sessionToken") === token
+) {
 
+    const activeDropdown =
+        document.getElementById(
+            "trustedSearchDropdown"
+        );
+
+    if (activeDropdown) {
+        activeDropdown.style.display = "block";
+    }
+
+}
 } catch (error) {
 
     console.error(
@@ -1498,11 +1544,13 @@ try {
         });
 
 }
-    } finally {
+   } finally {
 
-        btn.disabled = false;
+    approvalButtons.forEach(button => {
+        button.disabled = false;
+    });
 
-    }
+}
 
 };
             approvalActions.appendChild(btn);
