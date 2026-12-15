@@ -5132,8 +5132,12 @@ function memoryReportsStyleOnce() {
     document.head.appendChild(style);
 }
 
-function memoryReportsFilterPageNew(backFunction, customSearch = false, accessMode = 'normal') {
-    memoryReportsStyleOnce();
+function memoryReportsFilterPageNew(
+    backFunction,
+    customSearch = false,
+    accessMode = 'normal',
+    mediaToReopen = null
+) {    memoryReportsStyleOnce();
     const todayDate = new Date();
     const todayISO = `${todayDate.getFullYear()}-${String(todayDate.getMonth()+1).padStart(2,'0')}-${String(todayDate.getDate()).padStart(2,'0')}`;
     const todayYear = todayDate.getFullYear();
@@ -5463,8 +5467,12 @@ if (
             sessionStorage.getItem('sessionToken'),
         expiresAt: Date.now() + 290000
     };
-            memoryReportsFilterPageNew(backFunction, customSearch, accessMode);
-             const restoredType =
+memoryReportsFilterPageNew(
+    backFunction,
+    customSearch,
+    accessMode,
+    mediaToReopen
+);             const restoredType =
     document.getElementById('memRptType');
 
 if (restoredType && savedFields.memRptType) {
@@ -6321,12 +6329,109 @@ pendingMediaReverification = {
     sessionToken: token,
     accessMode: accessMode
 };
-    showMemoryMessage(
-        'Sensitive Access Expired',
-        'Please verify your Pass Code again.'
+    mediaReverificationRunning = true;
+
+const requestedMedia = {
+    ...pendingMediaReverification
+};
+
+function restoreMediaReport(
+    newAccessToken = '',
+    reopenMedia = false
+) {
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token
+    ) {
+        return;
+    }
+
+    window.memoryReportVerifiedAccess =
+        newAccessToken
+            ? {
+                mode: accessMode,
+                token: newAccessToken,
+                sessionToken: token,
+                expiresAt: Date.now() + 290000
+            }
+            : null;
+
+    memoryReportsFilterPageNew(
+        backFunction,
+        customSearch,
+        accessMode,
+        reopenMedia ? requestedMedia : null
     );
 
-    return;
+    const restoredType =
+        document.getElementById('memRptType');
+
+    if (restoredType && savedMediaReportFields.memRptType) {
+
+        restoredType.value =
+            savedMediaReportFields.memRptType;
+
+        restoredType.dispatchEvent(
+            new Event('change')
+        );
+    }
+
+    Object.entries(savedMediaReportFields)
+        .forEach(([id, value]) => {
+
+            const el = document.getElementById(id);
+
+            if (!el) return;
+
+            if (el.type === 'checkbox') {
+                el.checked = value;
+            } else {
+                el.value = value;
+            }
+
+        });
+
+    document.getElementById('memRptVisibleTo')
+        ?.dispatchEvent(new Event('change'));
+
+    document.getElementById('memRptPeriod')
+        ?.dispatchEvent(new Event('change'));
+
+    if (reopenMedia) {
+
+        const generateBtn =
+            document.getElementById('memRptGenerate');
+
+        setTimeout(() => {
+
+            if (
+                generateBtn?.isConnected &&
+                sessionStorage.getItem('sessionToken') === token
+            ) {
+                generateBtn.click();
+            }
+
+        }, 0);
+    }
+}
+
+openSensitive(
+    'Memory',
+    accessMode === 'sensitive'
+        ? 'Sensitive Reports'
+        : 'All Reports',
+
+    () => restoreMediaReport(),
+
+    (newAccessToken) => {
+
+        if (!newAccessToken) return;
+
+        restoreMediaReport(newAccessToken, true);
+    }
+);
+
+return;
 }
 
 showMemoryMessage(
@@ -6344,6 +6449,56 @@ showMemoryMessage(
     });
 
 });
+         if (mediaToReopen) {
+
+    const requestedMedia = mediaToReopen;
+
+    mediaToReopen = null;
+
+    if (
+        requestedMedia.sessionToken === token &&
+        requestedMedia.accessMode === accessMode &&
+        sessionStorage.getItem('sessionToken') === token
+    ) {
+
+        const targetMediaBtn = Array.from(
+            memoryPhotoOutput.querySelectorAll(
+                '.memory-secure-media-btn'
+            )
+        ).find(button =>
+
+            button.dataset.memoryId ===
+                requestedMedia.memoryId &&
+
+            button.dataset.fileId ===
+                requestedMedia.fileId &&
+
+            button.dataset.mediaKind ===
+                requestedMedia.mediaKind
+        );
+
+        if (targetMediaBtn) {
+
+            setTimeout(() => {
+
+                if (
+                    targetMediaBtn.isConnected &&
+                    sessionStorage.getItem('sessionToken') === token
+                ) {
+                    targetMediaBtn.click();
+                }
+
+            }, 0);
+
+        } else {
+
+            showMemoryMessage(
+                'Media Access',
+                'Selected media is no longer available.'
+            );
+        }
+    }
+}
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
