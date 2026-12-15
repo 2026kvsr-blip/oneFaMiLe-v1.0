@@ -4964,6 +4964,17 @@ async function loadSecureMemoryMedia(
 
     const result = await response.json();
 
+    if (result.code === 'SENSITIVE_REVERIFY_REQUIRED') {
+
+        const error = new Error(
+            result.message || 'Sensitive access expired.'
+        );
+
+        error.code = 'SENSITIVE_REVERIFY_REQUIRED';
+
+        throw error;
+    }
+
     if (
         result.status !== 'success' ||
         !result.data ||
@@ -5453,6 +5464,15 @@ if (
         expiresAt: Date.now() + 290000
     };
             memoryReportsFilterPageNew(backFunction, customSearch, accessMode);
+             const restoredType =
+    document.getElementById('memRptType');
+
+if (restoredType && savedFields.memRptType) {
+
+    restoredType.value = savedFields.memRptType;
+
+    restoredType.dispatchEvent(new Event('change'));
+}
             Object.entries(savedFields).forEach(([id, value]) => {
               const el = document.getElementById(id);
               if (!el) return;
@@ -5461,8 +5481,13 @@ if (
             });
             const visibleSelect = document.getElementById('memRptVisibleTo');
             if (visibleSelect) visibleSelect.dispatchEvent(new Event('change'));
-            const typeSelect = document.getElementById('memRptType');
-            if (typeSelect) typeSelect.dispatchEvent(new Event('change'));
+            const restoredPeriod =
+    document.getElementById('memRptPeriod');
+
+if (restoredPeriod) {
+
+    restoredPeriod.dispatchEvent(new Event('change'));
+}
             setTimeout(() => document.getElementById('memRptGenerate')?.click(), 0);
           }
         );
@@ -5500,6 +5525,20 @@ if (
     sessionStorage.getItem('sessionToken') !== token ||
     !run.isConnected
 ) {
+    return;
+}
+
+if (
+    requiresSensitiveAccess &&
+    data.code === 'SENSITIVE_REVERIFY_REQUIRED'
+) {
+
+    window.memoryReportVerifiedAccess = null;
+
+    run.disabled = false;
+
+    run.click();
+
     return;
 }
 
