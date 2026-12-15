@@ -5627,6 +5627,9 @@ ${reportType}
 <input
 id="reportPassCode"
 type="password"
+inputmode="numeric"
+maxlength="6"
+autocomplete="off"
 placeholder="Enter Pass Code">
 
 <span
@@ -5681,6 +5684,7 @@ style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff
 </div>
 ` : `
 <div align="center">
+<button id="verifyPass" class="back-btn">Verify</button>
 <button id="passBack" class="back-btn">← Back</button>
 </div>
 `}
@@ -5712,91 +5716,120 @@ if(toggle){
 
 }
     
-document.getElementById("verifyPass").onclick = () => {
+document.getElementById("verifyPass").onclick = async () => {
 
-    const sensitiveLockMsg =
-document.getElementById("sensitiveLockMsg");
-const now = Date.now();
+    const btn = document.getElementById("verifyPass");
 
-if(
-    lockState.sensitive.attempts > 0 &&
-    !isLocked("sensitive") &&
-    (now - lastSensitiveAttemptTime) >= ATTEMPT_RESET_TIME * 1000
-){
+    const input = document.getElementById("reportPassCode");
 
-    lockState.sensitive.attempts = 0;
+    const enteredPass = input.value.trim();
 
-}
-if(isLocked("sensitive")){
+    if (!/^\d{6}$/.test(enteredPass)) {
 
-    updateLockUI(
-        "sensitive",
-        sensitiveLockMsg
-    );
+        showMessage(
+            "Enter a valid 6-digit Pass Code.",
+            "warning",
+            3000
+        );
 
-    return;
+        input.focus();
 
-}else{
+        return;
+    }
 
-    sensitiveLocked = false;
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
 
-}   
-    const enteredPass =
-        document.getElementById("reportPassCode").value.trim();
+    if (!token) {
 
-    const savedPass =
-        sessionStorage.getItem("passCode");
+        showMessage("Please login again.", "warning", 3000);
 
-    if (enteredPass === "") {
+        return;
+    }
 
-    showMessage(
-        "Enter Pass Code.",
-        "warning",
-        3000
-    );
+    btn.disabled = true;
 
-    document.getElementById("reportPassCode").focus();
+    btn.textContent = "Verifying...";
 
-    return;
-}
+    input.disabled = true;
 
-   if (enteredPass !== savedPass) {
+    try {
 
-lockState.sensitive.attempts++;
- lastSensitiveAttemptTime = Date.now();      
-    //lastSensitiveAttemptTime = Date.now();
+        const formData = new FormData();
 
-   if(lockState.sensitive.attempts >= 3){
-    startLock(
-        "sensitive",
-        60,
-        sensitiveLockMsg
-    );
+        formData.append(
+            "action",
+            "verifySensitiveReportAccess"
+        );
 
-   
-    return;
+        formData.append("sessionToken", token);
 
-}
-   showMessage(
-    "Wrong Pass Code. Attempts Remaining : " +
-    (3 - lockState.sensitive.attempts),
-    "warning",
-    3000
-);
-    document.getElementById("reportPassCode").focus();
+        formData.append(
+            "sensitivePassCode",
+            enteredPass
+        );
 
-    return;
-}
-lockState.sensitive.attempts = 0;
+        const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData
+        });
 
-if (typeof successFunction === "function") {
-    successFunction();
-} else {
-    reportsLayout(
-        moduleName + " " + reportType,
-        backFunction
-    );
-}
+        const result = await response.json();
+
+        if (
+            !btn.isConnected ||
+            document.getElementById("verifyPass") !== btn ||
+            sessionStorage.getItem("sessionToken") !== token
+        ) {
+            return;
+        }
+
+        if (result.status !== "success") {
+
+            showMessage(
+                result.message || "Pass Code verification failed.",
+                "warning",
+                3000
+            );
+
+            input.value = "";
+
+            return;
+        }
+
+        input.value = "";
+
+        if (typeof successFunction === "function") {
+
+            successFunction();
+
+        } else {
+
+            reportsLayout(
+                moduleName + " " + reportType,
+                backFunction
+            );
+
+        }
+
+    } catch (error) {
+
+        showMessage(
+            "Unable to verify Pass Code.",
+            "error",
+            3000
+        );
+
+    } finally {
+
+        input.value = "";
+        input.disabled = false;
+
+        btn.disabled = false;
+        btn.textContent = "Verify";
+
+    }
+
 };
 
     
