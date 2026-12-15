@@ -5494,8 +5494,21 @@ const params = new URLSearchParams({
     reportAccess: accessMode,
     sensitiveAccessToken: sensitiveAccessToken
 });        const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
-        const data=await response.json();if(data.status!=='success')throw new Error(data.message||'Unable to load Memories.');
-        const allRows=[...(data.myMemories||[]).map(x=>({...x,_owned:true})),...(data.sharedMemories||[]).map(x=>({...x,_owned:false}))];
+const data = await response.json();
+
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    !run.isConnected
+) {
+    return;
+}
+
+if (data.status !== 'success') {
+    throw new Error(
+        data.message || 'Unable to load Memories.'
+    );
+}
+         const allRows=[...(data.myMemories||[]).map(x=>({...x,_owned:true})),...(data.sharedMemories||[]).map(x=>({...x,_owned:false}))];
         const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
         const dateOf=x=>{const v=String(x.memoryDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';};
         const countFiles=v=>String(v||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).length;
@@ -6115,8 +6128,12 @@ memoryPhotoOutput
     accessMode
 );
 
-            if (!btn.isConnected) return;
-
+if (
+    !btn.isConnected ||
+    sessionStorage.getItem('sessionToken') !== token
+) {
+    return;
+}
             const kind = btn.dataset.mediaKind;
 
             if (
@@ -6131,7 +6148,7 @@ memoryPhotoOutput
             mediaUrl = URL.createObjectURL(blob);
 
             const modal = document.createElement('div');
-
+modal.className = 'memory-secure-media-modal';
             modal.style.cssText =
                 'position:fixed;inset:0;z-index:1000000;' +
                 'background:rgba(0,0,0,.82);display:flex;' +
@@ -6170,9 +6187,19 @@ memoryPhotoOutput
                     'width:100%;max-width:400px;';
 
             }
+const mediaSessionMonitor = setInterval(() => {
 
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        !btn.isConnected ||
+        !modal.isConnected
+    ) {
+        close();
+    }
+
+}, 500);
             function close() {
-
+clearInterval(mediaSessionMonitor);
                 if (kind === 'voice') {
                     media.pause();
                 }
