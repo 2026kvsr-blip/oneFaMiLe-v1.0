@@ -5493,7 +5493,7 @@ if (restoredPeriod) {
         );
         return;
       }
-      const sensitiveAccessToken =
+      let sensitiveAccessToken =
     requiresSensitiveAccess
         ? String(verifiedAccess?.token || '')
         : '';
@@ -6143,14 +6143,22 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
         showPage(reportHtml);
         const memoryPhotoOutput =
     document.getElementById('memoryReportOutput');
-
+let mediaReverificationRunning = false;
 memoryPhotoOutput
     .querySelectorAll('.memory-secure-media-btn')
     .forEach(btn => {
 
-    btn.addEventListener('click', async () => {
+   btn.addEventListener('click', async () => {
 
-        const originalText = btn.textContent;
+    if (
+        mediaReverificationRunning ||
+        btn.disabled ||
+        sessionStorage.getItem('sessionToken') !== token
+    ) {
+        return;
+    }
+
+    const originalText = btn.textContent;
 
         btn.disabled = true;
         btn.textContent = 'Loading...';
@@ -6278,10 +6286,32 @@ clearInterval(mediaSessionMonitor);
                 URL.revokeObjectURL(mediaUrl);
             }
 
-            showMemoryMessage(
-                'Media Access',
-                error.message || 'Unable to open media.'
-            );
+            if (
+    !btn.isConnected ||
+    sessionStorage.getItem('sessionToken') !== token
+) {
+    return;
+}
+
+if (
+    requiresSensitiveAccess &&
+    error.code === 'SENSITIVE_REVERIFY_REQUIRED'
+) {
+
+    sensitiveAccessToken = '';
+
+    showMemoryMessage(
+        'Sensitive Access Expired',
+        'Please verify your Pass Code again.'
+    );
+
+    return;
+}
+
+showMemoryMessage(
+    'Media Access',
+    error.message || 'Unable to open media.'
+);
 
         } finally {
 
