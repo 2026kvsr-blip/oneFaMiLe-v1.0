@@ -5497,7 +5497,20 @@ if (restoredPeriod) {
     requiresSensitiveAccess
         ? String(verifiedAccess?.token || '')
         : '';
+const savedMediaReportFields = {};
 
+document.querySelectorAll(
+    '.memory-report-page input, .memory-report-page select'
+).forEach(el => {
+
+    if (!el.id) return;
+
+    savedMediaReportFields[el.id] =
+        el.type === 'checkbox'
+            ? el.checked
+            : el.value;
+
+});
 window.memoryReportVerifiedAccess = null;
       const token=sessionStorage.getItem('sessionToken')||'';
       if(!token){showMessage('Please login again.','warning',3000);return;}
@@ -6144,6 +6157,7 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
         const memoryPhotoOutput =
     document.getElementById('memoryReportOutput');
 let mediaReverificationRunning = false;
+         let pendingMediaReverification = null;
 memoryPhotoOutput
     .querySelectorAll('.memory-secure-media-btn')
     .forEach(btn => {
@@ -6151,12 +6165,13 @@ memoryPhotoOutput
    btn.addEventListener('click', async () => {
 
     if (
-        mediaReverificationRunning ||
-        btn.disabled ||
-        sessionStorage.getItem('sessionToken') !== token
-    ) {
-        return;
-    }
+    mediaReverificationRunning ||
+    btn.disabled ||
+    !btn.isConnected ||
+    sessionStorage.getItem('sessionToken') !== token
+) {
+    return;
+}
 
     const originalText = btn.textContent;
 
@@ -6299,7 +6314,13 @@ if (
 ) {
 
     sensitiveAccessToken = '';
-
+pendingMediaReverification = {
+    memoryId: btn.dataset.memoryId,
+    fileId: btn.dataset.fileId,
+    mediaKind: btn.dataset.mediaKind,
+    sessionToken: token,
+    accessMode: accessMode
+};
     showMemoryMessage(
         'Sensitive Access Expired',
         'Please verify your Pass Code again.'
