@@ -4926,7 +4926,62 @@ document.addEventListener("click", function(event) {
    MEMORIES REPORTS + CUSTOM SEARCH
    Kept in memories.js so app.js only needs small route changes.
 ========================================================== */
+async function loadSecureMemoryMedia(memoryId, fileId) {
 
+    const token =
+        sessionStorage.getItem('sessionToken') || '';
+
+    if (!token) {
+        throw new Error('Please login again.');
+    }
+
+    const params = new URLSearchParams({
+        action: 'getMemoryMedia',
+        sessionToken: token,
+        memoryId: String(memoryId),
+        fileId: String(fileId)
+    });
+
+    const response = await fetch(
+        "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec",
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type':
+                    'application/x-www-form-urlencoded'
+            },
+            body: params
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        result.status !== 'success' ||
+        !result.data ||
+        !result.mimeType
+    ) {
+        throw new Error(
+            result.message || 'Media access denied.'
+        );
+    }
+
+    if (sessionStorage.getItem('sessionToken') !== token) {
+        throw new Error('Login session changed.');
+    }
+
+    const binary = atob(result.data);
+
+    const bytes = Uint8Array.from(
+        binary,
+        char => char.charCodeAt(0)
+    );
+
+    return new Blob(
+        [bytes],
+        { type: result.mimeType }
+    );
+}
 function memoryReportsStyleOnce() {
     if (document.getElementById('memoryReportsStyles')) return;
     const style = document.createElement('style');
@@ -5459,44 +5514,42 @@ if(!chosen.includes('All')){
          const td=v=>`<td style="border:1px solid #d2deea;padding:6px 5px;vertical-align:top;">${v}</td>`;
         const mediaFiles=value=>String(value||'').split(/\n|,/).map(v=>v.trim()).filter(Boolean);
         const safeMediaUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}};
-       const mediaCell=(value,kind)=>{
-    const files=mediaFiles(value);
+      const mediaCell = (value, kind, memoryId) => {
 
-    if(!files.length) return '—';
+    const files = mediaFiles(value);
 
-    if(kind==='photo'){
-        return `<div style="display:flex;flex-wrap:wrap;gap:3px;min-width:60px;">
-            ${files.map(file=>{
-                const url=safeMediaUrl(file);
-                if(!url) return '';
+    if (!files.length) return '—';
 
-                const match=url.match(/[?&]id=([^&]+)/i)||url.match(/\/d\/([^/?]+)/i);
-                const thumbUrl=/drive\.google\.com/i.test(url)&&match
-                    ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w180`
-                    : url;
+    return `<div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${files.map((file, i) => {
 
-                return `<button type="button"
-                    class="memory-photo-preview-btn"
-                    data-memory-photo="${esc(url)}"
-                    style="display:inline-flex;width:28px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;">
-                    <img src="${esc(thumbUrl)}"
-                        alt="Memory Photo"
-                        loading="lazy"
-                        style="width:26px;height:26px;object-fit:cover;border:1px solid #c4d4ff;border-radius:4px;">
-                </button>`;
-            }).join('')}
-        </div>`;
-    }
+            const url = safeMediaUrl(file);
 
-    return `<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:90px;">
-        ${files.map((file,i)=>{
-            const url=safeMediaUrl(file);
-            if(!url) return '';
-            const label=kind==='video'?'▶ Video ':'♫ Voice ';
-            return `<a href="${esc(url)}" target="_blank" rel="noopener"
-                style="display:inline-block;padding:5px 7px;border:1px solid #9bb9d4;border-radius:6px;color:#245b91;text-decoration:none;">
-                ${label}${i+1}
-            </a>`;
+            if (!url) return '';
+
+            const match =
+                url.match(/[?&]id=([A-Za-z0-9_-]+)/i) ||
+                url.match(/\/d\/([A-Za-z0-9_-]+)/i);
+
+            if (!match) return '';
+
+            if (kind === 'video') {
+                return 'Coming Soon';
+            }
+
+            const label = kind === 'photo'
+                ? '📷 Photo '
+                : '♫ Voice ';
+
+            return `<button type="button"
+                class="memory-secure-media-btn"
+                data-memory-id="${esc(memoryId)}"
+                data-file-id="${esc(match[1])}"
+                data-media-kind="${esc(kind)}"
+                style="padding:5px 7px;border:1px solid #9bb9d4;border-radius:6px;background:#fff;color:#245b91;cursor:pointer;">
+                ${label}${i + 1}
+            </button>`;
+
         }).join('')}
     </div>`;
 };
@@ -5772,8 +5825,13 @@ vals.push(
     esc(x.memoryPlace || '')
 );
   mediaColumns.forEach(m => {
-    vals.push(mediaCell(x[m.field], m.kind));
-});
+vals.push(
+    mediaCell(
+        x[m.field],
+        m.kind,
+        x.memoryId
+    )
+);});
 
 if (showDescription) {
     vals.push(esc(x.description || ''));
@@ -5990,57 +6048,141 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
           </div>
         </div>`;
         showPage(reportHtml);
-         const memoryPhotoOutput =
+        const memoryPhotoOutput =
     document.getElementById('memoryReportOutput');
 
-memoryPhotoOutput.querySelectorAll('.memory-photo-preview-btn')
-.forEach(photoBtn => photoBtn.addEventListener('click', () => {
+memoryPhotoOutput
+    .querySelectorAll('.memory-secure-media-btn')
+    .forEach(btn => {
 
-    const rawUrl = photoBtn.getAttribute('data-memory-photo') || '';
+    btn.addEventListener('click', async () => {
 
-    const match =
-        rawUrl.match(/[?&]id=([^&]+)/i) ||
-        rawUrl.match(/\/d\/([^/?]+)/i);
+        const originalText = btn.textContent;
 
-    const displayUrl =
-        /drive\.google\.com/i.test(rawUrl) && match
-        ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`
-        : rawUrl;
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
 
-    let modal = document.getElementById('memoryPhotoPreviewModal');
+        let mediaUrl = '';
 
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'memoryPhotoPreviewModal';
+        try {
 
-        modal.style.cssText =
-            'position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;';
+            const blob = await loadSecureMemoryMedia(
+                btn.dataset.memoryId,
+                btn.dataset.fileId
+            );
 
-        modal.innerHTML = `
-            <button type="button"
-                style="position:absolute;top:12px;right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#222;font-size:30px;cursor:pointer;">×</button>
-            <img alt="Memory Photo Preview"
-                style="display:block;max-width:100%;max-height:88vh;object-fit:contain;border-radius:6px;">
-        `;
+            if (!btn.isConnected) return;
 
-        document.body.appendChild(modal);
+            const kind = btn.dataset.mediaKind;
 
-        const close = () => modal.style.display = 'none';
+            if (
+                (kind === 'photo' &&
+                    !blob.type.startsWith('image/')) ||
+                (kind === 'voice' &&
+                    !blob.type.startsWith('audio/'))
+            ) {
+                throw new Error('Invalid media format.');
+            }
 
-        modal.querySelector('button').addEventListener('click', close);
+            mediaUrl = URL.createObjectURL(blob);
 
-        modal.addEventListener('click', event => {
-            if (event.target === modal) close();
-        });
+            const modal = document.createElement('div');
 
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') close();
-        });
-    }
+            modal.style.cssText =
+                'position:fixed;inset:0;z-index:1000000;' +
+                'background:rgba(0,0,0,.82);display:flex;' +
+                'align-items:center;justify-content:center;' +
+                'padding:18px;box-sizing:border-box;';
 
-    modal.querySelector('img').src = displayUrl;
-    modal.style.display = 'flex';
-}));
+            const closeBtn =
+                document.createElement('button');
+
+            closeBtn.type = 'button';
+            closeBtn.textContent = '×';
+
+            closeBtn.style.cssText =
+                'position:absolute;top:12px;right:16px;' +
+                'width:42px;height:42px;border:0;' +
+                'border-radius:50%;background:#fff;' +
+                'color:#222;font-size:30px;cursor:pointer;';
+
+            const media = document.createElement(
+                kind === 'photo' ? 'img' : 'audio'
+            );
+
+            media.src = mediaUrl;
+
+            if (kind === 'photo') {
+
+                media.style.cssText =
+                    'max-width:100%;max-height:88vh;' +
+                    'object-fit:contain;border-radius:6px;';
+
+            } else {
+
+                media.controls = true;
+
+                media.style.cssText =
+                    'width:100%;max-width:400px;';
+
+            }
+
+            function close() {
+
+                if (kind === 'voice') {
+                    media.pause();
+                }
+
+                media.removeAttribute('src');
+
+                URL.revokeObjectURL(mediaUrl);
+
+                modal.remove();
+
+                document.removeEventListener(
+                    'keydown', onKeyDown
+                );
+            }
+
+            function onKeyDown(event) {
+                if (event.key === 'Escape') close();
+            }
+
+            closeBtn.onclick = close;
+
+            modal.onclick = event => {
+                if (event.target === modal) close();
+            };
+
+            document.addEventListener(
+                'keydown', onKeyDown
+            );
+
+            modal.append(closeBtn, media);
+
+            document.body.appendChild(modal);
+
+        } catch (error) {
+
+            if (mediaUrl) {
+                URL.revokeObjectURL(mediaUrl);
+            }
+
+            showMemoryMessage(
+                'Media Access',
+                error.message || 'Unable to open media.'
+            );
+
+        } finally {
+
+            btn.disabled = false;
+            btn.textContent = originalText;
+
+        }
+
+    });
+
+});
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
