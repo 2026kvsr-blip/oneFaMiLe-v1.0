@@ -1466,6 +1466,39 @@ checkbox.checked = !!selectedFavouriteMembers[
 
 async function showTrustedMembersFavourite3(group) {
 
+    const listId = String(item.favouriteListId);
+    const groupId = String(group.familyId);
+
+    function updateTrustedMemberSelection(userId, checked) {
+
+        let selected = selectedFavouriteMembers[listId] || [];
+
+        selectedTrustedGroupIDs.delete(groupId);
+
+        selected = selected.filter(member =>
+            !(
+                String(member.familyId) === groupId &&
+                String(member.userId) === userId
+            )
+        );
+
+        if (checked) {
+            selected.push({
+                familyId: groupId,
+                userId: userId
+            });
+        }
+
+        if (selected.length) {
+            selectedFavouriteMembers[listId] = selected;
+            selectedFavouriteListIds.add(listId);
+        } else {
+            delete selectedFavouriteMembers[listId];
+            selectedFavouriteListIds.delete(listId);
+        }
+
+        checkbox.checked = selected.length > 0;
+    }
     const listOverlay = document.createElement('div');
 
     listOverlay.className = 'memory-delete-overlay';
@@ -1554,13 +1587,42 @@ function renderTrustedSection(title, sectionMembers) {
         const row = document.createElement('div');
 
         row.style.cssText =
-            'padding:10px 5px;border-bottom:1px solid #eeeeee;color:#2878C8;font-size:14px;';
+    'display:flex;align-items:center;gap:8px;padding:10px 5px;border-bottom:1px solid #eeeeee;color:#2878C8;font-size:14px;';
 
-        row.textContent =
-            (index + 1) + '. ' +
-            String(member.name || member.loginUserName || '');
+const memberCheck = document.createElement('input');
 
-        listBox.appendChild(row);
+memberCheck.type = 'checkbox';
+
+memberCheck.style.cssText =
+    'width:18px;height:18px;flex-shrink:0;';
+
+const userId = String(member.userId);
+
+memberCheck.checked =
+    (selectedFavouriteMembers[listId] || [])
+        .some(selected =>
+            String(selected.familyId) === groupId &&
+            String(selected.userId) === userId
+        );
+
+memberCheck.onchange = function() {
+
+    updateTrustedMemberSelection(
+        userId,
+        memberCheck.checked
+    );
+
+};
+
+const memberName = document.createElement('span');
+
+memberName.textContent =
+    (index + 1) + '. ' +
+    String(member.name || member.loginUserName || '');
+
+row.append(memberCheck, memberName);
+
+listBox.appendChild(row);
 
     });
 }
@@ -1626,8 +1688,13 @@ renderTrustedMembersList();
 
     closeBtn.className = 'memory-favourite-close-btn';
 
-    closeBtn.onclick = () => listOverlay.remove();
+closeBtn.onclick = function() {
 
+    listOverlay.remove();
+
+    showFavouriteMembers();
+
+};
     const sortRow = document.createElement('div');
 
 sortRow.style.cssText = `
@@ -1706,8 +1773,15 @@ function showFavouriteMembers() {
 
             groupBtn.type = 'button';
 
-            groupBtn.textContent = group.familyName;
-
+groupBtn.textContent =
+    group.familyName +
+    (
+        selectedTrustedGroupIDs.has(
+            String(group.familyId)
+        )
+            ? ' (Entire Group)'
+            : ''
+    );
             groupBtn.style.cssText = `
                 display:block;
                 width:100%;
@@ -1777,12 +1851,11 @@ const selectedCount = groupMembers.filter(member =>
 ).length;
 
 groupCheck.checked =
-    groupMembers.length > 0 &&
-    selectedCount === groupMembers.length;
+    selectedTrustedGroupIDs.has(groupId);
 
 groupCheck.indeterminate =
-    selectedCount > 0 &&
-    selectedCount < groupMembers.length;
+    !selectedTrustedGroupIDs.has(groupId) &&
+    selectedCount > 0;
 groupCheck.onchange = function() {
 
     let selected = 
@@ -1792,8 +1865,16 @@ groupCheck.onchange = function() {
         );
 
     if (groupCheck.checked) {
-        selected.push(...groupMembers);
-    }
+
+    selectedTrustedGroupIDs.add(groupId);
+
+    selected.push(...groupMembers);
+
+} else {
+
+    selectedTrustedGroupIDs.delete(groupId);
+
+}
 
     if (selected.length) {
 
@@ -1808,7 +1889,15 @@ groupCheck.onchange = function() {
     }
 
     checkbox.checked = selected.length > 0;
+groupCheck.indeterminate = false;
 
+groupBtn.textContent =
+    group.familyName +
+    (
+        selectedTrustedGroupIDs.has(groupId)
+            ? ' (Entire Group)'
+            : ''
+    );
 };
 
 groupRow.append(groupCheck, groupBtn);
@@ -2886,6 +2975,7 @@ document.addEventListener('click', function(event) {
 });
 let selectedFavouriteMembers = {};
 let selectedFavouriteListIds = new Set();
+const selectedTrustedGroupIDs = new Set();
 let selectedMemoryShareType = '';
 let memoryShareOptionsLoaded = false;
 let memoryShareGroupsData = [];
@@ -3101,6 +3191,11 @@ if (!['group', 'custom'].includes(option.value)) {
 document.getElementById('memoryShareNone').checked = true;
 
 selectedMemoryShareType = '';
+
+selectedFavouriteMembers = {};
+selectedFavouriteListIds.clear();
+selectedTrustedGroupIDs.clear();
+
 updateMemoryVisibilityControls();
            shareGroupsContainer.querySelectorAll('input[type="checkbox"]')
                 .forEach(cb => cb.checked = false);
@@ -3120,7 +3215,12 @@ updateMemoryVisibilityControls();
 document.getElementById('memoryShareNone').checked = true;
 
 selectedMemoryShareType = '';
-        // Restore requested defaults after form reset.
+
+selectedFavouriteMembers = {};
+selectedFavouriteListIds.clear();
+selectedTrustedGroupIDs.clear();
+
+// Restore requested defaults after form reset.
         document.getElementById('memoryPriority').value = 'Low';
         memoryPrivacySelect.value = 'Normal';
 
@@ -3386,8 +3486,13 @@ if (selectedMemoryShareType === 'favourites') {
             ),
            shareType: selectedMemoryShareType,
 shareSelection: JSON.stringify(shareSelection),
-favouriteDetails: JSON.stringify(favouriteDetails)
-        });
+favouriteDetails: JSON.stringify(favouriteDetails),
+
+trustedGroupIDs: JSON.stringify(
+    selectedMemoryShareType === 'favourites'
+        ? Array.from(selectedTrustedGroupIDs)
+        : []
+)        });
 
        setMemoryBusy(true);
 saveBtn.textContent = 'Saving...';
