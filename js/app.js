@@ -4685,10 +4685,7 @@ window.memoryFavouriteListsPromise = fetch(API_URL, {
 
 updateSideMenuUser();
 updateMenuIcon();           
-            sessionStorage.setItem(
-        "passCode",
-        passCode
-            );
+           
             loginPage.classList.add("hidden");
             welcomePage.classList.add("hidden");
             dashboard.classList.remove("hidden");
@@ -6943,10 +6940,17 @@ showMessage("Please fill all the required fields.","warning",3000);
        return;
     }
     
-    if (oldPass !== sessionStorage.getItem("passCode")) {
-showMessage("Old Pass Code is incorrect.","warning",3000);
-       return;
-    }
+    if (!/^\d{6}$/.test(oldPass)) {
+
+    showMessage(
+        "Enter a valid 6-digit Old Pass Code.",
+        "warning",
+        3000
+    );
+
+    return;
+
+}
 
     if (newPass !== confirmPass) {
 showMessage("New Pass Code and Confirm Pass Code do not match.","warning",3000);
