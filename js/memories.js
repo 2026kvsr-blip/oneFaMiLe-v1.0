@@ -5405,8 +5405,27 @@ mediaChecks.forEach(cb => {
    $('memRptBack').onclick=backFunction;
     $('memRptHome').onclick=()=>{ if(typeof showHome==='function') showHome(); }; 
     $('memRptGenerate').onclick=async()=>{
-      if ((accessMode === 'sensitive' || accessMode === 'all') && window.memoryReportPassVerifiedMode !== accessMode) {
-        // Preserve the selected filters while the existing passcode screen is shown.
+const requiresSensitiveAccess =
+    accessMode === 'sensitive' ||
+    accessMode === 'all';
+
+const verifiedAccess =
+    window.memoryReportVerifiedAccess;
+
+if (
+    requiresSensitiveAccess &&
+    (
+        !verifiedAccess ||
+        verifiedAccess.mode !== accessMode ||
+        !verifiedAccess.token ||
+        verifiedAccess.sessionToken !==
+            sessionStorage.getItem('sessionToken') ||
+        Date.now() >= verifiedAccess.expiresAt
+    )
+) {
+
+    window.memoryReportVerifiedAccess = null;
+   // Preserve the selected filters while the existing passcode screen is shown.
         const savedFields = {};
         document.querySelectorAll('.memory-report-page input, .memory-report-page select').forEach(el => {
           if (!el.id) return;
@@ -5416,8 +5435,15 @@ mediaChecks.forEach(cb => {
           'Memory',
           accessMode === 'sensitive' ? 'Sensitive Reports' : 'All Reports',
           () => memoryReportsFilterPageNew(backFunction, customSearch, accessMode),
-          () => {
-            window.memoryReportPassVerifiedMode = accessMode;
+          (sensitiveAccessToken) => {
+
+    window.memoryReportVerifiedAccess = {
+        mode: accessMode,
+        token: sensitiveAccessToken,
+        sessionToken:
+            sessionStorage.getItem('sessionToken'),
+        expiresAt: Date.now() + 290000
+    };
             memoryReportsFilterPageNew(backFunction, customSearch, accessMode);
             Object.entries(savedFields).forEach(([id, value]) => {
               const el = document.getElementById(id);
@@ -5434,9 +5460,12 @@ mediaChecks.forEach(cb => {
         );
         return;
       }
-      if (window.memoryReportPassVerifiedMode === accessMode) {
-        window.memoryReportPassVerifiedMode = null;
-      }
+      const sensitiveAccessToken =
+    requiresSensitiveAccess
+        ? String(verifiedAccess?.token || '')
+        : '';
+
+window.memoryReportVerifiedAccess = null;
       const token=sessionStorage.getItem('sessionToken')||'';
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
