@@ -245,7 +245,7 @@ document.getElementById("languageSelect");
 const toggleSensitivePassCode =
 document.getElementById("toggleSensitivePassCode");
 let otpInterval = null;
-let otpSeconds = 30; // 0.5 Minutes
+let otpSeconds = 300; // 5 Minutes
 let signupOtpActive = false;
 let otpResendCount = 0;
 const MAX_OTP_RESEND = 3;
@@ -562,14 +562,7 @@ function stopLock(type){
     state.locked = false;
     state.attempts = 0;
     state.endTime = 0;
-   if(type === "sensitive"){
-
-    sensitiveLocked = false;
-
-lockState.sensitive.attempts = 0;
-    sensitiveLockSeconds = 60;
-
-}
+  
     if(state.interval){
         clearInterval(state.interval);
         state.interval = null;
@@ -1234,7 +1227,7 @@ resendSignupOTPBtn.classList.add("hidden");
 otpLimitMsg.classList.add("hidden");
   
 // SET OTP VALIDITY BASED ON PURPOSE
-otpSeconds = otpMode === "signup" ? 300 : 30;
+otpSeconds = 300;
     updateOtpTimer(timerId);
 
     otpInterval = setInterval(() => {
@@ -3213,8 +3206,7 @@ BACK OTP
 backOTPBtn.onclick = ()=>{
 
     clearInterval(otpInterval);
-    otpSeconds = 30;
-
+otpSeconds = 300;
     otpPage.classList.add("hidden");
 
     loginPage.classList.remove("hidden");
@@ -4637,6 +4629,8 @@ const formData = new FormData();
 
             
 // PRELOAD MEMORY FAVOURITE LISTS IN BACKGROUND
+const favouritePreloadToken = result.sessionToken;
+
 window.memoryFavouriteListsPromise = fetch(API_URL, {
     method: "POST",
     headers: {
@@ -4644,22 +4638,43 @@ window.memoryFavouriteListsPromise = fetch(API_URL, {
     },
     body: new URLSearchParams({
         action: "getOrCreateMemoryFavouriteLists",
-        sessionToken: result.sessionToken
+        sessionToken: favouritePreloadToken
     })
 })
 .then(response => response.json())
 .then(data => {
-    if (data.status !== "success") {
-        throw new Error(data.message || "Favourite Lists loading failed.");
+
+    if(
+        sessionStorage.getItem("sessionToken") !==
+        favouritePreloadToken
+    ){
+        return [];
+    }
+
+    if(data.status !== "success"){
+        throw new Error(
+            data.message || "Favourite Lists loading failed."
+        );
     }
 
     window.memoryFavouriteListsCache = data.lists || [];
+
     return window.memoryFavouriteListsCache;
+
 })
 .catch(error => {
-    window.memoryFavouriteListsPromise = null;
+
+    if(
+        sessionStorage.getItem("sessionToken") ===
+        favouritePreloadToken
+    ){
+        window.memoryFavouriteListsPromise = null;
+    }
+
     console.error("Favourite Lists preload error:", error);
+
     return [];
+
 });
 
 // PRELOAD MEMORY MENU ICONS IN BACKGROUND
@@ -6719,8 +6734,80 @@ editProfileBtn.onclick = ()=>{
     showEditProfile();
 
 };
-logoutMenuBtn.onclick = ()=>{
+logoutMenuBtn.onclick = async ()=>{
 
+    if(logoutMenuBtn.disabled){
+        return;
+    }
+
+    logoutMenuBtn.disabled = true;
+
+    const logoutToken =
+        sessionStorage.getItem("sessionToken") || "";
+
+    let serverLogoutSuccess = !logoutToken;
+
+    try{
+
+        if(logoutToken){
+
+            showLoader("Logging out...");
+
+            const formData = new FormData();
+
+formData.append("action","logout");
+            formData.append("sessionToken",logoutToken);
+
+            const logoutController = new AbortController();
+
+const logoutTimeout = setTimeout(()=>{
+    logoutController.abort();
+},10000);
+
+let result;
+
+try{
+
+    const response = await fetch(API_URL,{
+        method:"POST",
+        body:formData,
+        signal:logoutController.signal
+    });
+
+    result = await response.json();
+
+}finally{
+
+    clearTimeout(logoutTimeout);
+
+}
+
+            serverLogoutSuccess =
+                result.status === "success";
+
+        }
+
+    }catch(error){
+
+        console.error("Server logout failed:",error);
+
+    }finally{
+
+        hideLoader();
+
+        logoutMenuBtn.disabled = false;
+
+    }
+
+    if(!serverLogoutSuccess){
+
+        showMessage(
+            "Server logout could not be confirmed. Local session will be cleared.",
+            "warning",
+            5000
+        );
+
+    }
     /* =====================================
        CLEAR LOGIN SESSION
        ===================================== */
@@ -6728,11 +6815,40 @@ logoutMenuBtn.onclick = ()=>{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
+sessionStorage.removeItem("pendingProfileUpdate");
+sessionStorage.removeItem("profileChangeOTPExpiresAt");
 
+if(window.profileChangeOTPTimer){
+
+    clearInterval(window.profileChangeOTPTimer);
+    window.profileChangeOTPTimer = null;
+
+}
+
+if(window.profileChangeResendWaitTimer){
+
+    clearInterval(window.profileChangeResendWaitTimer);
+    window.profileChangeResendWaitTimer = null;
+
+}
+
+forgotResetToken = "";
+
+profilePage.classList.add("hidden");
+settingsPage.classList.add("hidden");
+changePasswordPage.classList.add("hidden");
 /* CLEAR MEMORY FAVOURITES CACHE */
 window.memoryFavouritesDataCache = null;
 window.memoryFavouritesDataPromise = null;
 window.memoryFavouritesCacheToken = null;
+    window.memoryFavouriteListsCache = null;
+window.memoryFavouriteListsPromise = null;
+window.memoryReportVerifiedAccess = null;
+
+document.querySelectorAll(".memory-secure-media-modal")
+    .forEach(modal => modal.remove());
+
+homeContent.innerHTML = homeTemplate;
 
 /* CLOSE MEMORY POPUP WINDOWS */
 document.querySelectorAll('.memory-delete-overlay')
@@ -6848,9 +6964,15 @@ formData.append(
             changeNewPassCode.value = "";
             changeConfirmPassCode.value = "";
 
-            showScreen(dashboard);
+            await logoutMenuBtn.onclick();
 
-            homeBtn.click();
+showMessage(
+    "Pass Code changed successfully. Please login again.",
+    "success",
+    5000
+);
+
+showScreen(loginPage);
         }
 
     } catch (err) {
@@ -10859,80 +10981,25 @@ formData.append(
         }
 
 
-        // =====================================
-        // UPDATE USER SESSION
-        // =====================================
+       // =====================================
+// PROFILE SECURITY UPDATE - RE-LOGIN
+// =====================================
 
-        user.loginUserName =
-            pendingProfile.loginUserName || "";
+sessionStorage.removeItem("pendingProfileUpdate");
 
-        user.surName =
-            pendingProfile.surName || "";
+await logoutMenuBtn.onclick();
 
-        user.middleName =
-            pendingProfile.middleName || "";
+clearLogin();
 
-        user.lastName =
-            pendingProfile.lastName || "";
+showScreen(loginPage);
 
-        user.gender =
-            pendingProfile.gender || "";
+showMessage(
+    "Profile updated successfully. Please login again with your updated details.",
+    "success",
+    5000
+);
 
-        user.dateOfBirth =
-            pendingProfile.dateOfBirth || "";
-
-       user.email =
-    pendingProfile.email || "";
-
-user.mobile =
-    pendingProfile.mobile ||
-    user.mobile ||
-    "";
-
-user.place =
-    pendingProfile.place || "";
-        user.state =
-            pendingProfile.state || "";
-
-        user.country =
-            pendingProfile.country || "";
-
-
-        sessionStorage.setItem(
-            "user",
-            JSON.stringify(user)
-        );
-
-        updateSideMenuUser();
-        // =====================================
-        // REMOVE PENDING PROFILE DATA
-        // =====================================
-
-        sessionStorage.removeItem(
-            "pendingProfileUpdate"
-        );
-
-
-        // =====================================
-        // SUCCESS MESSAGE
-        // =====================================
-
-        showMessage(
-            "Profile Updated Successfully.",
-            "success",
-            2000
-        );
-
-
-        // =====================================
-        // REFRESH PROFILE PAGE
-        // =====================================
-
-        setTimeout(()=>{
-
-    showProfilePage();
-
-},500);
+setFocus(loginId);
     }
     catch(err){
 
