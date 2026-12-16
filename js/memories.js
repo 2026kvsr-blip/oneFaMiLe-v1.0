@@ -1758,7 +1758,14 @@ listPopup.append(
 }
           
 function showFavouriteMembers() {
-
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !overlay.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) {
+        return;
+    }
     if (Number(item.sortOrder) === 3) {
 
         const groups = item.groups || [];
@@ -2050,19 +2057,27 @@ const closeProcessing = showFavouriteProcessing(
                         body: removeParams
                     });
 
-                    const result = await response.json();
+                   const result = await response.json();
 
-                    if (result.status !== 'success') {
-                        throw new Error(
-                            result.message || 'Member removal failed.'
-                        );
-                    }
-
-                  
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
 ) {
+    closeProcessing();
+    return;
+}
+
+if (result.status !== 'success') {
+    throw new Error(
+        result.message || 'Member removal failed.'
+    );
+}
+
+if (!removeBtn.isConnected) {
+
+    window.memoryFavouritesDataCache = null;
+    window.memoryFavouritesDataPromise = null;
+
     closeProcessing();
     return;
 }
@@ -2122,12 +2137,21 @@ window.memoryFavouritesDataPromise = null;
                     );
 
                 } catch (error) {
+
     closeProcessing();
 
-                    removeBtn.disabled = false;
-                    showMemoryMessage('Error', error.message);
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !removeBtn.isConnected
+    ) {
+        return;
+    }
 
-                }
+    removeBtn.disabled = false;
+
+    showMemoryMessage('Error', error.message);
+}
 
             });
 
@@ -2289,7 +2313,9 @@ const closeProcessing = showFavouriteProcessing(
 if (
     !token ||
     sessionStorage.getItem('sessionToken') !== token ||
-    !document.getElementById('memoryForm')
+    window.memoryFavouritesCacheToken !== token ||
+    !parentFavouritesOverlay.isConnected ||
+    !shareGroupsContainer.isConnected
 ) {
     closeProcessing();
     return;
@@ -2493,7 +2519,14 @@ const closeProcessing = showFavouriteProcessing(
 
 try {
     for (const cb of selected) {
-
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !overlay.isConnected
+    ) {
+        closeProcessing();
+        return;
+    }
                     const saveParams = new URLSearchParams({
                         action: 'addMemoryFavourite',
                         sessionToken: token,
@@ -2511,11 +2544,19 @@ try {
                     });
 
                     const saveResult = await saveResponse.json();
+
 if (
     sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token ||
-    !overlay.isConnected
+    window.memoryFavouritesCacheToken !== token
 ) {
+    closeProcessing();
+    return;
+}
+
+window.memoryFavouritesDataCache = null;
+window.memoryFavouritesDataPromise = null;
+
+if (!overlay.isConnected) {
     closeProcessing();
     return;
 }
@@ -2552,6 +2593,7 @@ if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
 ) {
+    closeProcessing();
     return;
 }
 
@@ -2593,8 +2635,25 @@ if (refreshResult.status === 'success') {
     );
 }
 
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token
+) {
+    closeProcessing();
+    return;
+}
+
 window.memoryFavouritesDataPromise = null;
+
 closeProcessing();
+
+if (
+    !overlay.isConnected ||
+    !parentFavouritesOverlay.isConnected ||
+    !document.getElementById('memoryFavouriteListsBtn')
+) {
+    return;
+}
 
 overlay.remove();
 // Close existing My Favourites window
@@ -2609,8 +2668,23 @@ showMemoryMessage(
 );
 
            } catch (error) {
+
     closeProcessing();
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token
+    ) {
+        return;
+    }
+
+    window.memoryFavouritesDataCache = null;
+    window.memoryFavouritesDataPromise = null;
+
+    if (!saveBtn.isConnected) return;
+
     saveBtn.disabled = false;
+
     showMemoryMessage('Error', error.message);
 }
         };
@@ -2620,8 +2694,20 @@ box.append(heading, filterLabel, groupsBox, buttonRow);
         document.body.appendChild(overlay);
 
     } catch (error) {
-closeProcessing();
-showMemoryMessage('Error', error.message);    }
+
+    closeProcessing();
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !parentFavouritesOverlay.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) {
+        return;
+    }
+
+    showMemoryMessage('Error', error.message);
+}
 }menuBox.style.cssText =
     'display:none; flex-direction:row; align-items:center; justify-content:space-around; gap:0; width:calc(100% - 35px); box-sizing:border-box; margin:0 0 8px 35px; padding:4px 4px; background:#f5f8fc; border:1px solid #c4d4ff; border-radius:8px;';
 const menuColors = {
@@ -2693,8 +2779,14 @@ if (option === 'Delete') {
         const confirmed = await showFavouriteConfirm(
 'Are you sure you want to delete this Favourite List?'        );
 
-        if (!confirmed) return;
-
+if (
+    !confirmed ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    !optionBtn.isConnected
+) {
+    return;
+}
 optionBtn.disabled = true;
 
 const closeProcessing = showFavouriteProcessing(
@@ -2748,9 +2840,9 @@ optionBtn.style.opacity = '0.5';
 // Clear selected members cache
 const resetListId = String(item.favouriteListId);
 
-if (selectedFavouriteMembers[resetListId]) {
-    selectedFavouriteMembers[resetListId] = [];
-}
+delete selectedFavouriteMembers[resetListId];
+
+selectedFavouriteListIds.delete(resetListId);
 
 // Close Members popup if open
 if (openFavouriteMembers) {
@@ -2761,15 +2853,33 @@ if (openFavouriteMembers) {
 membersBox.innerHTML = '';
 
 // Show success message
-   closeProcessing();
+closeProcessing();
+
+if (
+    !optionBtn.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
 
 showMemoryMessage(
     'Success',
     'Favourite List deleted successfully.'
 );
        } catch (error) {
+
     closeProcessing();
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !optionBtn.isConnected
+    ) {
+        return;
+    }
+
     optionBtn.disabled = false;
+
     showMemoryMessage('Error', error.message);
 }
     };
@@ -2868,8 +2978,14 @@ const newName = await new Promise(resolve => {
     nameInput.select();
 });
 
-if (newName === null) return;
-
+if (
+    newName === null ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    !name.isConnected
+) {
+    return;
+}
 const cleanName = newName.trim();
                 if (!cleanName) {
                     showMemoryMessage(
@@ -2934,13 +3050,21 @@ if (deleteBtn) {
     deleteBtn.style.cursor = shouldDisable ? 'not-allowed' : 'pointer';
     deleteBtn.style.opacity = shouldDisable ? '0.5' : '1';
 }
-                } catch (error) {
-                    // Restore old name if saving fails
-                    item.listName = oldName;
-                    name.textContent = oldName;
+               } catch (error) {
 
-                    showMemoryMessage('Error', error.message);
-                }
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !name.isConnected
+    ) {
+        return;
+    }
+
+    item.listName = oldName;
+    name.textContent = oldName;
+
+    showMemoryMessage('Error', error.message);
+}
             };
 
            if (!isTrustedFavourite3) {
@@ -3390,14 +3514,15 @@ if (type === 'Mixed') {
         return;
     }
 }
-   try {
-        const sessionToken =
-            sessionStorage.getItem('sessionToken') || '';
+   const sessionToken =
+    sessionStorage.getItem('sessionToken') || '';
 
-        if (!sessionToken) {
-            showMemoryMessage('Login Required', 'Please login again.');
-            return;
-        }
+if (!sessionToken) {
+    showMemoryMessage('Login Required', 'Please login again.');
+    return;
+}
+
+try {
 
       const shareSelection = [];
 const favouriteDetails = [];
@@ -3634,6 +3759,12 @@ saveBtn.textContent = 'Saving...';
 
     console.log('Voice Message prepared:', voiceFile.size, 'bytes');
 }
+      if (
+    sessionStorage.getItem('sessionToken') !== sessionToken ||
+    !saveBtn.isConnected
+) {
+    return;
+}
         const response = await fetch(MEMORY_API, {
             method: 'POST',
             headers: {
@@ -3684,17 +3815,32 @@ if (dateInput) {
         today.getFullYear() + '-' +
         String(today.getMonth() + 1).padStart(2, '0') + '-' +
         String(today.getDate()).padStart(2, '0');
-}    } catch (error) {
-        console.error('Memory Save Error:', error);
+}
+} catch (error) {
 
-        showMemoryMessage(
-            'Save Failed',
-            error.message || 'Unable to save Memory.'
-        );
+    if (
+        sessionStorage.getItem('sessionToken') !== sessionToken ||
+        !saveBtn.isConnected
+    ) {
+        return;
+    }
 
-    } finally {
-    setMemoryBusy(false);
-    saveBtn.textContent = 'Save';
+    console.error('Memory Save Error:', error);
+
+    showMemoryMessage(
+        'Save Failed',
+        error.message || 'Unable to save Memory.'
+    );
+
+   } finally {
+
+    if (
+        sessionStorage.getItem('sessionToken') === sessionToken &&
+        saveBtn.isConnected
+    ) {
+        setMemoryBusy(false);
+        saveBtn.textContent = 'Save';
+    }
 }
 });
    
