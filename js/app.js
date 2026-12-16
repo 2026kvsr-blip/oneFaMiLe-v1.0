@@ -9872,7 +9872,15 @@ let profileResendsRemaining = null;
 
 
     const updateResendLimit = ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
         if(waitSeconds > 0){
 
             statusEl.textContent =
@@ -9912,14 +9920,22 @@ let profileResendsRemaining = null;
     };
 
 
+   const resendLimitTimerId = setInterval(() => {
+
+    if (
+        window.profileChangeOTPTimer !== resendLimitTimerId
+    ) {
+        clearInterval(resendLimitTimerId);
+        return;
+    }
+
     updateResendLimit();
 
+}, 1000);
 
-    window.profileChangeOTPTimer =
-        setInterval(
-            updateResendLimit,
-            1000
-        );
+window.profileChangeOTPTimer = resendLimitTimerId;
+
+updateResendLimit();
 }
     function startOTPCountdown(){
 
@@ -9933,7 +9949,15 @@ let profileResendsRemaining = null;
 
 
         const updateTimer = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
             const remaining =
                 Math.max(
                     0,
@@ -10003,14 +10027,22 @@ resendBtn.style.display =
         };
 
 
-        updateTimer();
+        const otpTimerId = setInterval(() => {
 
+    if (
+        window.profileChangeOTPTimer !== otpTimerId
+    ) {
+        clearInterval(otpTimerId);
+        return;
+    }
 
-        window.profileChangeOTPTimer =
-            setInterval(
-                updateTimer,
-                1000
-            );
+    updateTimer();
+
+}, 1000);
+
+window.profileChangeOTPTimer = otpTimerId;
+
+updateTimer();
 
     }
 
@@ -10056,7 +10088,15 @@ resendBtn.disabled = true;
 resendBtn.style.display = "none";
 
         const updateLock = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
             const remaining =
                 Math.max(
                     0,
@@ -10124,14 +10164,22 @@ resendBtn.style.display = "inline-block";
         };
 
 
-        updateLock();
+  const lockTimerId = setInterval(() => {
 
+    if (
+        window.profileChangeOTPTimer !== lockTimerId
+    ) {
+        clearInterval(lockTimerId);
+        return;
+    }
 
-        window.profileChangeOTPTimer =
-            setInterval(
-                updateLock,
-                1000
-            );
+    updateLock();
+
+}, 1000);
+
+window.profileChangeOTPTimer = lockTimerId;
+
+updateLock();
 
     }
 
@@ -10183,7 +10231,16 @@ resendBtn.style.display = "inline-block";
     // =====================================
 
   backBtn.onclick = ()=>{
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !backBtn.isConnected
+    ) {
+        return;
+    }
 
+    clearInterval(window.profileChangeResendWaitTimer);
+    window.profileChangeResendWaitTimer = null;
     // Stop only page display timer.
     // Do NOT remove lock end time.
     if(window.profileChangeOTPTimer){
@@ -10224,7 +10281,15 @@ resendBtn.style.display = "inline-block";
 
     resendBtn.onclick =
         async ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !resendBtn.isConnected ||
+        profilePage.classList.contains("hidden") ||
+        resendBtn.disabled
+    ) {
+        return;
+    }
             resendBtn.disabled =
                 true;
 
@@ -10244,7 +10309,7 @@ resendBtn.style.display = "inline-block";
 // SEND LOGIN SESSION TOKEN
 resendData.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    profileOTPSessionToken
 );
 
 resendData.append(
@@ -10374,7 +10439,15 @@ if(
 
 
     const updateResendWait = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeResendWaitTimer);
+        window.profileChangeResendWaitTimer = null;
+        return;
+    }
         if(waitSeconds > 0){
 
             statusEl.textContent =
@@ -10420,16 +10493,22 @@ if(
     }
 
 
-    // Show 60 immediately
+    const resendWaitTimerId = setInterval(() => {
+
+    if (
+        window.profileChangeResendWaitTimer !== resendWaitTimerId
+    ) {
+        clearInterval(resendWaitTimerId);
+        return;
+    }
+
     updateResendWait();
 
+}, 1000);
 
-    // Then 59, 58, 57...
-    window.profileChangeResendWaitTimer =
-        setInterval(
-            updateResendWait,
-            1000
-        );
+window.profileChangeResendWaitTimer = resendWaitTimerId;
+
+updateResendWait();
 
 
     return;
@@ -10542,7 +10621,15 @@ profileResendsRemaining =
 
     verifyBtn.onclick =
         async ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !verifyBtn.isConnected ||
+        profilePage.classList.contains("hidden") ||
+        verifyBtn.disabled
+    ) {
+        return;
+    }
             const enteredOTP =
                 otpInput.value.trim();
 
@@ -10595,7 +10682,7 @@ profileResendsRemaining =
 // SEND LOGIN SESSION TOKEN
 verifyData.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    profileOTPSessionToken
 );
 
 verifyData.append(
