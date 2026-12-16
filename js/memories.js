@@ -1302,7 +1302,15 @@ document.getElementById('memoryFavouriteListsBtn')
     .addEventListener('click', async function(event) {
 
     event.preventDefault();
-
+if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !shareGroupsContainer.isConnected ||
+    !event.currentTarget.isConnected
+) {
+    return;
+}
     const token = sessionStorage.getItem('sessionToken') || '';
 
     if (!token) {
@@ -1428,7 +1436,15 @@ checkbox.checked = !!selectedFavouriteMembers[
     String(item.favouriteListId)
 ];
           checkbox.addEventListener('change', function() {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !checkbox.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     const listId = String(item.favouriteListId);
 
    if (isTrustedFavourite3) {
@@ -1465,7 +1481,14 @@ checkbox.checked = !!selectedFavouriteMembers[
 });
 
 async function showTrustedMembersFavourite3(group) {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     const listId = String(item.favouriteListId);
     const groupId = String(group.familyId);
 
@@ -1620,7 +1643,16 @@ memberCheck.checked =
         );
 
 memberCheck.onchange = function() {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !listOverlay.isConnected ||
+    !memberCheck.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     updateTrustedMemberSelection(
         userId,
         memberCheck.checked
@@ -1738,7 +1770,15 @@ sortBtn.style.cssText = `
 `;
 
 sortBtn.onclick = function() {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !listOverlay.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     trustedNameAscending = !trustedNameAscending;
 
     sortBtn.textContent = trustedNameAscending
@@ -1765,6 +1805,8 @@ listPopup.append(
           
 function showFavouriteMembers() {
     if (
+        memoryIsBusy ||
+        !token ||
         sessionStorage.getItem('sessionToken') !== token ||
         window.memoryFavouritesCacheToken !== token ||
         !overlay.isConnected ||
@@ -1827,7 +1869,16 @@ groupBtn.textContent =
             `;
 
             groupBtn.onclick = function() {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !groupOverlay.isConnected ||
+    !groupBtn.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
                 groupOverlay.remove();
 
                 showTrustedMembersFavourite3(group);
@@ -1886,7 +1937,16 @@ groupCheck.indeterminate =
     !selectedTrustedGroupIDs.has(groupId) &&
     selectedCount > 0;
 groupCheck.onchange = function() {
-
+if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !groupOverlay.isConnected ||
+    !groupCheck.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     let selected = 
         (selectedFavouriteMembers[listId] || [])
         .filter(member =>
@@ -2028,7 +2088,16 @@ groupRow.append(groupCheck, groupBtn);
             removeBtn.addEventListener('click', async function(event) {
 
                 event.stopPropagation();
-
+if (
+    memoryIsBusy ||
+    removeBtn.disabled ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !overlay.isConnected ||
+    !removeBtn.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
                 const confirmed = await showFavouriteConfirm(
                     'Remove this member from this Favourite List?'
                 );
@@ -2448,6 +2517,16 @@ memberLabel.classList.add('add-favourite-member-row');
                 memberName.textContent = member.name || member.loginUserName || '';
 
             memberCheck.addEventListener('change', function() {
+               if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !parentFavouritesOverlay.isConnected ||
+    !overlay.isConnected ||
+    !memberCheck.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     updateShowSelectedOnlyVisibility();
 
     if (showSelectedOnly.checked) {
@@ -2465,6 +2544,16 @@ membersBox.appendChild(memberLabel);
             });
 
            showSelectedOnly.addEventListener('change', function() {
+              if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !parentFavouritesOverlay.isConnected ||
+    !overlay.isConnected ||
+    !showSelectedOnly.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
     groupsBox.querySelectorAll('.add-favourite-member-row')
         .forEach(memberLabel => {
             const memberCheck = memberLabel.querySelector(
@@ -2478,6 +2567,16 @@ membersBox.appendChild(memberLabel);
         });
 });
             groupCheck.addEventListener('change', () => {
+               if (
+    memoryIsBusy ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !parentFavouritesOverlay.isConnected ||
+    !overlay.isConnected ||
+    !groupCheck.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
                 membersBox.style.display =
                     groupCheck.checked ? 'block' : 'none';
 
@@ -2512,7 +2611,18 @@ buttonRow.append(saveBtn, closeBtn);
         closeBtn.onclick = () => overlay.remove();
 
         saveBtn.onclick = async () => {
-
+if (
+    memoryIsBusy ||
+    saveBtn.disabled ||
+    !token ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !parentFavouritesOverlay.isConnected ||
+    !overlay.isConnected ||
+    !saveBtn.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
             const selected = Array.from(
                 groupsBox.querySelectorAll('.add-favourite-member-check:checked')
             );
@@ -3330,7 +3440,16 @@ document.getElementById('memoryFamilyGroupsBtn')
     .addEventListener('click', async function(event) {
 
     event.preventDefault();
-
+if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !sharePicker.isConnected ||
+    !memoryPrivacySelect.isConnected ||
+    !event.currentTarget.isConnected
+) {
+    return;
+}
     const token = sessionStorage.getItem('sessionToken') || '';
 
     if (!token) {
@@ -3378,6 +3497,15 @@ box.className = 'memory-delete-box memory-family-groups-box';
 
 shareTypeOptions.forEach(option => {
     option.addEventListener('change', async () => {
+       if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !option.isConnected ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
         updateMemoryVisibilityControls();
 shareGroupsContainer.querySelectorAll('.memory-share-group').forEach(card => {
     const groupCheck = card.querySelector('.memory-share-group-check');
@@ -3395,8 +3523,19 @@ if (!['group', 'custom'].includes(option.value)) {
 
         try {
             await loadMemoryShareOptions();
-        } catch (error) {
-            option.checked = false;
+       } catch (error) {
+
+    if (
+        !memoryCacheSessionToken ||
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !option.isConnected ||
+        !option.checked ||
+        !shareGroupsContainer.isConnected
+    ) {
+        return;
+    }
+
+    option.checked = false;
             updateMemoryVisibilityControls();
             showMemoryMessage('Sharing Options', error.message);
         }
@@ -3429,6 +3568,15 @@ updateMemoryVisibilityControls();
     });
    document.getElementById('memoryForm').addEventListener('reset', () => {
     setTimeout(() => {
+
+        if (
+            !memoryCacheSessionToken ||
+            sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+            !shareGroupsContainer.isConnected ||
+            !memoryPrivacySelect.isConnected
+        ) {
+            return;
+        }
 
         // మూడు Sharing Options‌ను Unselect చేయడం
         shareTypeOptions.forEach(option => {
@@ -3474,8 +3622,15 @@ document.getElementById('memorySaveBtn').addEventListener('click', async () => {
     const saveBtn = document.getElementById('memorySaveBtn');
     // STEP 3: SAVE VALIDATION
 
-    if (memoryIsBusy) return;
-
+if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !saveBtn ||
+    !saveBtn.isConnected
+) {
+    return;
+}
     const title = document.getElementById('memoryTitle').value.trim();
     const date = document.getElementById('memoryDate').value;
     const type = document.getElementById('memoryType').value;
@@ -4084,6 +4239,16 @@ memoryPhotoSlots.addEventListener('click', event => {
         };
 
         overlay.querySelector('.memory-delete-confirm').onclick = () => {
+           if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryPhotoSlots.isConnected ||
+    !overlay.isConnected
+) {
+    overlay.remove();
+    return;
+}
             if (selectedMemoryPhotos[index]) {
                 URL.revokeObjectURL(selectedMemoryPhotos[index].url);
                 selectedMemoryPhotos.splice(index, 1);
@@ -4507,6 +4672,14 @@ memoryDescription.addEventListener('keyup', () => {
 });
    updateMemoryDescriptionClearButton();
 clearMemoryDescriptionBtn.addEventListener('click', () => {
+   if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryDescription.isConnected
+) {
+    return;
+}
     memoryDescription.value = '';
     updateMemoryDescriptionClearButton();
     memoryDescription.focus();
@@ -4867,7 +5040,15 @@ slot.innerHTML = `
 
             removeBtn.onclick = (event) => {
                 event.stopPropagation();
-
+if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryVoiceSlots.isConnected ||
+    !removeBtn.isConnected
+) {
+    return;
+}
                 const overlay = document.createElement('div');
                 overlay.className = 'memory-delete-overlay';
 
@@ -4889,6 +5070,17 @@ slot.innerHTML = `
                 };
 
                 overlay.querySelector('.memory-delete-confirm').onclick = () => {
+                   if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryVoiceSlots.isConnected ||
+    !overlay.isConnected ||
+    !selectedMemoryVoices[i]
+) {
+    overlay.remove();
+    return;
+}
                     URL.revokeObjectURL(selectedMemoryVoices[i].url);
                     selectedMemoryVoices.splice(i, 1);
 
@@ -5355,6 +5547,14 @@ updateMemorySaveState();
 }
    // CLEAR PHOTOS
 document.getElementById('clearMemoryPhotos').addEventListener('click', () => {
+   if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryPhotoSlots.isConnected
+) {
+    return;
+}
     selectedMemoryPhotos.forEach(photo => {
         URL.revokeObjectURL(photo.url);
     });
@@ -5371,6 +5571,14 @@ document.getElementById('clearMemoryVideos').addEventListener('click', () => {
 
 // CLEAR VOICE MESSAGES
 document.getElementById('clearMemoryVoices').addEventListener('click', () => {
+   if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryVoiceSlots.isConnected
+) {
+    return;
+}
     clearMemoryVoices();
 });
    
