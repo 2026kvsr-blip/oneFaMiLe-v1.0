@@ -758,7 +758,9 @@ if (!window.trustedDropdownOutsideClickBound) {
    ===================================== */
 
 async function loadTrustedMembers(){
-
+    // COMMON TRUSTED MEMBERS CACHE INVALIDATION
+    window.memoryFavouritesDataCache = null;
+    window.memoryFavouritesDataPromise = null;
     const list =
         document.getElementById(
             "trustedMembersList"
