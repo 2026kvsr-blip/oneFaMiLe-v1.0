@@ -1489,47 +1489,7 @@ if (
 ) {
     return;
 }
-    const listId = String(item.favouriteListId);
-    const groupId = String(group.familyId);
-
-    function updateTrustedMemberSelection(userId, checked) {
-
-        let selected = selectedFavouriteMembers[listId] || [];
-
-if (selectedTrustedGroupIDs.has(groupId)) {
-
-    selectedTrustedGroupIDs.delete(groupId);
-
-    selectionHelp.textContent =
-        'Individual selection active. Future registered members will not receive this memory through this group selection.';
-
-    selectionHelp.style.color = '#C77700';
-
-}
-        selected = selected.filter(member =>
-            !(
-                String(member.familyId) === groupId &&
-                String(member.userId) === userId
-            )
-        );
-
-        if (checked) {
-            selected.push({
-                familyId: groupId,
-                userId: userId
-            });
-        }
-
-        if (selected.length) {
-            selectedFavouriteMembers[listId] = selected;
-            selectedFavouriteListIds.add(listId);
-        } else {
-            delete selectedFavouriteMembers[listId];
-            selectedFavouriteListIds.delete(listId);
-        }
-
-        checkbox.checked = selected.length > 0;
-    }
+   
     const listOverlay = document.createElement('div');
 
     listOverlay.className = 'memory-delete-overlay';
@@ -1549,7 +1509,7 @@ selectionHelp.style.cssText =
     'font-size:12px;color:#52677b;line-height:1.5;margin-bottom:8px;';
 
 selectionHelp.textContent =
-    'Changing individual selections shares this memory only with the selected members.';
+    'All approved members receive this memory when the group is selected.';
     const uniqueMembers = new Map();
 
     (group.members || []).forEach(member => {
@@ -1626,39 +1586,6 @@ function renderTrustedSection(title, sectionMembers) {
         row.style.cssText =
     'display:flex;align-items:center;gap:8px;padding:10px 5px;border-bottom:1px solid #eeeeee;color:#2878C8;font-size:14px;';
 
-const memberCheck = document.createElement('input');
-
-memberCheck.type = 'checkbox';
-
-memberCheck.style.cssText =
-    'width:18px;height:18px;flex-shrink:0;';
-
-const userId = String(member.userId);
-
-memberCheck.checked =
-    (selectedFavouriteMembers[listId] || [])
-        .some(selected =>
-            String(selected.familyId) === groupId &&
-            String(selected.userId) === userId
-        );
-
-memberCheck.onchange = function() {
-if (
-    memoryIsBusy ||
-    sessionStorage.getItem('sessionToken') !== token ||
-    !overlay.isConnected ||
-    !listOverlay.isConnected ||
-    !memberCheck.isConnected ||
-    !shareGroupsContainer.isConnected
-) {
-    return;
-}
-    updateTrustedMemberSelection(
-        userId,
-        memberCheck.checked
-    );
-
-};
 
 const memberName = document.createElement('span');
 
@@ -1666,8 +1593,7 @@ memberName.textContent =
     (index + 1) + '. ' +
     String(member.name || member.loginUserName || '');
 
-row.append(memberCheck, memberName);
-
+row.appendChild(memberName);
 listBox.appendChild(row);
 
     });
@@ -1835,8 +1761,7 @@ sharingHelp.style.cssText =
     'font-size:12px;color:#52677b;line-height:1.5;margin-bottom:10px;';
 
 sharingHelp.textContent =
-    'Select group checkbox to share with all current and future approved members. Tap group name to select individual members.';
-
+'Select a group to share with all current and future approved members. Tap the group name to view members.';
 groupPopup.appendChild(sharingHelp);
         groups.forEach(group => {
 
