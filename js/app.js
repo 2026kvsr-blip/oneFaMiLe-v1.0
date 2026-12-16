@@ -6817,7 +6817,7 @@ sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
 sessionStorage.removeItem("pendingProfileUpdate");
 sessionStorage.removeItem("profileChangeOTPExpiresAt");
-
+sessionStorage.removeItem("profileChangeLockUntil");
 if(window.profileChangeOTPTimer){
 
     clearInterval(window.profileChangeOTPTimer);
@@ -9111,11 +9111,18 @@ otpData.append(
             );
 
 
-        const otpResult =
-            await otpResponse.json();
+       const otpResult =
+    await otpResponse.json();
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    otpData.get("sessionToken") ||
+    profilePage.classList.contains("hidden")
+) {
+    return;
+}
 
-        hideLoader();
+hideLoader();
 
 
         if(
@@ -9223,7 +9230,15 @@ sessionStorage.setItem(
     }
     catch(err){
 
-        hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        otpData.get("sessionToken") ||
+        profilePage.classList.contains("hidden")
+    ) {
+        return;
+    }
+
+    hideLoader();
 
         console.log(err);
 
@@ -9543,7 +9558,12 @@ if(profileEditBackBtn){
 // =====================================
 
 function showProfileChangeOTPPage(){
+    const profileOTPSessionToken =
+        sessionStorage.getItem("sessionToken");
 
+    if (!profileOTPSessionToken) {
+        return;
+    }
     const user =
         JSON.parse(
             sessionStorage.getItem("user")
@@ -10278,11 +10298,18 @@ resendData.append(
                     );
 
 
-                const result =
-                    await response.json();
+               const result =
+    await response.json();
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    resendData.get("sessionToken") ||
+    !resendBtn.isConnected
+) {
+    return;
+}
 
-                hideLoader();
+hideLoader();
 
 
                 // =====================================
@@ -10479,9 +10506,17 @@ profileResendsRemaining =
                 },100);
 
             }
-            catch(err){
+           catch(err){
 
-                hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        resendData.get("sessionToken") ||
+        !resendBtn.isConnected
+    ) {
+        return;
+    }
+
+    hideLoader();
 
                 console.log(err);
 
@@ -10592,11 +10627,18 @@ verifyData.append(
                     );
 
 
-                const result =
-                    await response.json();
+               const result =
+    await response.json();
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    verifyData.get("sessionToken") ||
+    !verifyBtn.isConnected
+) {
+    return;
+}
 
-                hideLoader();
+hideLoader();
 
 
                 // =====================================
@@ -10764,7 +10806,15 @@ resendBtn.style.display = "inline-block";
             }
             catch(err){
 
-                hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        verifyData.get("sessionToken") ||
+        !verifyBtn.isConnected
+    ) {
+        return;
+    }
+
+    hideLoader();
 
                 console.log(err);
 
