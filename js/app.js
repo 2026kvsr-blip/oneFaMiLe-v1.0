@@ -4627,10 +4627,13 @@ const formData = new FormData();
     result.sessionToken
 );
 
+clearLoginSessionExpiryTimer();
+
 startLoginSessionExpiryTimer(
     result.sessionToken,
     result.sessionExpiresAt,
-    result.serverTime
+    result.serverTime,
+    result.idleExpiresAt
 );
 
             
@@ -6956,11 +6959,90 @@ window.handleExpiredSession = async function(
     return true;
 };
 // =====================================
+// ONEFAMILE COMMON PROTECTION SYSTEM
+// =====================================
+
+window.oneFaMiLeProtection = {
+
+    getToken() {
+        return sessionStorage.getItem("sessionToken") || "";
+    },
+
+    isSessionValid(token) {
+
+    if (!token || this.getToken() !== token) {
+        return false;
+    }
+
+    const expiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    const now = Date.now();
+
+    return (
+        Number.isFinite(expiry) &&
+        Number.isFinite(idleExpiry) &&
+        expiry > now &&
+        idleExpiry > now &&
+        !logoutMenuBtn.disabled
+    );
+
+},
+    canProceed(token, elements = [], busy = false) {
+
+        return (
+            !busy &&
+            this.isSessionValid(token) &&
+            elements.every(element =>
+                element && element.isConnected
+            )
+        );
+    },
+
+    async checkResponse(result, token, elements = []) {
+
+        if (!this.isSessionValid(token)) {
+            return false;
+        }
+
+        if (
+            await window.handleExpiredSession(result, token)
+        ) {
+            return false;
+        }
+
+        return this.canProceed(token, elements);
+    },
+
+    safeTimeout(callback, delay, token, elements = []) {
+
+        return setTimeout(() => {
+
+            if (this.canProceed(token, elements)) {
+                callback();
+            }
+
+        }, delay);
+    }
+
+};
+// =====================================
 // AUTOMATIC LOGIN SESSION EXPIRY
 // =====================================
 
 let loginSessionExpiryTimer = null;
 let checkingLoginSessionToken = "";
+
+let updatingLoginActivityToken = "";
+let lastLoginActivityUpdate = 0;
+
+const LOGIN_ACTIVITY_UPDATE_INTERVAL =
+    60 * 1000;
 
 function clearLoginSessionExpiryTimer() {
 
@@ -6969,37 +7051,79 @@ function clearLoginSessionExpiryTimer() {
     loginSessionExpiryTimer = null;
 
     sessionStorage.removeItem("sessionExpiresAt");
+    sessionStorage.removeItem("idleExpiresAt");
+
+    updatingLoginActivityToken = "";
+    lastLoginActivityUpdate = 0;
 
 }
 
 function startLoginSessionExpiryTimer(
     token,
     expiresAt,
-    serverTime
+    serverTime,
+    idleExpiresAt
 ) {
 
     if (
         !token ||
-        sessionStorage.getItem("sessionToken") !== token
+        sessionStorage.getItem("sessionToken") !== token ||
+        logoutMenuBtn.disabled
     ) {
         return;
     }
 
+    const now = Date.now();
+
     const remaining =
         Number(expiresAt) - Number(serverTime);
 
-    if (!Number.isFinite(remaining)) {
+    const idleRemaining =
+        Number(idleExpiresAt) - Number(serverTime);
+
+    if (
+        !Number.isFinite(remaining) ||
+        !Number.isFinite(idleRemaining) ||
+        remaining <= 0 ||
+        idleRemaining <= 0
+    ) {
+
+        logoutMenuBtn.onclick(true);
+
         return;
+
     }
 
-    clearLoginSessionExpiryTimer();
+    const previousExpiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
 
-    const localExpiry =
-        Date.now() + Math.max(0, remaining);
+    let localExpiry = now + remaining;
+
+    if (previousExpiry > 0) {
+
+        localExpiry = Math.min(
+            previousExpiry,
+            localExpiry
+        );
+
+    }
+
+    const localIdleExpiry = Math.min(
+        localExpiry,
+        now + idleRemaining
+    );
+
+    clearTimeout(loginSessionExpiryTimer);
 
     sessionStorage.setItem(
         "sessionExpiresAt",
         String(localExpiry)
+    );
+
+    sessionStorage.setItem(
+        "idleExpiresAt",
+        String(localIdleExpiry)
     );
 
     loginSessionExpiryTimer = setTimeout(() => {
@@ -7013,10 +7137,147 @@ function startLoginSessionExpiryTimer(
 
         }
 
-    }, Math.max(0, remaining));
+    }, Math.max(
+        0,
+        Math.min(localExpiry, localIdleExpiry) - Date.now()
+    ));
 
 }
 
+// =====================================
+// COMMON USER ACTIVITY TRACKING
+// =====================================
+
+async function trackLoginUserActivity(event) {
+
+    if (
+        !event.isTrusted ||
+        document.visibilityState !== "visible"
+    ) {
+        return;
+    }
+
+    const token =
+        sessionStorage.getItem("sessionToken");
+
+    if (!token || logoutMenuBtn.disabled) {
+        return;
+    }
+
+    const now = Date.now();
+
+    const expiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    if (
+        !Number.isFinite(expiry) ||
+        !Number.isFinite(idleExpiry) ||
+        expiry <= now ||
+        idleExpiry <= now
+    ) {
+
+        await logoutMenuBtn.onclick(true);
+
+        return;
+
+    }
+
+    if (
+        updatingLoginActivityToken === token ||
+        now - lastLoginActivityUpdate <
+            LOGIN_ACTIVITY_UPDATE_INTERVAL
+    ) {
+        return;
+    }
+
+    updatingLoginActivityToken = token;
+
+    lastLoginActivityUpdate = now;
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+
+        controller.abort();
+
+    }, 10000);
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append(
+            "action",
+            "updateLoginActivity"
+        );
+
+        formData.append(
+            "sessionToken",
+            token
+        );
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+            body: formData,
+            signal: controller.signal
+
+        });
+
+        const result = await response.json();
+
+        if (
+            sessionStorage.getItem("sessionToken") !== token ||
+            logoutMenuBtn.disabled
+        ) {
+            return;
+        }
+
+        if (
+            await window.handleExpiredSession(
+                result,
+                token
+            )
+        ) {
+            return;
+        }
+
+        if (result.status === "success") {
+
+            startLoginSessionExpiryTimer(
+                token,
+                result.sessionExpiresAt,
+                result.serverTime,
+                result.idleExpiresAt
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Login activity update failed:",
+            error
+        );
+
+    } finally {
+
+        clearTimeout(timeout);
+
+        if (updatingLoginActivityToken === token) {
+
+            updatingLoginActivityToken = "";
+
+        }
+
+    }
+
+}
 async function checkCurrentLoginSession() {
 
     const token =
@@ -7026,11 +7287,20 @@ async function checkCurrentLoginSession() {
         return;
     }
 
-    const localExpiry = Number(
+        const localExpiry = Number(
         sessionStorage.getItem("sessionExpiresAt")
     );
 
-    if (localExpiry > 0 && Date.now() >= localExpiry) {
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    if (
+        !Number.isFinite(localExpiry) ||
+        !Number.isFinite(idleExpiry) ||
+        localExpiry <= Date.now() ||
+        idleExpiry <= Date.now()
+    ) {
 
         await logoutMenuBtn.onclick(true);
 
@@ -7100,10 +7370,11 @@ signal: sessionCheckController.signal
             sessionStorage.getItem("sessionToken") === token
         ) {
 
-            startLoginSessionExpiryTimer(
+                       startLoginSessionExpiryTimer(
                 token,
                 result.sessionExpiresAt,
-                result.serverTime
+                result.serverTime,
+                result.idleExpiresAt
             );
 
         }
@@ -12956,10 +13227,13 @@ if (
 
 } else {
 
-    startLoginSessionExpiryTimer(
+       startLoginSessionExpiryTimer(
         restoredSessionToken,
         restoredSessionExpiry,
-        Date.now()
+        Date.now(),
+        Number(
+            sessionStorage.getItem("idleExpiresAt")
+        )
     );
 
     checkCurrentLoginSession();
@@ -12983,6 +13257,20 @@ window.addEventListener("pageshow", (event) => {
         checkCurrentLoginSession();
 
     }
+
+});
+
+["pointerdown", "keydown", "input", "touchstart", "wheel"]
+.forEach(eventName => {
+
+    document.addEventListener(
+        eventName,
+        trackLoginUserActivity,
+        {
+            capture: true,
+            passive: true
+        }
+    );
 
 });
 
