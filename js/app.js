@@ -6942,9 +6942,10 @@ window.handleExpiredSession = async function(
     ];
 
     if (
-        result.code !== "SESSION_EXPIRED" &&
-        !sessionErrors.includes(message)
-    ) {
+    result.code !== "SESSION_EXPIRED" &&
+    result.code !== "SESSION_INVALID" &&
+    !sessionErrors.includes(message)
+) {
         return false;
     }
 
@@ -7041,9 +7042,18 @@ async function checkCurrentLoginSession() {
         return;
     }
 
-    checkingLoginSessionToken = token;
+   checkingLoginSessionToken = token;
 
-    try {
+const sessionCheckController =
+    new AbortController();
+
+const sessionCheckTimeout = setTimeout(() => {
+
+    sessionCheckController.abort();
+
+}, 10000);
+
+try {
 
         const formData = new FormData();
 
@@ -7055,8 +7065,8 @@ async function checkCurrentLoginSession() {
 
             method: "POST",
 
-            body: formData
-
+body: formData,
+signal: sessionCheckController.signal
         });
 
         const result = await response.json();
@@ -7103,7 +7113,7 @@ async function checkCurrentLoginSession() {
         console.error("Session check failed:", error);
 
     } finally {
-
+clearTimeout(sessionCheckTimeout);
         if (checkingLoginSessionToken === token) {
 
             checkingLoginSessionToken = "";
@@ -7466,8 +7476,13 @@ AUTO LOGIN
 const loggedUser =
 sessionStorage.getItem("user");
 
-if(loggedUser){
-
+if (
+    loggedUser &&
+    sessionStorage.getItem("sessionToken") &&
+    Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    ) > Date.now()
+) {
     welcomePage.classList.add("hidden");
 
     loginPage.classList.add("hidden");
@@ -12913,14 +12928,39 @@ backResetPassCodeBtn.onclick = ()=>{
 APP START
 ====================== */
 
+const restoredSessionToken =
+    sessionStorage.getItem("sessionToken");
+
+const restoredSessionExpiry = Number(
+    sessionStorage.getItem("sessionExpiresAt")
+);
+
 if (
     !sessionStorage.getItem("user") ||
-    !sessionStorage.getItem("sessionToken")
+    !restoredSessionToken
 ) {
+
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("sessionToken");
+
+    clearLoginSessionExpiryTimer();
 
     showScreen(welcomePage);
 
+} else if (
+    !Number.isFinite(restoredSessionExpiry) ||
+    restoredSessionExpiry <= Date.now()
+) {
+
+    logoutMenuBtn.onclick(true);
+
 } else {
+
+    startLoginSessionExpiryTimer(
+        restoredSessionToken,
+        restoredSessionExpiry,
+        Date.now()
+    );
 
     checkCurrentLoginSession();
 
