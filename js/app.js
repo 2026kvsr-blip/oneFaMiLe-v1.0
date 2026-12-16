@@ -4622,10 +4622,16 @@ const formData = new FormData();
               STORE SECURE SESSION TOKEN
               ===================================== */
 
-           sessionStorage.setItem(
-               "sessionToken",
-               result.sessionToken
-           );
+          sessionStorage.setItem(
+    "sessionToken",
+    result.sessionToken
+);
+
+startLoginSessionExpiryTimer(
+    result.sessionToken,
+    result.sessionExpiresAt,
+    result.serverTime
+);
 
             
 // PRELOAD MEMORY FAVOURITE LISTS IN BACKGROUND
@@ -6820,7 +6826,10 @@ try{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
-sessionStorage.removeItem("pendingProfileUpdate");
+
+clearLoginSessionExpiryTimer();
+
+checkingLoginSessionToken = "";sessionStorage.removeItem("pendingProfileUpdate");
 sessionStorage.removeItem("profileChangeOTPExpiresAt");
 sessionStorage.removeItem("profileChangeLockUntil");
 if(window.profileChangeOTPTimer){
@@ -6945,6 +6954,165 @@ window.handleExpiredSession = async function(
 
     return true;
 };
+// =====================================
+// AUTOMATIC LOGIN SESSION EXPIRY
+// =====================================
+
+let loginSessionExpiryTimer = null;
+let checkingLoginSessionToken = "";
+
+function clearLoginSessionExpiryTimer() {
+
+    clearTimeout(loginSessionExpiryTimer);
+
+    loginSessionExpiryTimer = null;
+
+    sessionStorage.removeItem("sessionExpiresAt");
+
+}
+
+function startLoginSessionExpiryTimer(
+    token,
+    expiresAt,
+    serverTime
+) {
+
+    if (
+        !token ||
+        sessionStorage.getItem("sessionToken") !== token
+    ) {
+        return;
+    }
+
+    const remaining =
+        Number(expiresAt) - Number(serverTime);
+
+    if (!Number.isFinite(remaining)) {
+        return;
+    }
+
+    clearLoginSessionExpiryTimer();
+
+    const localExpiry =
+        Date.now() + Math.max(0, remaining);
+
+    sessionStorage.setItem(
+        "sessionExpiresAt",
+        String(localExpiry)
+    );
+
+    loginSessionExpiryTimer = setTimeout(() => {
+
+        if (
+            sessionStorage.getItem("sessionToken") === token &&
+            !logoutMenuBtn.disabled
+        ) {
+
+            logoutMenuBtn.onclick(true);
+
+        }
+
+    }, Math.max(0, remaining));
+
+}
+
+async function checkCurrentLoginSession() {
+
+    const token =
+        sessionStorage.getItem("sessionToken");
+
+    if (!token || logoutMenuBtn.disabled) {
+        return;
+    }
+
+    const localExpiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    if (localExpiry > 0 && Date.now() >= localExpiry) {
+
+        await logoutMenuBtn.onclick(true);
+
+        return;
+
+    }
+
+    if (checkingLoginSessionToken === token) {
+        return;
+    }
+
+    checkingLoginSessionToken = token;
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("action", "checkLoginSession");
+
+        formData.append("sessionToken", token);
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            body: formData
+
+        });
+
+        const result = await response.json();
+
+        if (
+            sessionStorage.getItem("sessionToken") !== token ||
+            logoutMenuBtn.disabled
+        ) {
+            return;
+        }
+
+        if (
+            result.status === "error" &&
+            result.code === "SESSION_INVALID"
+        ) {
+
+            await logoutMenuBtn.onclick(true);
+
+            return;
+
+        }
+
+        if (
+            await window.handleExpiredSession(result, token)
+        ) {
+            return;
+        }
+
+        if (
+            result.status === "success" &&
+            sessionStorage.getItem("sessionToken") === token
+        ) {
+
+            startLoginSessionExpiryTimer(
+                token,
+                result.sessionExpiresAt,
+                result.serverTime
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Session check failed:", error);
+
+    } finally {
+
+        if (checkingLoginSessionToken === token) {
+
+            checkingLoginSessionToken = "";
+
+        }
+
+    }
+
+}
 /* ======================
 BACK CHANGE PASS CODE
 ====================== */
@@ -12745,11 +12913,38 @@ backResetPassCodeBtn.onclick = ()=>{
 APP START
 ====================== */
 
-if (!sessionStorage.getItem("user")) {
+if (
+    !sessionStorage.getItem("user") ||
+    !sessionStorage.getItem("sessionToken")
+) {
 
     showScreen(welcomePage);
 
+} else {
+
+    checkCurrentLoginSession();
+
 }
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.visibilityState === "visible") {
+
+        checkCurrentLoginSession();
+
+    }
+
+});
+
+window.addEventListener("pageshow", (event) => {
+
+    if (event.persisted) {
+
+        checkCurrentLoginSession();
+
+    }
+
+});
 
 updateWelcomePage();
 updateMenuIcon();
