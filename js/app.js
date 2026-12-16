@@ -1326,8 +1326,7 @@ function updateCooldown(){
     cooldownTimer.textContent = `${min}:${sec}`;
 
 }
-function startLoginLock(){
-
+function startLoginLock(seconds = LOGIN_LOCK_TIME){
     const loginLockMsg =
         document.getElementById("loginLockMsg");
 
@@ -1339,12 +1338,11 @@ function startLoginLock(){
 
     forgotPassCodeBtn.style.opacity = "0.5";
 
-    startLock(
-        "login",
-        LOGIN_LOCK_TIME,
-        loginLockMsg
-    );
-
+   startLock(
+    "login",
+    Math.max(1, Math.ceil(Number(seconds) || LOGIN_LOCK_TIME)),
+    loginLockMsg
+);
 }
 function startForgotLock(){
 console.log(document.getElementById("forgotOtpBtn"));
@@ -4499,9 +4497,11 @@ if(
     }
 
 }
-
+let loginRequestInProgress = false;
 loginSubmitBtn.onclick = async ()=>{
-
+    if(loginRequestInProgress){
+        return;
+    }
    if(isLocked("login")){
 
     const remaining =
@@ -4522,25 +4522,7 @@ before trying again.
 `;    return;
 
 }
-   // =====================================
-// RESET LOGIN ATTEMPTS AFTER 1 MINUTE
-// =====================================
-
-const now = Date.now();
-
-if(
-    loginAttempts > 0 &&
-    !loginLocked &&
-    (now - lastLoginAttemptTime) >= ATTEMPT_RESET_TIME * 1000
-){
-
-    loginAttempts = 0;
-
-    loginLockMsg.classList.add("hidden");
-    loginLockMsg.innerHTML = "";
-    loginLockMsg.style.color = "";
-
-}
+   
     const loginId =
     document.getElementById("loginId").value.trim();
 
@@ -4583,6 +4565,9 @@ const formData = new FormData();
     formData.append("action","login");
     formData.append("loginId",loginId);
     formData.append("passCode",passCode);
+
+       loginRequestInProgress = true;
+    loginSubmitBtn.disabled = true;
 
     try{
         showLoader("Signing In...");
@@ -4757,81 +4742,77 @@ loadCurrentLoginFamily()
         );
 
     });
-        }else{
+       }else{
 
-    loginAttempts++;
-    lastLoginAttemptTime = Date.now();
-    if(loginAttempts >= MAX_LOGIN_ATTEMPTS){
-
-        startLoginLock();
-
-        return;
-
-    }
     clearTimeout(loginAttemptTimer);
 
-loginAttemptTimer = setTimeout(()=>{
+    // BACKEND LOGIN LOCK
 
     if(
-        !isLocked("login") &&
-        loginAttempts > 0
+        result.code === "LOGIN_LOCKED" ||
+        result.status === "locked"
     ){
 
-        loginAttempts = 0;
+        loginAttempts = MAX_LOGIN_ATTEMPTS;
 
-        loginLockMsg.classList.add("hidden");
+        startLoginLock(
+            Number(result.lockSeconds) || LOGIN_LOCK_TIME
+        );
 
-        loginLockMsg.innerHTML = "";
-
-        loginLockMsg.style.color = "";
-
+        return;
     }
 
-}, ATTEMPT_RESET_TIME * 1000);        
-setTimeout(()=>{
+    // WRONG PASS CODE
+
+    if(result.code === "INVALID_PASSCODE"){
+
+        loginAttempts = Number(result.attempts) || 0;
+
+        lastLoginAttemptTime = Date.now();
+
+        loginLockMsg.style.color = "#ff9800";
+
+        loginLockMsg.classList.remove("hidden");
+
+        loginLockMsg.innerHTML = `
+            <div id="wrongPassText">
+                Invalid User ID or Pass Code.
+            </div>
+
+            <div id="attemptText">
+                Attempts Remaining :
+                ${Math.max(0, MAX_LOGIN_ATTEMPTS - loginAttempts)}
+            </div>
+        `;
+
+        return;
+    }
+
+    // INVALID LOGIN CREDENTIALS OR INPUT
 
     if(
-        !isLocked("login") &&
-        loginAttempts > 0
+        result.code === "INVALID_CREDENTIALS" ||
+        result.code === "INVALID_INPUT"
     ){
 
-        loginAttempts = 0;
+        loginLockMsg.style.color = "#ff9800";
 
-        loginLockMsg.classList.add("hidden");
+        loginLockMsg.classList.remove("hidden");
 
-        loginLockMsg.innerHTML = "";
+        loginLockMsg.textContent =
+            "Invalid User ID or Pass Code.";
 
-        loginLockMsg.style.color = "";
-
+        return;
     }
 
-}, ATTEMPT_RESET_TIME * 1000);
-    // Orange Color
-    loginLockMsg.style.color = "#ff9800";
+    // SERVER BUSY OR SERVER ERROR
 
-    loginLockMsg.classList.remove("hidden");
+    showMessage(
+        result.message || "Unable to login. Please try again.",
+        "error",
+        5000
+    );
 
-   loginLockMsg.innerHTML = `
-<div id="wrongPassText">
-    Invalid User ID or Pass Code.
-</div>
-
-<div id="attemptText">
-    Attempts Remaining : ${MAX_LOGIN_ATTEMPTS-loginAttempts}
-</div>
-`;
- setTimeout(()=>{
-
-    const wrongPassText =
-    document.getElementById("wrongPassText");
-
-    if(wrongPassText){
-
-        wrongPassText.remove();
-
-    }
-
-},3000);          
 }
     }catch(err){
 
@@ -4848,9 +4829,14 @@ setTimeout(()=>{
     }
 finally{
 
+    loginRequestInProgress = false;
+
+    if(!isLocked("login")){
+        loginSubmitBtn.disabled = false;
+    }
+
     hideLoader();
 
-   
 }
 };
 expensesBtn.onclick=()=>{
