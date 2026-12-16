@@ -5790,7 +5790,14 @@ document.getElementById("verifyPass").onclick = async () => {
         });
 
         const result = await response.json();
-
+if (
+    await window.handleExpiredSession(
+        result,
+        token
+    )
+) {
+    return;
+}
         if (
             !btn.isConnected ||
             document.getElementById("verifyPass") !== btn ||
@@ -6734,8 +6741,7 @@ editProfileBtn.onclick = ()=>{
     showEditProfile();
 
 };
-logoutMenuBtn.onclick = async ()=>{
-
+logoutMenuBtn.onclick = async (sessionExpired = false)=>{
     if(logoutMenuBtn.disabled){
         return;
     }
@@ -6745,12 +6751,11 @@ logoutMenuBtn.onclick = async ()=>{
     const logoutToken =
         sessionStorage.getItem("sessionToken") || "";
 
-    let serverLogoutSuccess = !logoutToken;
-
+let serverLogoutSuccess =
+    !logoutToken || sessionExpired === true;
     try{
 
-        if(logoutToken){
-
+if(logoutToken && sessionExpired !== true){
             showLoader("Logging out...");
 
             const formData = new FormData();
@@ -6876,6 +6881,24 @@ document.querySelectorAll('.memory-delete-overlay')
     signupPage.classList.add("hidden");
     signupOTPPage.classList.add("hidden");
     welcomePage.classList.remove("hidden");
+    if (sessionExpired === true) {
+
+    hideLoader();
+
+    clearLogin();
+
+    showScreen(loginPage);
+
+    showMessage(
+        "Login session expired. Please login again.",
+        "warning",
+        5000
+    );
+
+    setFocus(loginId);
+
+    return;
+}
     const msg = document.getElementById("logoutMessage");
 
 if(msg){
@@ -6886,7 +6909,42 @@ if(msg){
     },1500);
 }
 };
+window.handleExpiredSession = async function(
+    result,
+    requestSessionToken
+){
 
+    if (
+        !requestSessionToken ||
+        sessionStorage.getItem("sessionToken") !==
+        requestSessionToken ||
+        !result ||
+        result.status !== "error"
+    ) {
+        return false;
+    }
+
+    const message = String(result.message || "").trim();
+
+    const sessionErrors = [
+        "Invalid login session.",
+        "Login session expired. Please login again.",
+        "Login session token missing."
+    ];
+
+    if (
+        result.code !== "SESSION_EXPIRED" &&
+        !sessionErrors.includes(message)
+    ) {
+        return false;
+    }
+
+    if (!logoutMenuBtn.disabled) {
+        await logoutMenuBtn.onclick(true);
+    }
+
+    return true;
+};
 /* ======================
 BACK CHANGE PASS CODE
 ====================== */
@@ -6943,9 +7001,23 @@ showMessage("New Pass Codes do not match.","warning",3000);
 formData.append("loginId", user.loginUserName);
     formData.append("oldPassCode", oldPass);
     formData.append("newPassCode", newPass);
+const changePassSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if (!changePassSessionToken) {
+
+    showMessage(
+        "Please login again.",
+        "warning",
+        3000
+    );
+
+    return;
+}
+
 formData.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    changePassSessionToken
 );
     try {
 
@@ -6955,7 +7027,21 @@ formData.append(
         });
 
         const result = await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
         showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
         if (result.status === "success") {
@@ -6976,7 +7062,12 @@ showScreen(loginPage);
         }
 
     } catch (err) {
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        formData.get("sessionToken")
+    ) {
+        return;
+    }
         console.log(err);
         showMessage(     "Unable to connect to server.",     "error",     3000 );
 
@@ -9113,7 +9204,14 @@ otpData.append(
 
        const otpResult =
     await otpResponse.json();
-
+if (
+    await window.handleExpiredSession(
+        otpResult,
+        otpData.get("sessionToken")
+    )
+) {
+    return;
+}
 if (
     sessionStorage.getItem("sessionToken") !==
     otpData.get("sessionToken") ||
@@ -9349,7 +9447,14 @@ formData.append(
 
        const result =
     await response.json();
-
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
 if (
     sessionStorage.getItem("sessionToken") !==
     formData.get("sessionToken")
@@ -10365,7 +10470,14 @@ resendData.append(
 
                const result =
     await response.json();
-
+if (
+    await window.handleExpiredSession(
+        result,
+        resendData.get("sessionToken")
+    )
+) {
+    return;
+}
 if (
     sessionStorage.getItem("sessionToken") !==
     resendData.get("sessionToken") ||
@@ -10716,7 +10828,14 @@ verifyData.append(
 
                const result =
     await response.json();
-
+if (
+    await window.handleExpiredSession(
+        result,
+        verifyData.get("sessionToken")
+    )
+) {
+    return;
+}
 if (
     sessionStorage.getItem("sessionToken") !==
     verifyData.get("sessionToken") ||
@@ -11114,7 +11233,14 @@ formData.append(
 
         const result =
     await response.json();
-
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
 if (
     sessionStorage.getItem("sessionToken") !==
     formData.get("sessionToken")
