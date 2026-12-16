@@ -4245,7 +4245,7 @@ showMessage(
    LOAD CURRENT LOGIN USER FAMILY
    AFTER LOGIN
    ===================================== */
-
+window.currentLoginFamilyPromise = null;
 async function loadCurrentLoginFamily(){
 
     const loggedUser =
@@ -4726,22 +4726,14 @@ requestAnimationFrame(()=>{
 // LOAD FAMILY DATA WITHOUT BLOCKING LOGIN
 // =====================================
 
-loadCurrentLoginFamily()
-    .then(()=>{
-
-        console.log(
-            "Family data loaded after login."
-        );
-
-    })
-    .catch(error=>{
-
-        console.error(
-            "LOGIN FAMILY LOAD ERROR:",
-            error
-        );
-
-    });
+window.currentLoginFamilyPromise =
+    loadCurrentLoginFamily()
+        .catch(error => {
+            console.error(
+                "LOGIN FAMILY LOAD ERROR:",
+                error
+            );
+        });
        }else{
 
     clearTimeout(loginAttemptTimer);
