@@ -1276,11 +1276,6 @@ if (
 
 window.memoryFavouritesDataCache = result.lists || [];
 
-console.log(
-    'Favourite Lists Loaded:',
-    window.memoryFavouritesDataCache
-);
-
 return window.memoryFavouritesDataCache;
    })().catch(error => {
     console.error('Favourite Lists preload error:', error);
@@ -2025,8 +2020,14 @@ groupRow.append(groupCheck, groupBtn);
                     'Remove this member from this Favourite List?'
                 );
 
-                if (!confirmed) return;
-
+if (
+    !confirmed ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    !removeBtn.isConnected
+) {
+    return;
+}
                 removeBtn.disabled = true;
 const closeProcessing = showFavouriteProcessing(
     'Removing member... Please wait.'
@@ -2285,9 +2286,18 @@ const closeProcessing = showFavouriteProcessing(
 
         const result = await response.json();
 
-        if (result.status !== 'success') {
-            throw new Error(result.message || 'Unable to load Family Groups.');
-        }
+if (
+    !token ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    !document.getElementById('memoryForm')
+) {
+    closeProcessing();
+    return;
+}
+
+if (result.status !== 'success') {
+    throw new Error(result.message || 'Unable to load Family Groups.');
+}
 closeProcessing();
         const overlay = document.createElement('div');
         overlay.className = 'memory-delete-overlay';
@@ -2501,7 +2511,14 @@ try {
                     });
 
                     const saveResult = await saveResponse.json();
-
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    !overlay.isConnected
+) {
+    closeProcessing();
+    return;
+}
                     if (saveResult.status !== 'success') {
                         throw new Error(
                             saveResult.message || 'Member save failed.'
@@ -2700,7 +2717,13 @@ try {
             });
 
             const deleteResult = await deleteResponse.json();
-
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token
+) {
+    closeProcessing();
+    return;
+}
             if (deleteResult.status !== 'success') {
                 throw new Error(
                     deleteResult.message || 'Delete failed.'
@@ -2878,7 +2901,18 @@ const cleanName = newName.trim();
                     });
 
                     const renameResult = await renameResponse.json();
+                  if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token
+) {
+    return;
+}
 
+if (renameResult.status !== 'success') {
+    throw new Error(
+        renameResult.message || 'Favourite List rename failed.'
+    );
+}
 // Update Delete button based on renamed list
 const deleteBtn = Array.from(
     menuBox.querySelectorAll('button')
@@ -3032,8 +3066,20 @@ favouritesPanel.hidden = true;
             headers:{'Content-Type':'application/x-www-form-urlencoded'},
             body:params
         });
-        const result = await response.json();
-        if (result.status !== 'success') throw new Error(result.message || 'Unable to load Family Groups.');
+       const result = await response.json();
+
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    !shareGroupsContainer.isConnected
+) {
+    return;
+}
+
+if (result.status !== 'success') {
+    throw new Error(
+        result.message || 'Unable to load Family Groups.'
+    );
+}
         memoryShareGroupsData = Array.isArray(result.groups) ? result.groups : [];
         memoryShareOptionsLoaded = true;
         renderMemoryShareGroups();
@@ -3598,9 +3644,16 @@ saveBtn.textContent = 'Saving...';
 
         const result = await response.json();
 
-        if (result.status !== 'success') {
-            throw new Error(result.message || 'Memory save failed.');
-        }
+if (
+    sessionStorage.getItem('sessionToken') !== sessionToken ||
+    !saveBtn.isConnected
+) {
+    return;
+}
+
+if (result.status !== 'success') {
+    throw new Error(result.message || 'Memory save failed.');
+}
 
 
 console.log(
