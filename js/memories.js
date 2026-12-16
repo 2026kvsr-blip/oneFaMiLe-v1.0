@@ -1259,8 +1259,11 @@ if (
             body: params
         });
 
-        const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    return [];
+}
         if (result.status !== 'success') {
             throw new Error(
                 result.message || 'Favourite Lists loading failed.'
@@ -1357,8 +1360,11 @@ closeBtn.textContent = 'Close';
                     body: params
                 });
 
-                const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    return [];
+}
                 if (result.status !== 'success') {
                     throw new Error(
                         result.message || 'Favourite Lists loading failed.'
@@ -2057,8 +2063,12 @@ const closeProcessing = showFavouriteProcessing(
                         body: removeParams
                     });
 
-                   const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    closeProcessing();
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
@@ -2308,8 +2318,12 @@ const closeProcessing = showFavouriteProcessing(
             body: params
         });
 
-        const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    closeProcessing();
+    return;
+}
 if (
     !token ||
     sessionStorage.getItem('sessionToken') !== token ||
@@ -2543,8 +2557,12 @@ try {
                         body: saveParams
                     });
 
-                    const saveResult = await saveResponse.json();
+const saveResult = await saveResponse.json();
 
+if (await window.handleExpiredSession(saveResult, token)) {
+    closeProcessing();
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
@@ -2587,8 +2605,12 @@ try {
         body: refreshParams
     });
 
-   const refreshResult = await refreshResponse.json();
+const refreshResult = await refreshResponse.json();
 
+if (await window.handleExpiredSession(refreshResult, token)) {
+    closeProcessing();
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
@@ -2808,8 +2830,12 @@ try {
                 body: deleteParams
             });
 
-            const deleteResult = await deleteResponse.json();
-if (
+const deleteResult = await deleteResponse.json();
+
+if (await window.handleExpiredSession(deleteResult, token)) {
+    closeProcessing();
+    return;
+}if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
 ) {
@@ -3016,8 +3042,11 @@ const cleanName = newName.trim();
                         body: renameParams
                     });
 
-                    const renameResult = await renameResponse.json();
-                  if (
+const renameResult = await renameResponse.json();
+
+if (await window.handleExpiredSession(renameResult, token)) {
+    return;
+}                  if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token
 ) {
@@ -3190,8 +3219,11 @@ favouritesPanel.hidden = true;
             headers:{'Content-Type':'application/x-www-form-urlencoded'},
             body:params
         });
-       const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     !shareGroupsContainer.isConnected
@@ -3773,8 +3805,11 @@ saveBtn.textContent = 'Saving...';
             body: body
         });
 
-        const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, sessionToken)) {
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== sessionToken ||
     !saveBtn.isConnected
@@ -4011,6 +4046,14 @@ clearPhotosBtn.style.display =
 }
 
 memoryPhotoSlots.addEventListener('click', event => {
+   if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryPhotoSlots.isConnected
+) {
+    return;
+}
     const removeButton = event.target.closest('[data-remove-photo]');
 
     if (removeButton) {
@@ -4067,7 +4110,14 @@ memoryPhotoSlots.addEventListener('click', event => {
 });
 
 memoryPhotosInput.addEventListener('change', async () => {
-
+if (
+    memoryIsBusy ||
+    !memoryCacheSessionToken ||
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryPhotoSlots.isConnected
+) {
+    return;
+}
     const newFiles = Array.from(memoryPhotosInput.files);
     const remaining = 2 - selectedMemoryPhotos.length;
 
@@ -4100,7 +4150,12 @@ setMemoryBusy(true);
         for (const file of filesToAdd) {
 
             const compressedFile = await compressMemoryPhoto(file);
-
+if (
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryPhotoSlots.isConnected
+) {
+    return;
+}
             selectedMemoryPhotos.push({
                 file: compressedFile,
                 url: URL.createObjectURL(compressedFile)
@@ -4109,16 +4164,29 @@ setMemoryBusy(true);
 
         updateMemoryPhotoSlots();
 
-    } catch (error) {
+  } catch (error) {
+
+    if (
+        sessionStorage.getItem('sessionToken') === memoryCacheSessionToken &&
+        memoryPhotoSlots.isConnected
+    ) {
+        updateMemoryPhotoSlots();
+
         showMemoryMessage(
             'Photo Error',
             'Unable to process the selected photo.'
         );
+    }
 
-   } finally {
-    setMemoryBusy(false);
-    memoryPhotosInput.disabled = false;
+} finally {
 
+    if (
+        sessionStorage.getItem('sessionToken') === memoryCacheSessionToken &&
+        memoryPhotoSlots.isConnected
+    ) {
+        memoryPhotosInput.disabled = false;
+        setMemoryBusy(false);
+    }
 }
 });
 updateMemoryPhotoSlots();
@@ -4459,13 +4527,35 @@ const SpeechRecognition =
 let memorySpeechRecognition = null;
 let memorySpeechActive = false;
 if (SpeechRecognition) {
-    memorySpeechRecognition = new SpeechRecognition();
-    memorySpeechRecognition.continuous = false;
-    memorySpeechRecognition.interimResults = false;
+
+    try {
+
+        memorySpeechRecognition = new SpeechRecognition();
+
+        memorySpeechRecognition.continuous = false;
+
+        memorySpeechRecognition.interimResults = false;
+
+    } catch (error) {
+
+        memorySpeechRecognition = null;
+
+        console.error(
+            'Speech Recognition Initialization Error:',
+            error
+        );
+    }
 }
 
 memorySpeechBtn.addEventListener('click', () => {
 
+    if (
+        !memoryCacheSessionToken ||
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryDescription.isConnected
+    ) {
+        return;
+    }
        // iPhone: Use native keyboard dictation
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
         memoryDescription.focus();
@@ -4494,23 +4584,49 @@ memorySpeechBtn.addEventListener('click', () => {
     }
 });
 
-memorySpeechRecognition.onend = () => {
-    memorySpeechActive = false;
-};
+if (memorySpeechRecognition) {
 
-memorySpeechRecognition.onerror = (event) => {
-    memorySpeechActive = false;
+    memorySpeechRecognition.onend = () => {
+        memorySpeechActive = false;
+    };
+}
 
-    console.error('Microphone Error:', event.error);
+if (memorySpeechRecognition) {
 
-    showMemoryMessage(
-        'Microphone Error',
-        'Error: ' + event.error
-    );
-};
+    memorySpeechRecognition.onerror = (event) => {
+
+        memorySpeechActive = false;
+
+        if (
+            !memoryCacheSessionToken ||
+            sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+            !memoryDescription.isConnected
+        ) {
+            return;
+        }
+
+        console.error('Microphone Error:', event.error);
+
+        showMemoryMessage(
+            'Microphone Error',
+            'Error: ' + event.error
+        );
+    };
+}
 memorySpeechRecognition && (
     memorySpeechRecognition.onresult = async (event) => {
-        try {
+
+    const token = memoryCacheSessionToken;
+
+    if (
+        !token ||
+        sessionStorage.getItem('sessionToken') !== token ||
+        !memoryDescription.isConnected
+    ) {
+        return;
+    }
+
+    try {
             const spokenText =
                 event.results[0][0].transcript;
 
@@ -4526,8 +4642,8 @@ memorySpeechRecognition && (
 
             const body = new URLSearchParams({
                 action: 'translateMemorySpeech',
-                sessionToken: sessionStorage.getItem('sessionToken') || '',
-                familyId: String(f.familyId || ''),
+sessionToken: token,
+               familyId: String(f.familyId || ''),
                 text: spokenText,
                 targetLanguage: memorySpeechOutputLang.value
             });
@@ -4540,8 +4656,18 @@ memorySpeechRecognition && (
                 body
             });
 
-            const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    return;
+}
+
+if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    !memoryDescription.isConnected
+) {
+    return;
+}
             if (result.status !== 'success') {
                 throw new Error(
                     result.message || 'Translation failed.'
@@ -4554,11 +4680,19 @@ memorySpeechRecognition && (
             updateMemoryDescriptionClearButton();
 
         } catch (error) {
-            showMemoryMessage(
-                'Translation Error',
-                error.message || 'Unable to translate speech.'
-            );
-        }
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        !memoryDescription.isConnected
+    ) {
+        return;
+    }
+
+    showMemoryMessage(
+        'Translation Error',
+        error.message || 'Unable to translate speech.'
+    );
+}
     }
 );
    
@@ -4776,9 +4910,19 @@ overlay.remove();
         } else {
             slot.innerHTML = `<span class="memory-photo-add">+</span>`;
 
-            slot.onclick = () => {
-                memoryVoiceInput.click();
-            };
+           slot.onclick = () => {
+
+    if (
+        memoryIsBusy ||
+        !memoryCacheSessionToken ||
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+        return;
+    }
+
+    memoryVoiceInput.click();
+};
         }
 
         memoryVoiceSlots.appendChild(slot);
@@ -4829,8 +4973,16 @@ let memoryRecordingStream = null;
 let memoryRecordingTimer = null;
 let memoryRecordingInterval = null;
 let memoryRecordingStartTime = null;
+   let memoryRecordingPending = false;
 memoryVoiceSlots.addEventListener('click', async (event) => {
 
+    if (
+        !memoryCacheSessionToken ||
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+        return;
+    }
     const recordButton = event.target.closest('.memory-record-button');
     if (!recordButton) return;
 
@@ -4839,7 +4991,13 @@ memoryVoiceSlots.addEventListener('click', async (event) => {
         memoryRecorder.stop();
         return;
     }
-
+if (
+    memoryRecordingPending ||
+    memoryRecorder ||
+    memoryIsBusy
+) {
+    return;
+}
     // ONLY ONE VOICE MESSAGE IS ALLOWED
     if (selectedMemoryVoices.length >= 1) {
         showMemoryMessage(
@@ -4849,14 +5007,73 @@ memoryVoiceSlots.addEventListener('click', async (event) => {
         return;
     }
 
-    try {
-        memoryRecordingStream =
-            await navigator.mediaDevices.getUserMedia({ audio: true });
+   memoryRecordingPending = true;
+
+try {
+
+    setMemoryBusy(true);
+
+    const recordingStream =
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    memoryRecordingPending = false;
+
+    if (
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+
+        recordingStream.getTracks().forEach(track => track.stop());
+
+        return;
+    }
+
+    memoryRecordingStream = recordingStream;
 
         memoryRecordingChunks = [];
 
         memoryRecorder = new MediaRecorder(memoryRecordingStream);
+memoryRecorder.onerror = () => {
 
+    clearTimeout(memoryRecordingTimer);
+    clearInterval(memoryRecordingInterval);
+
+    memoryRecordingTimer = null;
+    memoryRecordingInterval = null;
+    memoryRecordingStartTime = null;
+
+    if (memoryRecorder) {
+        memoryRecorder.onstop = null;
+        memoryRecorder.ondataavailable = null;
+        memoryRecorder.onerror = null;
+    }
+
+    if (memoryRecordingStream) {
+        memoryRecordingStream.getTracks().forEach(track => {
+            track.stop();
+        });
+    }
+
+    memoryRecordingStream = null;
+    memoryRecorder = null;
+    memoryRecordingChunks = [];
+    memoryRecordingPending = false;
+
+    if (
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+        return;
+    }
+
+    updateMemoryVoiceSlots();
+    setMemoryBusy(false);
+
+    showMemoryMessage(
+        'Recording Error',
+        'Voice recording failed. Please try again.'
+    );
+};
         memoryRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
                 memoryRecordingChunks.push(event.data);
@@ -4868,6 +5085,21 @@ memoryVoiceSlots.addEventListener('click', async (event) => {
             clearTimeout(memoryRecordingTimer);
     clearInterval(memoryRecordingInterval);
     memoryRecordingInterval = null;
+           if (
+    sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+    !memoryVoiceSlots.isConnected
+) {
+
+    if (memoryRecordingStream) {
+        memoryRecordingStream.getTracks().forEach(track => track.stop());
+    }
+
+    memoryRecordingStream = null;
+    memoryRecorder = null;
+    memoryRecordingChunks = [];
+
+    return;
+}
             const mimeType = memoryRecorder.mimeType || 'audio/webm';
 
             const audioBlob = new Blob(memoryRecordingChunks, {
@@ -4916,6 +5148,9 @@ if (finalTimer) {
             memoryRecordingStream = null;
             memoryRecorder = null;
             memoryRecordingChunks = [];
+           memoryRecordingTimer = null;
+memoryRecordingStartTime = null;
+memoryRecordingPending = false;
            setMemoryBusy(false);
         };
 setMemoryBusy(true);
@@ -4932,7 +5167,21 @@ if (timerDisplay) {
 }
 
 memoryRecordingInterval = setInterval(() => {
-    const elapsed = Math.floor(
+
+    if (
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+
+        clearInterval(memoryRecordingInterval);
+        clearTimeout(memoryRecordingTimer);
+
+        if (memoryRecorder && memoryRecorder.state === 'recording') {
+            memoryRecorder.stop();
+        }
+
+        return;
+    }    const elapsed = Math.floor(
         (Date.now() - memoryRecordingStartTime) / 1000
     );
 
@@ -4959,22 +5208,43 @@ memoryRecordingInterval = setInterval(() => {
         }, 30000);
 
     } catch (error) {
+if (memoryRecorder) {
+    memoryRecorder.ondataavailable = null;
+    memoryRecorder.onstop = null;
+    memoryRecorder.onerror = null;
+}
+    clearTimeout(memoryRecordingTimer);
+    clearInterval(memoryRecordingInterval);
 
-        showMemoryMessage(
-            'Microphone Error',
-            'Microphone permission is required for voice recording.'
-        );
+    memoryRecordingTimer = null;
+    memoryRecordingInterval = null;
 
-        if (memoryRecordingStream) {
-            memoryRecordingStream.getTracks().forEach(track => {
-                track.stop();
-            });
-        }
-
-        memoryRecordingStream = null;
-        memoryRecorder = null;
-       setMemoryBusy(false);
+    if (memoryRecordingStream) {
+        memoryRecordingStream.getTracks().forEach(track => {
+            track.stop();
+        });
     }
+
+    memoryRecordingStream = null;
+    memoryRecorder = null;
+    memoryRecordingChunks = [];
+    memoryRecordingPending = false;
+
+    if (
+        sessionStorage.getItem('sessionToken') !== memoryCacheSessionToken ||
+        !memoryVoiceSlots.isConnected
+    ) {
+        return;
+    }
+
+    updateMemoryVoiceSlots();
+    setMemoryBusy(false);
+
+    showMemoryMessage(
+        'Microphone Error',
+        'Unable to record voice. Please check microphone permissions.'
+    );
+}
 });
 
    document.getElementById('memoryForm').addEventListener('reset', () => {  
@@ -5160,8 +5430,11 @@ async function loadSecureMemoryMedia(
         }
     );
 
-    const result = await response.json();
+const result = await response.json();
 
+if (await window.handleExpiredSession(result, token)) {
+    throw new Error('Login session expired.');
+}
     if (result.code === 'SENSITIVE_REVERIFY_REQUIRED') {
 
         const error = new Error(
@@ -5740,6 +6013,9 @@ const params = new URLSearchParams({
 });        const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
 const data = await response.json();
 
+if (await window.handleExpiredSession(data, token)) {
+    return;
+}
 if (
     sessionStorage.getItem('sessionToken') !== token ||
     !run.isConnected
