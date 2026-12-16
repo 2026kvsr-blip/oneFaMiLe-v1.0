@@ -9332,11 +9332,17 @@ formData.append(
             });
 
 
-        const result =
-            await response.json();
+       const result =
+    await response.json();
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
 
-        hideLoader();
+hideLoader();
 
 
         if(result.status !== "success"){
@@ -9427,11 +9433,26 @@ checkEditProfileChanges();
 // =====================================
 
 setTimeout(()=>{
-    updateProfilePage();
+
+    if (
+        sessionStorage.getItem("sessionToken") ===
+        formData.get("sessionToken") &&
+        !profilePage.classList.contains("hidden")
+    ) {
+        updateProfilePage();
+    }
+
 },500);
 
     }
     catch(err){
+
+        if (
+            sessionStorage.getItem("sessionToken") !==
+            formData.get("sessionToken")
+        ) {
+            return;
+        }
 
         hideLoader();
 
@@ -10955,10 +10976,16 @@ formData.append(
 
 
         const result =
-            await response.json();
+    await response.json();
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
 
-        hideLoader();
+hideLoader();
 
 
         // =====================================
@@ -11003,7 +11030,14 @@ setFocus(loginId);
     }
     catch(err){
 
-        hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        formData.get("sessionToken")
+    ) {
+        return;
+    }
+
+    hideLoader();
 
         console.log(err);
 
