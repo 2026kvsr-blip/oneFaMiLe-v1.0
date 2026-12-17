@@ -1241,9 +1241,10 @@ if (
     !window.memoryFavouritesDataCache &&
     !window.memoryFavouritesDataPromise
 ) {
-    window.memoryFavouritesDataPromise = (async () => {
-      const requestCacheVersion =
+   const requestCacheVersion =
     window.memoryFavouritesCacheVersion;
+
+window.memoryFavouritesDataPromise = (async () => {
         const token = sessionStorage.getItem('sessionToken') || '';
         if (!token) return [];
 
@@ -1273,7 +1274,8 @@ if (await window.handleExpiredSession(result, token)) {
 
        if (
     sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token
+    window.memoryFavouritesCacheToken !== token ||
+    window.memoryFavouritesCacheVersion !== requestCacheVersion
 ) {
     return [];
 }
@@ -1285,11 +1287,12 @@ return window.memoryFavouritesDataCache;
     console.error('Favourite Lists preload error:', error);
 
     if (
-        sessionStorage.getItem('sessionToken') === memoryCacheSessionToken &&
-        window.memoryFavouritesCacheToken === memoryCacheSessionToken
-    ) {
-        window.memoryFavouritesDataPromise = null;
-    }
+    sessionStorage.getItem('sessionToken') === memoryCacheSessionToken &&
+    window.memoryFavouritesCacheToken === memoryCacheSessionToken &&
+    window.memoryFavouritesCacheVersion === requestCacheVersion
+) {
+    window.memoryFavouritesDataPromise = null;
+}
 
     return [];
 });
@@ -1318,7 +1321,14 @@ if (
         showMemoryMessage('Login Required', 'Please login again.');
         return;
     }
+if (
+    document.getElementById('memoryFavouriteSelectionOverlay')
+) {
+    return;
+}
 
+const popupCacheVersion =
+    window.memoryFavouritesCacheVersion;
     // Open window immediately
     const overlay = document.createElement('div');
     overlay.className = 'memory-delete-overlay';
@@ -1355,9 +1365,10 @@ closeBtn.textContent = 'Close';
 
         if (!window.memoryFavouritesDataPromise) {
 
-            window.memoryFavouritesDataPromise = (async () => {
-const requestCacheVersion =
+           const requestCacheVersion =
     window.memoryFavouritesCacheVersion;
+
+window.memoryFavouritesDataPromise = (async () => {
                 const params = new URLSearchParams({
                     action: 'getMemoryFavourites',
                     sessionToken: token
@@ -1395,12 +1406,13 @@ return window.memoryFavouritesDataCache;
 
             })().catch(error => {
 
-    if (
-        sessionStorage.getItem('sessionToken') === token &&
-        window.memoryFavouritesCacheToken === token
-    ) {
-        window.memoryFavouritesDataPromise = null;
-    }
+   if (
+    sessionStorage.getItem('sessionToken') === token &&
+    window.memoryFavouritesCacheToken === token &&
+    window.memoryFavouritesCacheVersion === requestCacheVersion
+) {
+    window.memoryFavouritesDataPromise = null;
+}
 
     throw error;
 });
@@ -1410,15 +1422,24 @@ return window.memoryFavouritesDataCache;
        }
 
     if (
-        sessionStorage.getItem('sessionToken') !== token ||
-        window.memoryFavouritesCacheToken !== token
-    ) {
-        overlay.remove();
-        return;
-    }
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    window.memoryFavouritesCacheVersion !== popupCacheVersion
+) {
+    overlay.remove();
+    return;
+}
 
     if (!overlay.isConnected) return;
+if (
+    selectedFavouriteCacheVersion !== popupCacheVersion
+) {
+    selectedFavouriteMembers = {};
+    selectedFavouriteListIds.clear();
+    selectedTrustedGroupIDs.clear();
 
+    selectedFavouriteCacheVersion = popupCacheVersion;
+}
     itemsBox.innerHTML = '';      
 let openFavouriteMenu = null;
        let openFavouriteMembers = null;
@@ -3830,14 +3851,24 @@ itemsBox.addEventListener('scroll', function() {
     openFavouriteMenu = null;
 
 }, { passive: true });
-    } catch (error) {
-        itemsBox.textContent = 'Unable to load Favourite Lists.';
-        showMemoryMessage('Error', error.message);
-        window.memoryFavouriteListsPromise = null;
+  } catch (error) {
+
+    if (
+        !overlay.isConnected ||
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheVersion !== popupCacheVersion
+    ) {
+        return;
     }
+
+    itemsBox.textContent = 'Unable to load Favourite Lists.';
+    showMemoryMessage('Error', error.message);
+}
 });
 let selectedFavouriteMembers = {};
 let selectedFavouriteListIds = new Set();
+   let selectedFavouriteCacheVersion =
+    window.memoryFavouritesCacheVersion;
 const selectedTrustedGroupIDs = new Set();
 let selectedMemoryShareType = '';
 let memoryShareOptionsLoaded = false;
@@ -4251,6 +4282,21 @@ if (type === 'Mixed') {
 
 if (!sessionToken) {
     showMemoryMessage('Login Required', 'Please login again.');
+    return;
+}
+
+if (
+    selectedMemoryShareType === 'favourites' &&
+    (
+        window.memoryFavouritesCacheToken !== sessionToken ||
+        window.memoryFavouritesCacheVersion !== selectedFavouriteCacheVersion ||
+        !Array.isArray(window.memoryFavouritesDataCache)
+    )
+) {
+    showMemoryMessage(
+        'Refresh Favourites',
+        'Please open My Favourites and select members again.'
+    );
     return;
 }
 
