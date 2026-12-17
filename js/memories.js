@@ -1431,7 +1431,10 @@ const isPrivateTrustedList =
     Number(item.sortOrder) === 2;
 // PRIVATE TRUSTED MEMBERS:
 // NAME CLICK - READ ONLY MEMBERS VIEW
+// CHECKBOX CLICK - SELECT APPROVED MEMBERS
+// NO FAMILY ID REQUIRED
 // NO THREE DOTS MENU
+// FINAL APPROVAL VALIDATION ON SERVER
           // FAMILY TRUSTED MEMBERS:
 // NAME CLICK - READ ONLY GROUP-WISE VIEW
 // CHECKBOX CLICK - MEMORY SHARING SELECTION
@@ -1440,6 +1443,50 @@ const isTrustedFavourite3 =
 
 const isProtectedTrustedList =
     isPrivateTrustedList || isTrustedFavourite3;
+          /* =====================================
+   PRIVATE TRUSTED MEMBERS
+   PREPARE MEMORY SHARING SELECTION
+   ===================================== */
+
+function getPrivateSharingMembers() {
+
+    if (!isPrivateTrustedList) {
+
+        return [];
+
+    }
+
+    const privateMembers = new Map();
+
+    const members =
+        Array.isArray(item.privateMembers)
+            ? item.privateMembers
+            : [];
+
+    members.forEach(member => {
+
+        if (!member) return;
+
+        const userId =
+            String(member.userId || "").trim();
+
+        if (!userId) return;
+
+        privateMembers.set(userId, {
+
+            familyId: "",
+
+            userId: userId
+
+        });
+
+    });
+
+    return Array.from(
+        privateMembers.values()
+    );
+
+}
 const membersBox = document.createElement('div');
 
 membersBox.style.cssText =
@@ -1454,21 +1501,55 @@ if (isPrivateTrustedList) {
     const privateListId =
         String(item.favouriteListId);
 
-    delete selectedFavouriteMembers[privateListId];
+    const privateMembers =
+        getPrivateSharingMembers();
 
-    selectedFavouriteListIds.delete(privateListId);
-
-    checkbox.checked = false;
-
-    checkbox.disabled = true;
+    checkbox.disabled =
+        privateMembers.length === 0;
 
     checkbox.title =
-        "Private Trusted Members sharing is not yet enabled.";
+        privateMembers.length
+            ? "Select all approved registered members."
+            : "No approved registered members available.";
+
+    if (selectedFavouriteListIds.has(privateListId)) {
+
+        const previousIds = new Set(
+            (selectedFavouriteMembers[privateListId] || [])
+                .map(member => String(member.userId))
+        );
+
+        const validMembers =
+            privateMembers.filter(member =>
+                previousIds.has(member.userId)
+            );
+
+        if (validMembers.length) {
+
+            selectedFavouriteMembers[privateListId] =
+                validMembers;
+
+            checkbox.checked = true;
+
+        } else {
+
+            delete selectedFavouriteMembers[privateListId];
+
+            selectedFavouriteListIds.delete(privateListId);
+
+            checkbox.checked = false;
+
+        }
+
+    } else {
+
+        checkbox.checked = false;
+
+    }
 
 }
           checkbox.addEventListener('change', function() {
 if (
-    isPrivateTrustedList ||
     memoryIsBusy ||
     sessionStorage.getItem('sessionToken') !== token ||
     !overlay.isConnected ||
@@ -1478,7 +1559,57 @@ if (
     return;
 }
     const listId = String(item.favouriteListId);
+// PRIVATE TRUSTED MEMBERS SHARING
 
+if (isPrivateTrustedList) {
+
+    if (checkbox.checked) {
+
+        const privateMembers =
+            getPrivateSharingMembers();
+
+        if (!privateMembers.length) {
+
+            checkbox.checked = false;
+
+            delete selectedFavouriteMembers[listId];
+
+            selectedFavouriteListIds.delete(listId);
+
+            showMemoryMessage(
+                "Private Trusted Members",
+                "No approved registered members available."
+            );
+
+            return;
+
+        }
+
+        selectedFavouriteMembers[listId] =
+            privateMembers;
+
+        selectedFavouriteListIds.add(listId);
+
+    } else {
+
+        delete selectedFavouriteMembers[listId];
+
+        selectedFavouriteListIds.delete(listId);
+
+    }
+
+    if (openFavouriteMembers) {
+
+        openFavouriteMembers.box.style.display =
+            'none';
+
+        openFavouriteMembers = null;
+
+    }
+
+    return;
+
+}
    if (isTrustedFavourite3) {
 
     checkbox.checked =
@@ -4151,11 +4282,16 @@ if (selectedMemoryShareType === 'favourites') {
         g => String(g.familyId) === String(member.familyId)
     );
 
-    const person = group
-        ? (group.members || []).find(
+    const person =
+    Number(item.sortOrder) === 2
+        ? (item.privateMembers || []).find(
             m => String(m.userId) === String(member.userId)
         )
-        : null;
+        : group
+            ? (group.members || []).find(
+                m => String(m.userId) === String(member.userId)
+            )
+            : null;
 
     return {
         familyId: String(member.familyId).trim(),
