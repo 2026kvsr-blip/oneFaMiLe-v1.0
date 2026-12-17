@@ -6851,6 +6851,9 @@ try{
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
 document.getElementById(
+    "privateTrustedViewOverlay"
+)?.remove();
+    document.getElementById(
     "trustedMembersChoiceOverlay"
 )?.remove();
     const privateTrustedOverlay =
