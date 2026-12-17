@@ -1427,8 +1427,14 @@ let openFavouriteMenu = null;
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-          const isTrustedFavourite3 = Number(item.sortOrder) === 3;
-const membersBox = document.createElement('div');
+const isPrivateTrustedList =
+    Number(item.sortOrder) === 2;
+
+const isTrustedFavourite3 =
+    Number(item.sortOrder) === 3;
+
+const isProtectedTrustedList =
+    isPrivateTrustedList || isTrustedFavourite3;const membersBox = document.createElement('div');
 membersBox.style.cssText =
     'display:none; padding:8px 25px; margin-bottom:8px;';
 let showFavouriteMembersByMenu = false;
@@ -1752,8 +1758,7 @@ function showFavouriteMembers() {
             'memory-delete-box memory-favourite-popup';
 
         const heading = document.createElement('h3');
-        heading.textContent = 'Trusted Members';
-
+heading.textContent = 'Family Trusted Members';
         groupPopup.appendChild(heading);
 const sharingHelp = document.createElement('div');
 
@@ -2209,9 +2214,12 @@ openFavouriteMembers = {
 
 
     const name = document.createElement('div');
-name.textContent = isTrustedFavourite3
-    ? 'Trusted Members'
-    : (item.listName || '');
+name.textContent =
+    isPrivateTrustedList
+        ? 'Private Trusted Members'
+        : isTrustedFavourite3
+            ? 'Family Trusted Members'
+            : (item.listName || '');
           name.style.cssText =
                 'padding:12px 8px; margin:6px 0; cursor:pointer; user-select:none;';
           name.style.flex = '1';
@@ -2775,7 +2783,7 @@ const menuColors = {
 };
 
 (
-    isTrustedFavourite3
+    isProtectedTrustedList
         ? ['List']
         : ['List', 'Add', 'Rename', 'Delete']
 ).forEach(option => {
@@ -2983,8 +2991,11 @@ menuBtn.style.textAlign = 'center';
             let pressTimer = null;
             let longPressed = false;
 
-            const renameList = async () => {
-               
+const renameList = async () => {
+
+    if (isProtectedTrustedList) {
+        return;
+    }               
               const oldName = item.listName || '';
 
 const newName = await new Promise(resolve => {
@@ -3131,8 +3142,8 @@ if (deleteBtn) {
 }
             };
 
-           if (!isTrustedFavourite3) {
-    // Desktop: Double click to rename
+if (!isProtectedTrustedList) {
+   // Desktop: Double click to rename
     name.addEventListener('dblclick', renameList);
 
     // Mobile: Long press to rename
