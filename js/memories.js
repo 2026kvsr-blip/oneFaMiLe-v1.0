@@ -1221,8 +1221,7 @@ const favouriteList = document.getElementById('memoryFavouriteList');
   const MEMORY_API =
     "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
   
-// PRELOAD FAVOURITE LISTS WHEN MEMORY PAGE OPENS
-
+// INITIALIZE FAVOURITE SESSION
 const memoryCacheSessionToken =
     sessionStorage.getItem('sessionToken') || '';
 
@@ -1233,74 +1232,6 @@ if (
     window.memoryFavouritesCacheToken = memoryCacheSessionToken;
 }
 
-if (!Array.isArray(window.memoryFavouritesDataCache)) {
-    window.memoryFavouritesDataCache = null;
-}
-if (
-    !window.memoryFavouritesDataCache &&
-    !window.memoryFavouritesDataPromise
-) {
-   const requestCacheVersion =
-    window.memoryFavouritesCacheVersion;
-
-window.memoryFavouritesDataPromise = (async () => {
-        const token = sessionStorage.getItem('sessionToken') || '';
-if (!token) {
-    throw new Error('Login session unavailable.');
-}
-        const params = new URLSearchParams({
-            action: 'getMemoryFavourites',
-            sessionToken: token
-        });
-
-        const response = await fetch(MEMORY_API, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: params
-        });
-
-const result = await response.json();
-
-if (await window.handleExpiredSession(result, token)) {
-    return [];
-}
-        if (result.status !== 'success') {
-            throw new Error(
-                result.message || 'Favourite Lists loading failed.'
-            );
-        }
-
-       if (
-    sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token ||
-    window.memoryFavouritesCacheVersion !== requestCacheVersion
-) {
-    return [];
-}
-
-if (!Array.isArray(result.lists)) {
-    throw new Error('Invalid Favourite Lists response.');
-}
-
-window.memoryFavouritesDataCache = result.lists;
-return window.memoryFavouritesDataCache;
-   })().catch(error => {
-    console.error('Favourite Lists preload error:', error);
-
-    if (
-    sessionStorage.getItem('sessionToken') === memoryCacheSessionToken &&
-    window.memoryFavouritesCacheToken === memoryCacheSessionToken &&
-    window.memoryFavouritesCacheVersion === requestCacheVersion
-) {
-    window.memoryFavouritesDataPromise = null;
-}
-
-    return [];
-});
-}
-;
    // MY FAVOURITE LIST WINDOW
 
 
@@ -1329,6 +1260,14 @@ if (
 ) {
     return;
 }
+
+window.invalidateTrustedMemoryCache();
+
+window.memoryFavouritesCacheToken = token;
+
+selectedFavouriteMembers = {};
+selectedFavouriteListIds.clear();
+selectedTrustedGroupIDs.clear();
 
 const popupCacheVersion =
     window.memoryFavouritesCacheVersion;
@@ -1381,76 +1320,67 @@ closeBtn.textContent = 'Close';
         )?.click();
     }
 }  
-// Reuse cached lists when available
-    
-   try {
+// ALWAYS FETCH FRESH FAVOURITE LISTS
 
-    let lists = window.memoryFavouritesDataCache;
+try {
 
-    // Fetch fresh data when cache is empty
-    if (!Array.isArray(lists)) {
+    const params = new URLSearchParams({
+        action: 'getMemoryFavourites',
+        sessionToken: token
+    });
 
-        if (!window.memoryFavouritesDataPromise) {
+    const response = await fetch(MEMORY_API, {
+        method: 'POST',
+        headers: {
+            'Content-Type':
+                'application/x-www-form-urlencoded'
+        },
+        body: params,
+        cache: 'no-store'
+    });
 
-           const requestCacheVersion =
-    window.memoryFavouritesCacheVersion;
+    const result = await response.json();
 
-window.memoryFavouritesDataPromise = (async () => {
-                const params = new URLSearchParams({
-                    action: 'getMemoryFavourites',
-                    sessionToken: token
-                });
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        window.memoryFavouritesCacheVersion !== popupCacheVersion ||
+        !overlay.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) {
+        overlay.remove();
+        return;
+    }
 
-                const response = await fetch(MEMORY_API, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: params
-                });
+    if (await window.handleExpiredSession(result, token)) {
+        overlay.remove();
+        return;
+    }
 
-const result = await response.json();
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        window.memoryFavouritesCacheVersion !== popupCacheVersion ||
+        !overlay.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) {
+        overlay.remove();
+        return;
+    }
 
-if (await window.handleExpiredSession(result, token)) {
-    return [];
-}
-                if (result.status !== 'success') {
-                    throw new Error(
-                        result.message || 'Favourite Lists loading failed.'
-                    );
-                }
+    if (
+        result.status !== 'success' ||
+        !Array.isArray(result.lists)
+    ) {
+        throw new Error(
+            result.message ||
+            'Favourite Lists loading failed.'
+        );
+    }
 
-              if (
-    sessionStorage.getItem('sessionToken') !== token ||
-window.memoryFavouritesCacheToken !== token ||
-window.memoryFavouritesCacheVersion !== requestCacheVersion) {
-    return [];
-}
+    const lists = result.lists;
 
-if (!Array.isArray(result.lists)) {
-    throw new Error('Invalid Favourite Lists response.');
-}
-
-window.memoryFavouritesDataCache = result.lists;
-return window.memoryFavouritesDataCache;
-
-            })().catch(error => {
-
-   if (
-    sessionStorage.getItem('sessionToken') === token &&
-    window.memoryFavouritesCacheToken === token &&
-    window.memoryFavouritesCacheVersion === requestCacheVersion
-) {
-    window.memoryFavouritesDataPromise = null;
-}
-
-    throw error;
-});
-        }
-
-        lists = await window.memoryFavouritesDataPromise;
-       }
-
+    window.memoryFavouritesDataCache = lists;
     if (
     sessionStorage.getItem('sessionToken') !== token ||
     window.memoryFavouritesCacheToken !== token ||
@@ -1460,16 +1390,13 @@ return window.memoryFavouritesDataCache;
     return;
 }
 
-    if (!overlay.isConnected) return;
 if (
-    selectedFavouriteCacheVersion !== popupCacheVersion
+    !overlay.isConnected ||
+    !shareGroupsContainer.isConnected
 ) {
-    selectedFavouriteMembers = {};
-    selectedFavouriteListIds.clear();
-    selectedTrustedGroupIDs.clear();
-
-    selectedFavouriteCacheVersion = popupCacheVersion;
-}
+    overlay.remove();
+    return;
+}selectedFavouriteCacheVersion = popupCacheVersion;
     itemsBox.innerHTML = '';      
 let openFavouriteMenu = null;
        let openFavouriteMembers = null;
@@ -2886,8 +2813,7 @@ filterLabel.style.display = 'none';
       
 
 
-const existingLists = window.memoryFavouritesDataCache ||
-    await window.memoryFavouritesDataPromise;
+const existingLists = lists;
 
 const currentList = (existingLists || []).find(
     list => list.favouriteListId === item.favouriteListId
@@ -3136,10 +3062,10 @@ if (!overlay.isConnected) {
 
 closeProcessing();
 
+
 overlay.remove();
 
 refreshFavouriteListsAfterChange();
-
 showMemoryMessage(
     'Success',
     'Selected Members added to ' + item.listName + '.'
@@ -3155,11 +3081,9 @@ showMemoryMessage(
         return;
     }
 
-   refreshFavouriteListsAfterChange();
+  overlay.remove();
 
-if (saveBtn.isConnected) {
-    saveBtn.disabled = false;
-}
+refreshFavouriteListsAfterChange();
 
 showMemoryMessage('Error', error.message);
 }
@@ -3677,10 +3601,11 @@ itemsBox.addEventListener('scroll', function() {
   } catch (error) {
 
     if (
-        !overlay.isConnected ||
-        sessionStorage.getItem('sessionToken') !== token ||
-        window.memoryFavouritesCacheVersion !== popupCacheVersion
-    ) {
+    !overlay.isConnected ||
+    sessionStorage.getItem('sessionToken') !== token ||
+    window.memoryFavouritesCacheToken !== token ||
+    window.memoryFavouritesCacheVersion !== popupCacheVersion
+) {
         return;
     }
 
@@ -4111,9 +4036,11 @@ if (!sessionToken) {
 if (
     selectedMemoryShareType === 'favourites' &&
     (
-        window.memoryFavouritesCacheToken !== sessionToken ||
-        window.memoryFavouritesCacheVersion !== selectedFavouriteCacheVersion ||
-        !Array.isArray(window.memoryFavouritesDataCache)
+        sessionToken !== memoryCacheSessionToken ||
+window.memoryFavouritesCacheToken !== sessionToken ||
+window.memoryFavouritesCacheVersion !== selectedFavouriteCacheVersion ||
+!Array.isArray(window.memoryFavouritesDataCache) ||
+selectedFavouriteListIds.size === 0
     )
 ) {
     showMemoryMessage(
