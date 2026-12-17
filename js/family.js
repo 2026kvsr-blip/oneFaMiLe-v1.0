@@ -252,6 +252,10 @@ function findFamilyPageTitleImage(){
 /* =====================================
    FAMILY MAIN PAGE
    ===================================== */
+/* =====================================
+   PRIVATE TRUSTED MEMBERS
+   MANAGEMENT AND READ ONLY VIEW
+   ===================================== */
 window.privateTrustedRequest = async function(
     action,
     values = {}
@@ -292,6 +296,487 @@ window.privateTrustedRequest = async function(
 
     return result;
 };
+window.bindPrivateTrustedMembersView = async function(
+    overlay,
+    token
+) {
+
+    const list =
+        overlay.querySelector(
+            "#privateTrustedViewList"
+        );
+
+    const count =
+        overlay.querySelector(
+            "#privateTrustedViewCount"
+        );
+
+    const sortBtn =
+        overlay.querySelector(
+            "#privateTrustedViewSort"
+        );
+
+    const closeBtn =
+        overlay.querySelector(
+            "#privateTrustedViewClose"
+        );
+
+    let members = [];
+
+    let ascending = true;
+
+    function isCurrent() {
+
+        if (
+            sessionStorage.getItem("sessionToken")
+            !== token
+        ) {
+
+            overlay.remove();
+
+            return false;
+
+        }
+
+        return overlay.isConnected;
+
+    }
+
+    function renderMembers() {
+
+        if (!isCurrent()) return;
+
+        list.replaceChildren();
+
+        count.textContent =
+            "Total Members: " + members.length;
+
+        const sorted = [...members].sort((a, b) => {
+
+            const result =
+                String(a.name || "").localeCompare(
+                    String(b.name || ""),
+                    undefined,
+                    { sensitivity: "base" }
+                );
+
+            return ascending ? result : -result;
+
+        });
+
+        if (!sorted.length) {
+
+            list.textContent =
+                "No Approved Registered Members";
+
+            return;
+
+        }
+
+        sorted.forEach((member, index) => {
+
+            const row =
+                document.createElement("div");
+
+            row.style.cssText =
+                "padding:10px 2px;" +
+                "border-bottom:1px solid #ddd;" +
+                "overflow-wrap:anywhere;";
+
+            const name =
+                document.createElement("div");
+
+            name.style.cssText =
+                "font-weight:600;color:#2A6EB0;";
+
+            name.textContent =
+                (index + 1) + ". " + member.name;
+
+            const mobile =
+                document.createElement("div");
+
+            mobile.style.cssText =
+                "font-size:13px;margin-top:3px;";
+
+            mobile.textContent =
+                "Mobile: " + member.mobile;
+
+            row.append(name, mobile);
+
+            list.appendChild(row);
+
+        });
+
+    }
+
+    sortBtn.disabled = true;
+
+    sortBtn.onclick = function() {
+
+        if (!isCurrent()) return;
+
+        ascending = !ascending;
+
+        renderMembers();
+
+    };
+
+    closeBtn.onclick = function() {
+
+        overlay.remove();
+
+    };
+
+    try {
+
+        const result =
+            await window.privateTrustedRequest(
+                "getPrivateTrustedMembers"
+            );
+
+        if (!isCurrent()) return;
+
+        members =
+            Array.isArray(result.trustedMembers)
+                ? result.trustedMembers.filter(member =>
+
+                    member.isRegistered === true &&
+
+                    member.identityMatched === true &&
+
+                    member.approvalStatus === "Approved" &&
+
+                    Boolean(member.userId)
+
+                )
+                : [];
+
+        renderMembers();
+
+        sortBtn.disabled = false;
+
+    } catch (error) {
+
+        if (!isCurrent()) return;
+
+        count.textContent =
+            "Total Members: —";
+
+        list.textContent =
+            error.message ||
+            "Unable to load Private Trusted Members.";
+
+        list.style.color = "#d93025";
+
+    }
+
+};
+window.openTrustedMembersChoice = function() {
+
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
+
+    if (!token) {
+
+        alert("Please login again.");
+
+        return;
+
+    }
+
+    if (
+        document.getElementById(
+            "trustedMembersChoiceOverlay"
+        )
+    ) return;
+
+    const overlay =
+        document.createElement("div");
+
+    overlay.id =
+        "trustedMembersChoiceOverlay";
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:1000001;
+        background:rgba(0,0,0,0.45);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+    `;
+
+    const popup =
+        document.createElement("div");
+
+    popup.style.cssText = `
+        width:100%;
+        max-width:360px;
+        background:#FFFFFF;
+        border-radius:12px;
+        padding:18px;
+        box-sizing:border-box;
+        box-shadow:0 4px 18px rgba(0,0,0,0.2);
+    `;
+
+    popup.innerHTML = `
+
+        <h3 style="
+            text-align:center;
+            color:#2A6EB0;
+            margin:0 0 18px;
+        ">
+            Trusted Members
+        </h3>
+
+        <button
+            type="button"
+            id="openPrivateTrustedChoice"
+            style="
+                width:100%;
+                padding:14px 10px;
+                margin-bottom:12px;
+                background:#FFFFFF;
+                color:#2A6EB0;
+                border:1px solid #2A6EB0;
+                border-radius:8px;
+                font-size:15px;
+                font-weight:600;
+                cursor:pointer;
+            "
+        >
+            Private Trusted Members
+        </button>
+
+        <button
+            type="button"
+            id="openFamilyTrustedChoice"
+            style="
+                width:100%;
+                padding:14px 10px;
+                margin-bottom:18px;
+                background:#FFFFFF;
+                color:#2A6EB0;
+                border:1px solid #2A6EB0;
+                border-radius:8px;
+                font-size:15px;
+                font-weight:600;
+                cursor:pointer;
+            "
+        >
+            Family Trusted Members
+        </button>
+
+        <button
+            type="button"
+            id="closeTrustedMembersChoice"
+            style="
+                display:block;
+                margin:auto;
+                min-width:110px;
+                padding:9px 15px;
+                background:#FFFFFF;
+                color:#2A6EB0;
+                border:1px solid #2A6EB0;
+                border-radius:6px;
+                cursor:pointer;
+            "
+        >
+            Close
+        </button>
+
+    `;
+
+    overlay.appendChild(popup);
+
+    document.body.appendChild(overlay);
+
+    function openChoice(openPage) {
+
+        if (
+            sessionStorage.getItem("sessionToken")
+            !== token
+        ) {
+
+            overlay.remove();
+
+            return;
+
+        }
+
+        overlay.remove();
+
+        openPage();
+
+    }
+
+    popup.querySelector(
+        "#openPrivateTrustedChoice"
+    ).onclick = function() {
+
+        openChoice(() => {
+
+            window.openPrivateTrustedMembersPage();
+
+        });
+
+    };
+
+    popup.querySelector(
+        "#openFamilyTrustedChoice"
+    ).onclick = function() {
+
+        openChoice(() => {
+
+            window.openTrustedMembersPage(
+                "mainSettings"
+            );
+
+        });
+
+    };
+
+    popup.querySelector(
+        "#closeTrustedMembersChoice"
+    ).onclick = function() {
+
+        overlay.remove();
+
+    };
+
+    overlay.onclick = function(event) {
+
+        if (event.target === overlay) {
+
+            overlay.remove();
+
+        }
+
+    };
+
+};
+window.openPrivateTrustedMembersView = async function() {
+
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
+
+    if (!token) return;
+
+    if (
+        document.getElementById(
+            "privateTrustedViewOverlay"
+        )
+    ) return;
+
+    const overlay =
+        document.createElement("div");
+
+    overlay.id =
+        "privateTrustedViewOverlay";
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:1000001;
+        background:rgba(0,0,0,0.45);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:12px;
+    `;
+
+    const popup =
+        document.createElement("div");
+
+    popup.style.cssText = `
+        width:100%;
+        max-width:460px;
+        max-height:85vh;
+        overflow:auto;
+        background:#FFFFFF;
+        color:#222;
+        border-radius:12px;
+        padding:15px;
+        box-sizing:border-box;
+    `;
+
+    popup.innerHTML = `
+
+        <h3 style="
+            text-align:center;
+            color:#2A6EB0;
+            margin:0 0 15px;
+        ">
+            Private Trusted Members
+        </h3>
+
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        ">
+
+            <b id="privateTrustedViewCount">
+                Total Members: 0
+            </b>
+
+            <button
+                type="button"
+                id="privateTrustedViewSort"
+                style="
+                    color:#2A6EB0;
+                    border:1px solid #2A6EB0;
+                    background:white;
+                    border-radius:5px;
+                    padding:5px 10px;
+                "
+            >
+                A ↕ Z
+            </button>
+
+        </div>
+
+        <div
+            id="privateTrustedViewList"
+            style="
+                margin:10px 0;
+                max-height:55vh;
+                overflow:auto;
+            "
+        >
+            Loading...
+        </div>
+
+        <button
+            type="button"
+            id="privateTrustedViewClose"
+            style="
+                display:block;
+                margin:12px auto 0;
+                min-width:110px;
+                padding:8px 15px;
+                color:#2A6EB0;
+                background:white;
+                border:1px solid #2A6EB0;
+                border-radius:6px;
+            "
+        >
+            Close
+        </button>
+
+    `;
+
+    overlay.appendChild(popup);
+
+    document.body.appendChild(overlay);
+
+    await window.bindPrivateTrustedMembersView(
+        overlay,
+        token
+    );
+
+};
 window.openPrivateTrustedMembersPage = async function() {
 
     const token =
@@ -307,20 +792,13 @@ window.openPrivateTrustedMembersPage = async function() {
 
 if (existingOverlay) {
 
-    if (existingOverlay.dataset.sessionToken === token) {
-
-        return;
-
-    }
-
-    existingOverlay.remove();
+    return;
 
 }
 
     const overlay = document.createElement("div");
 
     overlay.id = "privateTrustedOverlay";
-overlay.dataset.sessionToken = token;
     overlay.style.cssText =
 "position:fixed;inset:0;z-index:1000001;" +
         "background:rgba(0,0,0,.45);" +
@@ -1138,8 +1616,8 @@ if (
                 pageTitle(
                     isFamilyTrustedPage
     ? "Registered Trusted Members"
-    : "Trusted Members",
-"images/colorbtns/Family1.png"
+: "Family Trusted Members",
+                    "images/colorbtns/Family1.png"
                 ) +
 
                 `
@@ -1153,98 +1631,17 @@ ${!isFamilyTrustedPage ? `
                         text-align:center;
                         color:#2A6EB0;
                     ">
-                        Add or remove Trusted Member
-                    </p>
+                   Manage Family Trusted Members
+                  </p>
 
-                    <!-- TRUSTED MEMBER NAME -->
-
-<!-- TRUSTED MEMBER INPUT FIELDS -->
-
-<style>
-    .trusted-member-row {
-        display: grid;
-        grid-template-columns: 68px 10px minmax(0, 1fr);
-        align-items: center;
-        gap: 6px;
-        margin: 8px 0;
-    }
-
-    .trusted-member-row label,
-    .trusted-member-row span {
-        color: #2A6EB0;
-        font-size: 14px;
-    }
-
-    .trusted-member-row input {
-        width: 100%;
-        min-width: 0;
-        height: 36px;
-        min-height: 36px;
-        padding: 5px 8px;
-        margin: 0;
-        box-sizing: border-box;
-        font-size: 14px;
-    }
-</style>
-
-<div class="trusted-member-row">
-    <label for="trustedMemberName">Name</label>
-    <span>:</span>
-    <input
-        type="text"
-        id="trustedMemberName"
-        class="common-form-input"
-        placeholder="Enter member name"
-        maxlength="100"
-    >
-</div>
-
-<div class="trusted-member-row">
-    <label for="trustedMobileInput">Mobile</label>
-    <span>:</span>
-    <input
-        type="tel"
-        id="trustedMobileInput"
-        class="common-form-input"
-        placeholder="10-digit mobile number"
-        maxlength="10"
-        inputmode="numeric"
-    >
-</div>
-
-<div class="trusted-member-row">
-    <label for="trustedMemberEmail">Email</label>
-    <span>:</span>
-    <input
-        type="email"
-        id="trustedMemberEmail"
-        class="common-form-input"
-        placeholder="Optional"
-        maxlength="254"
-    >
-</div>
+                    
 <div style="
                         display:flex;
                         gap:12px;
                         margin-top:15px;
                     ">
 
-                        <button
-                            type="button"
-                            id="addTrustedMobileBtn"
-                            class="back-btn"
-                            style="
-                                flex:1;
-                                min-width:0;
-                                margin:0;
-                                border:2px solid #28A745;
-                                color:#28A745;
-                                background:transparent;
-                            ">
-                            + Add
-                        </button>
-
-                        <button
+                         <button
                             type="button"
                             id="trustedMembersBackBtn"
                             class="back-btn"
@@ -1408,155 +1805,6 @@ border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><di
             );
 
             
-/* =====================================
-   ADD TRUSTED MEMBER
-   ===================================== */
-
-const addTrustedMobileBtn =
-    document.getElementById(
-        "addTrustedMobileBtn"
-    );
-
-if(addTrustedMobileBtn){
-
-    addTrustedMobileBtn.onclick =
-        async function(){
-
-            const addBtn = this;
-
-            const name =
-                document.getElementById(
-                    "trustedMemberName"
-                ).value.trim();
-
-            const mobile =
-                document.getElementById(
-                    "trustedMobileInput"
-                ).value.trim();
-
-            const email =
-                document.getElementById(
-                    "trustedMemberEmail"
-                ).value.trim();
-
-           if(!name){
-    await showTrustedMemberPopup(
-        "Required",
-        "Enter member name."
-    );
-    return;
-}
-
-if(!/^[6-9][0-9]{9}$/.test(mobile)){
-    await showTrustedMemberPopup(
-        "Invalid Mobile",
-        "Enter a valid 10-digit mobile number."
-    );
-    return;
-}
-
-           if(
-    email &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-){
-    await showTrustedMemberPopup(
-        "Invalid Email",
-        "Enter a valid email address."
-    );
-    return;
-}
-            const sessionToken =
-                sessionStorage.getItem(
-                    "sessionToken"
-                );
-
-           if(!sessionToken){
-    await showTrustedMemberPopup(
-        "Session Expired",
-        "Please login again."
-    );
-    return;
-}
-            const formData = new FormData();
-
-            formData.append(
-                "action",
-                "addTrustedMember"
-            );
-
-            formData.append(
-                "sessionToken",
-                sessionToken
-            );
-
-            formData.append(
-                "familyId",
-                currentFamily.familyId
-            );
-
-            formData.append("name", name);
-            formData.append("mobile", mobile);
-            formData.append("email", email);
-
-           addBtn.disabled = true;
-
-addBtn.style.transform = "scale(0.96)";
-addBtn.style.opacity = "0.7";
-addBtn.style.transition = "all 0.15s ease";
-
-try{
-
-                const response = await fetch(
-                    API_URL,
-                    {
-                        method: "POST",
-                        body: formData
-                    }
-                );
-
-                const result =
-                    await response.json();
-
-               if(result.status !== "success"){
-    await showTrustedMemberPopup(
-        "Unable to Add",
-        result.message ||
-        "Unable to add Trusted Member."
-    );
-    return;
-}
-                await showTrustedMemberPopup(
-    "Success",
-    "Trusted Member added successfully."
-);
-                await loadTrustedMembers();
-                document.getElementById(
-                    "trustedMemberName"
-                ).value = "";
-
-                document.getElementById(
-                    "trustedMobileInput"
-                ).value = "";
-
-                document.getElementById(
-                    "trustedMemberEmail"
-                ).value = "";
-
-}catch(error){
-    console.error("ADD TRUSTED MEMBER ERROR:", error);
-    await showTrustedMemberPopup(
-        "Error",
-        "Unable to add Trusted Member."
-    );
-}finally{
-    addBtn.disabled = false;
-    addBtn.style.transform = "";
-    addBtn.style.opacity = "1";
-}
-        };
-
-}
-
             /* =====================================
    TRUSTED MEMBERS SEARCH DROPDOWN
    ===================================== */
