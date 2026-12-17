@@ -1229,8 +1229,7 @@ const memoryCacheSessionToken =
 if (
     window.memoryFavouritesCacheToken !== memoryCacheSessionToken
 ) {
-    window.memoryFavouritesDataCache = null;
-    window.memoryFavouritesDataPromise = null;
+    window.invalidateTrustedMemoryCache();
     window.memoryFavouritesCacheToken = memoryCacheSessionToken;
 }
 
@@ -1246,8 +1245,9 @@ if (
 
 window.memoryFavouritesDataPromise = (async () => {
         const token = sessionStorage.getItem('sessionToken') || '';
-        if (!token) return [];
-
+if (!token) {
+    throw new Error('Login session unavailable.');
+}
         const params = new URLSearchParams({
             action: 'getMemoryFavourites',
             sessionToken: token
@@ -1280,8 +1280,11 @@ if (await window.handleExpiredSession(result, token)) {
     return [];
 }
 
-window.memoryFavouritesDataCache = result.lists || [];
+if (!Array.isArray(result.lists)) {
+    throw new Error('Invalid Favourite Lists response.');
+}
 
+window.memoryFavouritesDataCache = result.lists;
 return window.memoryFavouritesDataCache;
    })().catch(error => {
     console.error('Favourite Lists preload error:', error);
@@ -1353,7 +1356,31 @@ closeBtn.textContent = 'Close';
     overlay.appendChild(box);
     document.body.appendChild(overlay);
 
-       
+     function refreshFavouriteListsAfterChange() {
+
+    if (
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token
+    ) {
+        return;
+    }
+
+    const shouldReopen =
+        overlay.isConnected &&
+        shareGroupsContainer.isConnected;
+
+    window.invalidateTrustedMemoryCache();
+
+    selectedFavouriteMembers = {};
+    selectedFavouriteListIds.clear();
+    selectedTrustedGroupIDs.clear();
+
+    if (shouldReopen) {
+        document.getElementById(
+            'memoryFavouriteListsBtn'
+        )?.click();
+    }
+}  
 // Reuse cached lists when available
     
    try {
@@ -2577,69 +2604,14 @@ if (result.status !== 'success') {
     );
 }
 
-if (!removeBtn.isConnected) {
+closeProcessing();
 
-    window.memoryFavouritesDataCache = null;
-    window.memoryFavouritesDataPromise = null;
+refreshFavouriteListsAfterChange();
 
-    closeProcessing();
-    return;
-}
-
-// Remove member from current group immediately
-group.members = (group.members || []).filter(m =>
-    String(m.userId) !== String(member.userId)
+showMemoryMessage(
+    'Success',
+    'Member removed from Favourite List.'
 );
-
-// Update selected members cache
-const listId = String(item.favouriteListId);
-
-if (selectedFavouriteMembers[listId]) {
-    selectedFavouriteMembers[listId] =
-        selectedFavouriteMembers[listId].filter(m =>
-            !(
-                String(m.userId) === String(member.userId) &&
-                String(m.familyId) === String(group.familyId)
-            )
-        );
-}
-
-// Update global Favourite List cache
-if (Array.isArray(window.memoryFavouritesDataCache)) {
-    const cachedList = window.memoryFavouritesDataCache.find(
-        list => String(list.favouriteListId) === listId
-    );
-
-    if (cachedList) {
-        cachedList.groups = item.groups;
-    }
-}
-
-// Remove member row immediately
-memberRow.remove();
-
-// Update serial numbers
-membersBox.querySelectorAll('.memory-favourite-member-row')
-    .forEach((row, index) => {
-        row.querySelector('span').textContent = (index + 1) + '.';
-    });
-
-// Show empty message if no members remain
-if (!membersBox.querySelector('.memory-favourite-member-row')) {
-    membersBox.innerHTML =
-        '<div style="padding:12px 0;text-align:center;color:#888;font-size:13px;">No Members in this Favourite List.</div>';
-}
-
-window.memoryFavouritesDataPromise = null;
-
-
-
-                   closeProcessing();
-                   showMemoryMessage(
-                        'Success',
-                        'Member removed from Favourite List.'
-                    );
-
                 } catch (error) {
 
     closeProcessing();
@@ -3146,8 +3118,6 @@ if (
     return;
 }
 
-window.memoryFavouritesDataCache = null;
-window.memoryFavouritesDataPromise = null;
 
 if (!overlay.isConnected) {
     closeProcessing();
@@ -3161,109 +3131,16 @@ if (!overlay.isConnected) {
                 }
 
 
-// Clear old Favourite List cache
-window.memoryFavouritesDataCache = null;
-window.memoryFavouritesDataPromise = null;
-
-// Reload Favourite Lists from server
-try {
-    const refreshParams = new URLSearchParams({
-        action: 'getMemoryFavourites',
-        sessionToken: token
-    });
-
-    const refreshResponse = await fetch(MEMORY_API, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: refreshParams
-    });
-
-const refreshResult = await refreshResponse.json();
-
-if (await window.handleExpiredSession(refreshResult, token)) {
-    closeProcessing();
-    return;
-}
-if (
-    sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token
-) {
-    closeProcessing();
-    return;
-}
-
-if (refreshResult.status === 'success') {
-    const freshLists = refreshResult.lists || [];
-
-    window.memoryFavouritesDataCache = freshLists;
-        // Update only the Favourite List just modified
-        const updatedList = freshLists.find(
-            list =>
-                String(list.favouriteListId) ===
-                String(item.favouriteListId)
-        );
-
-        if (updatedList) {
-            item.groups = updatedList.groups || [];
-
-            const listId = String(item.favouriteListId);
-
-            // Preserve selection and refresh its members
-            if (selectedFavouriteListIds.has(listId)) {
-                selectedFavouriteMembers[listId] = [];
-
-                (item.groups || []).forEach(group => {
-                    (group.members || []).forEach(member => {
-                        selectedFavouriteMembers[listId].push({
-                            familyId: String(group.familyId),
-                            userId: String(member.userId)
-                        });
-                    });
-                });
-            }
-        }
-    }
-} catch (refreshError) {
-    console.error(
-        'Favourite selection refresh failed:',
-        refreshError
-    );
-}
-
-if (
-    sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token
-) {
-    closeProcessing();
-    return;
-}
-
-window.memoryFavouritesDataPromise = null;
-
 closeProcessing();
 
-if (
-    !overlay.isConnected ||
-    !parentFavouritesOverlay.isConnected ||
-    !document.getElementById('memoryFavouriteListsBtn')
-) {
-    return;
-}
-
 overlay.remove();
-// Close existing My Favourites window
-parentFavouritesOverlay.remove();
 
-// Reopen My Favourites with fresh data
-document.getElementById('memoryFavouriteListsBtn').click();
+refreshFavouriteListsAfterChange();
 
 showMemoryMessage(
     'Success',
     'Selected Members added to ' + item.listName + '.'
 );
-
            } catch (error) {
 
     closeProcessing();
@@ -3275,8 +3152,7 @@ showMemoryMessage(
         return;
     }
 
-    window.memoryFavouritesDataCache = null;
-    window.memoryFavouritesDataPromise = null;
+    refreshFavouriteListsAfterChange();
 
     if (!saveBtn.isConnected) return;
 
@@ -3442,45 +3318,9 @@ if (await window.handleExpiredSession(deleteResult, token)) {
                 );
             }
 
-           // Clear correct Favourite cache
-window.memoryFavouritesDataCache = null;
-window.memoryFavouritesDataPromise = null;
-
-// Reset current list immediately in UI
-item.listName = 'Favourite ' + item.sortOrder;
-item.groups = [];
-
-name.textContent = item.listName;
-checkbox.checked = false;
-// Disable Delete button after Favourite reset
-optionBtn.disabled = true;
-optionBtn.style.color = '#aaaaaa';
-optionBtn.style.cursor = 'not-allowed';
-optionBtn.style.opacity = '0.5';
-// Clear selected members cache
-const resetListId = String(item.favouriteListId);
-
-delete selectedFavouriteMembers[resetListId];
-
-selectedFavouriteListIds.delete(resetListId);
-
-// Close Members popup if open
-if (openFavouriteMembers) {
-    openFavouriteMembers.box.remove();
-    openFavouriteMembers = null;
-}
-
-membersBox.innerHTML = '';
-
-// Show success message
 closeProcessing();
 
-if (
-    !optionBtn.isConnected ||
-    !shareGroupsContainer.isConnected
-) {
-    return;
-}
+refreshFavouriteListsAfterChange();
 
 showMemoryMessage(
     'Success',
@@ -3715,27 +3555,7 @@ if (renameResult.status !== 'success') {
         renameResult.message || 'Favourite List rename failed.'
     );
 }
-// Update Delete button based on renamed list
-const deleteBtn = Array.from(
-    menuBox.querySelectorAll('button')
-).find(btn => btn.textContent.trim() === 'Delete');
-
-const isSystemName = /^Favourite\s*[123]$/i.test(cleanName);
-
-const memberCount = (item.groups || []).reduce(
-    (total, group) =>
-        total + (group.members || []).length,
-    0
-);
-
-if (deleteBtn) {
-    const shouldDisable = isSystemName && memberCount === 0;
-
-    deleteBtn.disabled = shouldDisable;
-    deleteBtn.style.color = shouldDisable ? '#aaaaaa' : '#d93025';
-    deleteBtn.style.cursor = shouldDisable ? 'not-allowed' : 'pointer';
-    deleteBtn.style.opacity = shouldDisable ? '0.5' : '1';
-}
+refreshFavouriteListsAfterChange();
                } catch (error) {
 
     if (
