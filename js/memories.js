@@ -1429,7 +1429,10 @@ let openFavouriteMenu = null;
     checkbox.type = 'checkbox';
 const isPrivateTrustedList =
     Number(item.sortOrder) === 2;
-// FAMILY TRUSTED MEMBERS:
+// PRIVATE TRUSTED MEMBERS:
+// NAME CLICK - READ ONLY MEMBERS VIEW
+// NO THREE DOTS MENU
+          // FAMILY TRUSTED MEMBERS:
 // NAME CLICK - READ ONLY GROUP-WISE VIEW
 // CHECKBOX CLICK - MEMORY SHARING SELECTION
 const isTrustedFavourite3 =
@@ -2562,17 +2565,25 @@ name.textContent =
           name.style.flex = '1';
 name.style.minWidth = '0';
 name.style.textAlign = 'left';
-if (isTrustedFavourite3) {
+if (isProtectedTrustedList) {
 
     name.onclick = function(event) {
 
         event.stopPropagation();
 
-        showFamilyTrustedMembersView();
+        if (isPrivateTrustedList) {
+
+            showFavouriteMembers();
+
+        } else if (isTrustedFavourite3) {
+
+            showFamilyTrustedMembersView();
+
+        }
 
     };
 
-}          
+}        
 const menuBtn = document.createElement('button');
           menuBtn.classList.add('memory-favourite-menu-trigger');
 menuBtn.type = 'button';
@@ -2582,8 +2593,26 @@ menuBtn.style.cssText =
     'border:none; background:transparent; font-size:24px; cursor:pointer; padding:4px 10px; color:#2d5274;';
           const menuBox = document.createElement('div');
           menuBox.classList.add('memory-favourite-menu');
-menuBox.style.cssText =
-    'display:none; margin:0 0 8px 35px; padding:8px 12px; background:#f5f8fc; border:1px solid #c4d4ff; border-radius:8px;';
+menuBox.style.cssText = `
+    display:none;
+    position:fixed;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:0;
+    width:110px;
+    max-width:calc(100vw - 16px);
+    max-height:calc(100vh - 16px);
+    overflow-y:auto;
+    box-sizing:border-box;
+    margin:0;
+    padding:3px 5px;
+    background:#ffffff;
+    border:1px solid #b6c8de;
+    border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.18);
+    z-index:10;
+`;
        const parentFavouritesOverlay = overlay;  
           function showFavouriteConfirm(message) {
     return new Promise(resolve => {
@@ -3121,9 +3150,7 @@ box.append(heading, filterLabel, groupsBox, buttonRow);
 
     showMemoryMessage('Error', error.message);
 }
-}menuBox.style.cssText =
-    'display:none; flex-direction:row; align-items:center; justify-content:space-around; gap:0; width:calc(100% - 35px); box-sizing:border-box; margin:0 0 8px 35px; padding:4px 4px; background:#f5f8fc; border:1px solid #c4d4ff; border-radius:8px;';
-const menuColors = {
+}const menuColors = {
     List: '#7952b3',
     Add: '#2e8b57',
     Rename: '#ed8b24',
@@ -3132,15 +3159,37 @@ const menuColors = {
 
 (
     isProtectedTrustedList
-        ? ['List']
+        ? []
         : ['List', 'Add', 'Rename', 'Delete']
 ).forEach(option => {
     const optionBtn = document.createElement('button');
     optionBtn.type = 'button';
     optionBtn.textContent = option;
 
-    optionBtn.style.cssText =
-        `flex:1 1 0; width:25%; padding:5px 0; border:none; background:transparent; color:${menuColors[option]}; cursor:pointer; font-size:14px; font-weight:700; text-align:center; white-space:nowrap;`;
+optionBtn.style.cssText = `
+    display:block;
+    width:100%;
+    min-height:34px;
+    padding:8px 12px;
+    margin:0;
+    box-sizing:border-box;
+    border:none;
+    border-bottom:1px solid #eeeeee;
+    border-radius:0;
+    background:transparent;
+    color:${menuColors[option]};
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+    text-align:left;
+    white-space:nowrap;
+`;
+
+if (option === 'Delete') {
+
+    optionBtn.style.borderBottom = 'none';
+
+}
 
     menuBox.appendChild(optionBtn);
 if (option === 'Delete') {
@@ -3168,15 +3217,7 @@ if (option === 'Delete') {
     optionBtn.onclick = function(event) {
         event.stopPropagation();
         menuBox.style.display = 'none';
-if (isTrustedFavourite3) {
-
-    showFamilyTrustedMembersView();
-
-} else {
-
-    showFavouriteMembers();
-
-}    };
+showFavouriteMembers();   };
 }
 
     if (option === 'Add') {
@@ -3310,31 +3351,91 @@ showMemoryMessage(
 }
 });
 menuBtn.addEventListener('click', function(event) {
+
     event.stopPropagation();
 
-    // ఇప్పటికే open అయిన menu ఉంటే దాన్ని close చేయాలి
-    if (openFavouriteMenu && openFavouriteMenu !== menuBox) {
+    if (
+        isProtectedTrustedList ||
+        memoryIsBusy ||
+        sessionStorage.getItem('sessionToken') !== token ||
+        !overlay.isConnected ||
+        !menuBtn.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) return;
+
+    const isOpen =
+        menuBox.style.display !== 'none';
+
+    if (openFavouriteMenu) {
+
         openFavouriteMenu.style.display = 'none';
+
+        openFavouriteMenu = null;
+
     }
 
-    const isOpen = menuBox.style.display !== 'none';
+    if (isOpen) return;
 
-    if (!isOpen) {
-    // ప్రస్తుతం చూపిస్తున్న Members List ను మాత్రమే close చేయాలి
     if (openFavouriteMembers) {
+
         openFavouriteMembers.box.style.display = 'none';
+
         openFavouriteMembers = null;
+
     }
 
-    // 4 menu buttons చూపించాలి
+    menuBox.style.visibility = 'hidden';
+
     menuBox.style.display = 'flex';
+
+    const buttonRect =
+        menuBtn.getBoundingClientRect();
+
+    const menuWidth =
+        menuBox.offsetWidth;
+
+    const menuHeight =
+        menuBox.offsetHeight;
+
+    const viewportWidth =
+        document.documentElement.clientWidth;
+
+    const viewportHeight =
+        document.documentElement.clientHeight;
+
+    const left = Math.max(
+
+        8,
+
+        Math.min(
+            buttonRect.right - menuWidth,
+            viewportWidth - menuWidth - 8
+        )
+
+    );
+
+    let top = buttonRect.bottom + 4;
+
+    if (
+        top + menuHeight >
+        viewportHeight - 8
+    ) {
+
+        top = Math.max(
+            8,
+            buttonRect.top - menuHeight - 4
+        );
+
+    }
+
+    menuBox.style.left = left + 'px';
+
+    menuBox.style.top = top + 'px';
+
+    menuBox.style.visibility = 'visible';
+
     openFavouriteMenu = menuBox;
 
-    }
-    else {
-        menuBox.style.display = 'none';
-        openFavouriteMenu = null;
-    }
 });
           name.style.flex = '1';
 name.style.minWidth = '0';
@@ -3524,10 +3625,22 @@ if (!isProtectedTrustedList) {
     });
 
 }
-row.append(checkbox, name, menuBtn);
-         itemsBox.appendChild(row);
-itemsBox.appendChild(menuBox);
-itemsBox.appendChild(membersBox);
+row.append(checkbox, name);
+
+if (!isProtectedTrustedList) {
+
+    row.appendChild(menuBtn);
+
+}
+
+itemsBox.appendChild(row);
+
+if (!isProtectedTrustedList) {
+
+overlay.appendChild(menuBox);
+    itemsBox.appendChild(membersBox);
+
+}
        });
 // Close expanded Favourite List when clicking outside it
 const closeFavouriteMembersOnOutsideClick = function(event) {
@@ -3553,29 +3666,36 @@ document.addEventListener(
     'click',
     closeFavouriteMembersOnOutsideClick
 );
-       // Close Favourite Menu when clicking anywhere else
-document.addEventListener('click', function(event) {
+      // Close Floating Favourite Menu on outside click
+
+overlay.addEventListener('click', function(event) {
 
     if (!openFavouriteMenu) return;
 
-    const clickedInsideMenu =
-        event.target.closest('.memory-favourite-menu');
-
-    const clickedMenuButton =
-        event.target.closest('.memory-favourite-menu-trigger');
-
-    if (clickedInsideMenu || clickedMenuButton) {
-        if (clickedInsideMenu) {
-            openFavouriteMenu.style.display = 'none';
-            openFavouriteMenu = null;
-        }
+    if (
+        event.target.closest('.memory-favourite-menu') ||
+        event.target.closest('.memory-favourite-menu-trigger')
+    ) {
         return;
     }
 
     openFavouriteMenu.style.display = 'none';
+
     openFavouriteMenu = null;
 
-});
+}, true);
+
+// Close Floating Menu when scrolling
+
+itemsBox.addEventListener('scroll', function() {
+
+    if (!openFavouriteMenu) return;
+
+    openFavouriteMenu.style.display = 'none';
+
+    openFavouriteMenu = null;
+
+}, { passive: true });
     } catch (error) {
         itemsBox.textContent = 'Unable to load Favourite Lists.';
         showMemoryMessage('Error', error.message);
