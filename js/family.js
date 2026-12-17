@@ -303,16 +303,27 @@ window.openPrivateTrustedMembersPage = async function() {
         return;
     }
 
-    if (document.getElementById("privateTrustedOverlay")) {
+   const existingOverlay =
+    document.getElementById("privateTrustedOverlay");
+
+if (existingOverlay) {
+
+    if (existingOverlay.dataset.sessionToken === token) {
+
         return;
+
     }
+
+    existingOverlay.remove();
+
+}
 
     const overlay = document.createElement("div");
 
     overlay.id = "privateTrustedOverlay";
-
+overlay.dataset.sessionToken = token;
     overlay.style.cssText =
-        "position:fixed;inset:0;z-index:99999;" +
+"position:fixed;inset:0;z-index:1000001;" +
         "background:rgba(0,0,0,.45);" +
         "display:flex;align-items:center;" +
         "justify-content:center;padding:12px;";
@@ -446,8 +457,17 @@ window.bindPrivateTrustedMembersPage = async function(
 
     function isCurrent() {
 
-        return overlay.isConnected &&
-            sessionStorage.getItem("sessionToken") === token;
+        if (
+    sessionStorage.getItem("sessionToken") !== token
+) {
+
+    overlay.remove();
+
+    return false;
+
+}
+
+return overlay.isConnected;
 
     }
 
