@@ -1434,13 +1434,32 @@ const isTrustedFavourite3 =
     Number(item.sortOrder) === 3;
 
 const isProtectedTrustedList =
-    isPrivateTrustedList || isTrustedFavourite3;const membersBox = document.createElement('div');
-membersBox.style.cssText =
+isPrivateTrustedList || isTrustedFavourite3;
+
+const membersBox = document.createElement('div');membersBox.style.cssText =
     'display:none; padding:8px 25px; margin-bottom:8px;';
 let showFavouriteMembersByMenu = false;
 checkbox.checked = !!selectedFavouriteMembers[
     String(item.favouriteListId)
 ];
+
+if (isPrivateTrustedList) {
+
+    const privateListId =
+        String(item.favouriteListId);
+
+    delete selectedFavouriteMembers[privateListId];
+
+    selectedFavouriteListIds.delete(privateListId);
+
+    checkbox.checked = false;
+
+    checkbox.disabled = true;
+
+    checkbox.title =
+        "Private Trusted Members sharing is not yet enabled.";
+
+}
           checkbox.addEventListener('change', function() {
 if (
     memoryIsBusy ||
@@ -1746,6 +1765,27 @@ function showFavouriteMembers() {
     ) {
         return;
     }
+   if (isPrivateTrustedList) {
+
+    if (
+        typeof window.openPrivateTrustedMembersPage
+        !== "function"
+    ) {
+
+        showMemoryMessage(
+            "Error",
+            "Private Trusted Members page unavailable."
+        );
+
+        return;
+
+    }
+
+    window.openPrivateTrustedMembersPage();
+
+    return;
+
+}
     if (Number(item.sortOrder) === 3) {
 
         const groups = item.groups || [];
