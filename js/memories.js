@@ -1242,7 +1242,8 @@ if (
     !window.memoryFavouritesDataPromise
 ) {
     window.memoryFavouritesDataPromise = (async () => {
-
+      const requestCacheVersion =
+    window.memoryFavouritesCacheVersion;
         const token = sessionStorage.getItem('sessionToken') || '';
         if (!token) return [];
 
@@ -1321,6 +1322,7 @@ if (
     // Open window immediately
     const overlay = document.createElement('div');
     overlay.className = 'memory-delete-overlay';
+       overlay.id = 'memoryFavouriteSelectionOverlay';
 
     const box = document.createElement('div');
 box.className = 'memory-delete-box memory-favourite-popup';
@@ -1354,7 +1356,8 @@ closeBtn.textContent = 'Close';
         if (!window.memoryFavouritesDataPromise) {
 
             window.memoryFavouritesDataPromise = (async () => {
-
+const requestCacheVersion =
+    window.memoryFavouritesCacheVersion;
                 const params = new URLSearchParams({
                     action: 'getMemoryFavourites',
                     sessionToken: token
@@ -1381,8 +1384,8 @@ if (await window.handleExpiredSession(result, token)) {
 
               if (
     sessionStorage.getItem('sessionToken') !== token ||
-    window.memoryFavouritesCacheToken !== token
-) {
+window.memoryFavouritesCacheToken !== token ||
+window.memoryFavouritesCacheVersion !== requestCacheVersion) {
     return [];
 }
 
