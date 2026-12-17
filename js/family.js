@@ -253,6 +253,573 @@ function findFamilyPageTitleImage(){
 /* =====================================
    FAMILY MAIN PAGE
    ===================================== */
+window.privateTrustedRequest = async function(
+    action,
+    values = {}
+) {
+
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
+
+    if (!token) {
+        throw new Error("Please login again.");
+    }
+
+    const formData = new FormData();
+
+    Object.entries(values).forEach(([key, value]) => {
+        formData.append(key, value);
+    });
+
+    formData.set("action", action);
+    formData.set("sessionToken", token);
+
+    const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (sessionStorage.getItem("sessionToken") !== token) {
+        throw new Error("Login session changed.");
+    }
+
+    if (result.status !== "success") {
+        throw new Error(
+            result.message || "Unable to complete request."
+        );
+    }
+
+    return result;
+};
+window.openPrivateTrustedMembersPage = async function() {
+
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
+
+    if (!token) {
+        alert("Please login again.");
+        return;
+    }
+
+    if (document.getElementById("privateTrustedOverlay")) {
+        return;
+    }
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "privateTrustedOverlay";
+
+    overlay.style.cssText =
+        "position:fixed;inset:0;z-index:99999;" +
+        "background:rgba(0,0,0,.45);" +
+        "display:flex;align-items:center;" +
+        "justify-content:center;padding:12px;";
+
+    const popup = document.createElement("div");
+
+    popup.style.cssText =
+        "background:white;color:#222;" +
+        "width:100%;max-width:460px;" +
+        "max-height:90vh;overflow:auto;" +
+        "border-radius:12px;padding:15px;" +
+        "box-sizing:border-box;";
+
+    popup.innerHTML = `
+        <h3 style="text-align:center;color:#245ba7;
+                   margin:0 0 15px;">
+            Private Trusted Members
+        </h3>
+
+        <label>Member Name</label>
+
+        <input id="privateTrustedName"
+               type="text"
+               maxlength="100"
+               placeholder="Enter Member Name"
+               style="width:100%;padding:10px;
+               box-sizing:border-box;margin:5px 0 10px;">
+
+        <label>Mobile Number</label>
+
+        <input id="privateTrustedMobile"
+               type="tel"
+               inputmode="numeric"
+               maxlength="10"
+               placeholder="Enter Mobile Number"
+               style="width:100%;padding:10px;
+               box-sizing:border-box;margin:5px 0 10px;">
+
+        <button id="privateTrustedAdd"
+                type="button"
+                style="width:100%;padding:10px;
+                background:#287a49;color:white;
+                border:0;border-radius:6px;">
+            + Add Member
+        </button>
+
+        <div id="privateTrustedMessage"
+             style="font-size:13px;margin:8px 0;">
+        </div>
+
+        <hr>
+
+        <div style="display:flex;align-items:center;
+                    justify-content:space-between;">
+
+            <b id="privateTrustedCount">
+                Total Members: 0
+            </b>
+
+            <button id="privateTrustedSort"
+                    type="button">
+                A ↕ Z
+            </button>
+
+        </div>
+
+        <div id="privateTrustedList"
+             style="margin:10px 0;
+             max-height:40vh;overflow:auto;">
+            Loading...
+        </div>
+
+        <div style="display:flex;gap:8px;">
+
+            <button id="privateTrustedSelect"
+                    type="button"
+                    style="flex:1;padding:8px;">
+                Select
+            </button>
+
+            <button id="privateTrustedDelete"
+                    type="button"
+                    style="flex:1;padding:8px;color:#d93025;">
+                Delete
+            </button>
+
+            <button id="privateTrustedClose"
+                    type="button"
+                    style="flex:1;padding:8px;">
+                Close
+            </button>
+
+        </div>
+    `;
+
+    overlay.appendChild(popup);
+
+    document.body.appendChild(overlay);
+
+    await window.bindPrivateTrustedMembersPage(
+        overlay,
+        token
+    );
+
+};
+window.bindPrivateTrustedMembersPage = async function(
+    overlay,
+    token
+) {
+
+    const find = id =>
+        overlay.querySelector("#" + id);
+
+    const nameInput = find("privateTrustedName");
+    const mobileInput = find("privateTrustedMobile");
+    const addBtn = find("privateTrustedAdd");
+    const selectBtn = find("privateTrustedSelect");
+    const deleteBtn = find("privateTrustedDelete");
+    const closeBtn = find("privateTrustedClose");
+    const sortBtn = find("privateTrustedSort");
+    const list = find("privateTrustedList");
+    const count = find("privateTrustedCount");
+    const message = find("privateTrustedMessage");
+
+    let members = [];
+    let ascending = true;
+    let selecting = false;
+    let busy = false;
+
+    const selected = new Set();
+
+    function isCurrent() {
+
+        return overlay.isConnected &&
+            sessionStorage.getItem("sessionToken") === token;
+
+    }
+
+    function showMessage(text, error = false) {
+
+        if (!isCurrent()) return;
+
+        message.textContent = text;
+
+        message.style.color =
+            error ? "#d93025" : "#287a49";
+
+    }
+
+    function setBusy(value) {
+
+        busy = value;
+
+        [
+            addBtn,
+            selectBtn,
+            deleteBtn,
+            closeBtn,
+            sortBtn,
+            nameInput,
+            mobileInput
+        ].forEach(element => {
+
+            element.disabled = value;
+
+        });
+
+        deleteBtn.disabled =
+            value || selected.size === 0;
+
+        list.querySelectorAll("input").forEach(input => {
+            input.disabled = value;
+        });
+
+    }
+
+    function renderMembers() {
+
+        if (!isCurrent()) return;
+
+        list.replaceChildren();
+
+        count.textContent =
+            "Total Members: " + members.length;
+
+        const sorted = [...members].sort((a, b) => {
+
+            const result = String(a.name || "")
+                .localeCompare(
+                    String(b.name || ""),
+                    undefined,
+                    { sensitivity: "base" }
+                );
+
+            return ascending ? result : -result;
+
+        });
+
+        if (!sorted.length) {
+
+            list.textContent =
+                "No Private Trusted Members";
+
+        }
+
+        sorted.forEach((member, index) => {
+
+            const row = document.createElement("div");
+
+            row.style.cssText =
+                "display:flex;align-items:center;" +
+                "gap:8px;padding:10px 2px;" +
+                "border-bottom:1px solid #ddd;";
+
+            if (selecting) {
+
+                const checkbox =
+                    document.createElement("input");
+
+                checkbox.type = "checkbox";
+
+                checkbox.checked =
+                    selected.has(member.mobile);
+
+                checkbox.onchange = function() {
+
+                    if (busy || !isCurrent()) return;
+
+                    if (checkbox.checked) {
+
+                        selected.add(member.mobile);
+
+                    } else {
+
+                        selected.delete(member.mobile);
+
+                    }
+
+                    deleteBtn.disabled =
+                        selected.size === 0;
+
+                };
+
+                row.appendChild(checkbox);
+
+            }
+
+            const details =
+                document.createElement("div");
+
+            details.style.flex = "1";
+
+            const title =
+                document.createElement("div");
+
+            title.style.fontWeight = "600";
+
+            title.textContent =
+                (index + 1) + ". " + member.name;
+
+            const mobile =
+                document.createElement("div");
+
+            mobile.style.fontSize = "13px";
+
+            mobile.textContent = member.mobile;
+
+            const status =
+                document.createElement("div");
+
+            status.style.fontSize = "12px";
+
+            status.textContent = member.isRegistered
+
+                ? "Registered • " + member.approvalStatus
+
+                : "Not Registered";
+
+            status.style.color =
+
+                member.approvalStatus === "Approved"
+
+                    ? "#287a49"
+
+                    : "#777";
+
+            details.append(title, mobile, status);
+
+            row.appendChild(details);
+
+            list.appendChild(row);
+
+        });
+
+        selectBtn.textContent =
+            selecting ? "Cancel" : "Select";
+
+        deleteBtn.disabled =
+            busy || selected.size === 0;
+
+    }
+
+    async function loadMembers() {
+
+        const result =
+            await window.privateTrustedRequest(
+                "getPrivateTrustedMembers"
+            );
+
+        if (!isCurrent()) return;
+
+        members = Array.isArray(result.trustedMembers)
+
+            ? result.trustedMembers
+
+            : [];
+
+        selected.clear();
+
+        renderMembers();
+
+    }
+
+    mobileInput.oninput = function() {
+
+        mobileInput.value =
+            mobileInput.value
+                .replace(/\D/g, "")
+                .slice(0, 10);
+
+    };
+
+    addBtn.onclick = async function() {
+
+        if (busy || !isCurrent()) return;
+
+        const memberName = nameInput.value.trim();
+
+        const mobile = mobileInput.value.trim();
+
+        if (!memberName) {
+
+            showMessage("Enter Member Name.", true);
+
+            return;
+
+        }
+
+        if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+
+            showMessage(
+                "Enter a valid Mobile Number.",
+                true
+            );
+
+            return;
+
+        }
+
+        setBusy(true);
+
+        try {
+
+            await window.privateTrustedRequest(
+                "addPrivateTrustedMember",
+                { memberName, mobile }
+            );
+
+            if (!isCurrent()) return;
+
+            nameInput.value = "";
+            mobileInput.value = "";
+
+            await loadMembers();
+
+            showMessage("Member added successfully.");
+
+        } catch (error) {
+
+            showMessage(error.message, true);
+
+        } finally {
+
+            setBusy(false);
+
+        }
+
+    };
+
+    sortBtn.onclick = function() {
+
+        if (busy || !isCurrent()) return;
+
+        ascending = !ascending;
+
+        renderMembers();
+
+    };
+
+    selectBtn.onclick = function() {
+
+        if (busy || !isCurrent()) return;
+
+        selecting = !selecting;
+
+        selected.clear();
+
+        renderMembers();
+
+    };
+
+    deleteBtn.onclick = async function() {
+
+        if (
+            busy ||
+            !isCurrent() ||
+            selected.size === 0
+        ) return;
+
+        if (!confirm(
+            "Delete " + selected.size +
+            " selected member(s)?"
+        )) return;
+
+        setBusy(true);
+
+        let deletedCount = 0;
+
+        try {
+
+            for (const mobile of selected) {
+
+                if (!isCurrent()) return;
+
+                await window.privateTrustedRequest(
+                    "removePrivateTrustedMember",
+                    { mobile }
+                );
+
+                deletedCount++;
+
+            }
+
+            selecting = false;
+
+            await loadMembers();
+
+            showMessage(
+                deletedCount + " member(s) deleted."
+            );
+
+        } catch (error) {
+
+            if (isCurrent()) {
+
+                try {
+
+                    await loadMembers();
+
+                } catch (reloadError) {
+
+                    list.textContent =
+                        "Unable to refresh. Close and reopen.";
+
+                }
+
+                showMessage(
+                    deletedCount + " deleted. " +
+                    error.message,
+                    true
+                );
+
+            }
+
+        } finally {
+
+            setBusy(false);
+
+        }
+
+    };
+
+    closeBtn.onclick = function() {
+
+        if (!busy) overlay.remove();
+
+    };
+
+    setBusy(true);
+
+    try {
+
+        await loadMembers();
+
+    } catch (error) {
+
+        list.textContent = "Unable to load members.";
+
+        showMessage(error.message, true);
+
+    } finally {
+
+        setBusy(false);
+
+    }
+
+};
 window.openTrustedMembersPage = async function(openFrom = "mainSettings"){
     const isFamilyTrustedPage =
         openFrom === "familySettings";
