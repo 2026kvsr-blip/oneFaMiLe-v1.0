@@ -331,23 +331,23 @@ document.getElementById("settingsMenuBtn");
 const trustedMembersMenuBtn =
     document.getElementById("trustedMembersMenuBtn");
 trustedMembersMenuBtn.textContent =
-    "Private Trusted Members";
+    "Trusted Members";
 
 trustedMembersMenuBtn.onclick = function(){
 
     closeSideMenu();
 
     if (
-        typeof window.openPrivateTrustedMembersPage
+        typeof window.openTrustedMembersChoice
         === "function"
     ) {
 
-        window.openPrivateTrustedMembersPage();
+        window.openTrustedMembersChoice();
 
     } else {
 
         alert(
-            "Private Trusted Members page unavailable."
+            "Trusted Members menu unavailable."
         );
 
     }
@@ -6850,7 +6850,10 @@ try{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
-const privateTrustedOverlay =
+document.getElementById(
+    "trustedMembersChoiceOverlay"
+)?.remove();
+    const privateTrustedOverlay =
     document.getElementById("privateTrustedOverlay");
 
 if (privateTrustedOverlay) {
