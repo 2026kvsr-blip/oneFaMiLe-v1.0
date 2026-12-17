@@ -339,7 +339,9 @@ window.invalidateTrustedMemoryCache = function() {
     document.getElementById(
         "familyTrustedViewOverlay"
     )?.remove();
-
+document.getElementById(
+    "privateTrustedViewOverlay"
+)?.remove();
     document.getElementById(
         "memoryFavouriteSelectionOverlay"
     )?.remove();
