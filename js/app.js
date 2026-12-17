@@ -330,15 +330,28 @@ const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
 const trustedMembersMenuBtn =
     document.getElementById("trustedMembersMenuBtn");
+trustedMembersMenuBtn.textContent =
+    "Private Trusted Members";
+
 trustedMembersMenuBtn.onclick = function(){
 
     closeSideMenu();
 
-    if(typeof window.openTrustedMembersPage === "function"){
+    if (
+        typeof window.openPrivateTrustedMembersPage
+        === "function"
+    ) {
 
-        window.openTrustedMembersPage();
+        window.openPrivateTrustedMembersPage();
+
+    } else {
+
+        alert(
+            "Private Trusted Members page unavailable."
+        );
 
     }
+
 };
 const backSettingsBtn =
 document.getElementById("backSettingsBtn");
@@ -6837,7 +6850,14 @@ try{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
+const privateTrustedOverlay =
+    document.getElementById("privateTrustedOverlay");
 
+if (privateTrustedOverlay) {
+
+    privateTrustedOverlay.remove();
+
+}
 clearLoginSessionExpiryTimer();
 
 checkingLoginSessionToken = "";sessionStorage.removeItem("pendingProfileUpdate");
