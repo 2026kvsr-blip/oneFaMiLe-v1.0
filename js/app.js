@@ -328,6 +328,22 @@ const editProfileBtn =
 document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
+window.invalidateTrustedMemoryCache = function() {
+
+    window.memoryFavouritesCacheVersion =
+        (window.memoryFavouritesCacheVersion || 0) + 1;
+
+    window.memoryFavouritesDataCache = null;
+    window.memoryFavouritesDataPromise = null;
+
+    document.getElementById(
+        "familyTrustedViewOverlay"
+    )?.remove();
+
+    document.getElementById(
+        "memoryFavouriteSelectionOverlay"
+    )?.remove();
+};
 const trustedMembersMenuBtn =
     document.getElementById("trustedMembersMenuBtn");
 trustedMembersMenuBtn.textContent =
@@ -6850,6 +6866,9 @@ try{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
+    document.getElementById(
+    "familyTrustedViewOverlay"
+)?.remove();
 document.getElementById(
     "privateTrustedViewOverlay"
 )?.remove();
@@ -6889,8 +6908,7 @@ profilePage.classList.add("hidden");
 settingsPage.classList.add("hidden");
 changePasswordPage.classList.add("hidden");
 /* CLEAR MEMORY FAVOURITES CACHE */
-window.memoryFavouritesDataCache = null;
-window.memoryFavouritesDataPromise = null;
+window.invalidateTrustedMemoryCache();
 window.memoryFavouritesCacheToken = null;
     window.memoryFavouriteListsCache = null;
 window.memoryFavouriteListsPromise = null;
