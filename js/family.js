@@ -1,4 +1,3 @@
-
 console.log(
     "FAMILY JS VERSION:",
     "06-10-2026-TEST-1"
@@ -481,7 +480,61 @@ return overlay.isConnected;
             error ? "#d93025" : "#287a49";
 
     }
+function getPrivateApprovalActions(status) {
 
+    switch (status) {
+
+        case "Pending":
+
+            return [
+
+                {
+                    label: "Approve",
+                    value: "Approve",
+                    color: "#287a49"
+                },
+
+                {
+                    label: "Reject",
+                    value: "Reject",
+                    color: "#d93025"
+                }
+
+            ];
+
+        case "Approved":
+
+            return [
+
+                {
+                    label: "Revoke",
+                    value: "Revoke",
+                    color: "#d93025"
+                }
+
+            ];
+
+        case "Rejected":
+
+        case "Revoked":
+
+            return [
+
+                {
+                    label: "Re-Approve",
+                    value: "ReApprove",
+                    color: "#287a49"
+                }
+
+            ];
+
+        default:
+
+            return [];
+
+    }
+
+}
     function setBusy(value) {
 
         busy = value;
@@ -503,12 +556,116 @@ return overlay.isConnected;
         deleteBtn.disabled =
             value || selected.size === 0;
 
-        list.querySelectorAll("input").forEach(input => {
-            input.disabled = value;
-        });
+       list.querySelectorAll("input, button")
+    .forEach(element => {
+
+        element.disabled = value;
+
+    });
+
+    }
+async function changePrivateApproval(
+    member,
+    action
+) {
+
+    if (
+        busy ||
+        selecting ||
+        !isCurrent() ||
+        member.isRegistered !== true ||
+        member.canApprove !== true ||
+        member.identityChanged === true ||
+        !member.userId
+    ) return;
+
+    const allowedActions =
+        getPrivateApprovalActions(
+            member.approvalStatus
+        );
+
+    if (!allowedActions.some(
+        item => item.value === action.value
+    )) return;
+
+    if (!confirm(
+        action.label + " " + member.name + "?"
+    )) return;
+
+    setBusy(true);
+
+    showMessage("Updating approval status...");
+
+    let updated = false;
+
+    try {
+
+        await window.privateTrustedRequest(
+
+            "updatePrivateTrustedMemberApproval",
+
+            {
+
+                mobile: member.mobile,
+
+                memberUserId: member.userId,
+
+                approvalAction: action.value
+
+            }
+
+        );
+
+        updated = true;
+
+        if (!isCurrent()) return;
+
+        await loadMembers();
+
+        showMessage(
+            "Approval status updated successfully."
+        );
+
+    } catch (error) {
+
+        if (!isCurrent()) return;
+
+        try {
+
+            await loadMembers();
+
+        } catch (reloadError) {
+
+            members = [];
+
+            selected.clear();
+
+            renderMembers();
+
+            list.textContent =
+                "Unable to refresh. Close and reopen.";
+
+        }
+
+        showMessage(
+
+            updated
+
+                ? "Approval updated. Please refresh the list."
+
+                : error.message,
+
+            true
+
+        );
+
+    } finally {
+
+        setBusy(false);
 
     }
 
+}
     function renderMembers() {
 
         if (!isCurrent()) return;
@@ -583,8 +740,9 @@ return overlay.isConnected;
             const details =
                 document.createElement("div");
 
-            details.style.flex = "1";
-
+details.style.cssText =
+    "flex:1;min-width:0;" +
+    "overflow-wrap:anywhere;";
             const title =
                 document.createElement("div");
 
@@ -605,22 +763,100 @@ return overlay.isConnected;
 
             status.style.fontSize = "12px";
 
-            status.textContent = member.isRegistered
+           if (member.identityChanged === true) {
 
-                ? "Registered • " + member.approvalStatus
+    status.textContent =
+        "Member identity changed. Delete and add again.";
 
-                : "Not Registered";
+    status.style.color = "#d93025";
 
-            status.style.color =
+} else if (!member.isRegistered) {
 
-                member.approvalStatus === "Approved"
+    status.textContent = "Not Registered";
 
-                    ? "#287a49"
+    status.style.color = "#777";
 
-                    : "#777";
+} else {
+
+    status.textContent =
+        "Registered • " + member.approvalStatus;
+
+    const statusColors = {
+
+        Pending: "#b7791f",
+
+        Approved: "#287a49",
+
+        Rejected: "#d93025",
+
+        Revoked: "#d93025"
+
+    };
+
+    status.style.color =
+        statusColors[member.approvalStatus] || "#777";
+
+}
 
             details.append(title, mobile, status);
+if (
+    !selecting &&
+    member.isRegistered === true &&
+    member.canApprove === true &&
+    member.identityChanged !== true &&
+    member.userId
+) {
 
+    const actions =
+        getPrivateApprovalActions(
+            member.approvalStatus
+        );
+
+    const actionBox =
+        document.createElement("div");
+
+    actionBox.style.cssText =
+        "display:flex;gap:6px;" +
+        "flex-wrap:wrap;margin-top:6px;";
+
+    actions.forEach(action => {
+
+        const btn =
+            document.createElement("button");
+
+        btn.type = "button";
+
+        btn.textContent = action.label;
+
+        btn.style.cssText =
+            "padding:5px 10px;" +
+            "font-size:12px;" +
+            "border:0;border-radius:5px;" +
+            "color:white;cursor:pointer;" +
+            "background:" + action.color + ";";
+
+        btn.disabled = busy;
+
+        btn.onclick = function() {
+
+            changePrivateApproval(
+                member,
+                action
+            );
+
+        };
+
+        actionBox.appendChild(btn);
+
+    });
+
+    if (actions.length) {
+
+        details.appendChild(actionBox);
+
+    }
+
+}
             row.appendChild(details);
 
             list.appendChild(row);
