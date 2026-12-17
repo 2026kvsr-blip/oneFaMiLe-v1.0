@@ -328,8 +328,10 @@ const editProfileBtn =
 document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
-window.invalidateTrustedMemoryCache = function() {
 window.memoryFavouritesCacheVersion = 0;
+
+window.invalidateTrustedMemoryCache = function() {
+
     window.memoryFavouritesCacheVersion =
         (window.memoryFavouritesCacheVersion || 0) + 1;
 
