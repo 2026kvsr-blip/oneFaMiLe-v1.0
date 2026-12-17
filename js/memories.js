@@ -1769,8 +1769,8 @@ function showFavouriteMembers() {
    if (isPrivateTrustedList) {
 
     if (
-        typeof window.openPrivateTrustedMembersPage
-        !== "function"
+typeof window.openPrivateTrustedMembersView
+       !== "function"
     ) {
 
         showMemoryMessage(
@@ -1782,8 +1782,7 @@ function showFavouriteMembers() {
 
     }
 
-    window.openPrivateTrustedMembersPage();
-
+window.openPrivateTrustedMembersView();
     return;
 
 }
