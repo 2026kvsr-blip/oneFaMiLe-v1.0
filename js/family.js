@@ -294,7 +294,15 @@ window.privateTrustedRequest = async function(
         );
     }
 
-    return result;
+if ([
+    "addPrivateTrustedMember",
+    "removePrivateTrustedMember",
+    "updatePrivateTrustedMemberApproval"
+].includes(action)) {
+    window.invalidateTrustedMemoryCache();
+}
+
+return result;
 };
 window.bindPrivateTrustedMembersView = async function(
     overlay,
@@ -1900,8 +1908,7 @@ if (!window.trustedDropdownOutsideClickBound) {
 
 async function loadTrustedMembers(){
     // COMMON TRUSTED MEMBERS CACHE INVALIDATION
-    window.memoryFavouritesDataCache = null;
-    window.memoryFavouritesDataPromise = null;
+    window.invalidateTrustedMemoryCache();
     const list =
         document.getElementById(
             "trustedMembersList"
@@ -2631,9 +2638,13 @@ try {
         return;
     }
 
-    await loadTrustedMembers();
+   if (sessionStorage.getItem("sessionToken") !== token) {
+    return;
+}
 
-    const dropdown =
+await loadTrustedMembers();
+
+const dropdown =
         document.getElementById(
             "trustedSearchDropdown"
         );
@@ -2847,6 +2858,10 @@ try{
     );
     return;
 }
+if (sessionStorage.getItem("sessionToken") !== token) {
+    return;
+}
+
 await loadTrustedMembers();
 
 await showTrustedMemberPopup(
@@ -3098,9 +3113,13 @@ if(importExistingMembersBtn){
                     return;
                 }
 
-                dialog.remove();
+               if (sessionStorage.getItem("sessionToken") !== token) {
+    return;
+}
 
-                await loadTrustedMembers();
+dialog.remove();
+
+await loadTrustedMembers();
 
                 alert(
                     "Import Completed!\n\n" +
