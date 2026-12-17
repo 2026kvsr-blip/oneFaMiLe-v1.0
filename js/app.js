@@ -329,7 +329,7 @@ document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
 window.invalidateTrustedMemoryCache = function() {
-
+window.memoryFavouritesCacheVersion = 0;
     window.memoryFavouritesCacheVersion =
         (window.memoryFavouritesCacheVersion || 0) + 1;
 
