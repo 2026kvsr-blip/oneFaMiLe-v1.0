@@ -4246,8 +4246,7 @@ showMessage(
    AFTER LOGIN
    ===================================== */
 window.currentLoginFamilyPromise = null;
-async function loadCurrentLoginFamily(){
-
+async function loadCurrentLoginFamily(onFamilyReady){
     const loggedUser =
         JSON.parse(
             sessionStorage.getItem("user") ||
@@ -4402,7 +4401,11 @@ ownerUserId:
                 currentFamily
             )
         );
+// FAMILY DETAILS READY
 
+if (typeof onFamilyReady === "function") {
+    onFamilyReady();
+}
 
         /* =====================================
            GET CURRENT FAMILY MEMBERS
@@ -4727,13 +4730,40 @@ requestAnimationFrame(()=>{
 // =====================================
 
 window.currentLoginFamilyPromise =
-    loadCurrentLoginFamily()
-        .catch(error => {
+    new Promise(resolve => {
+
+        const startTime = performance.now();
+
+        loadCurrentLoginFamily(() => {
+
+            console.log(
+                "Family Details Loading:",
+                ((performance.now() - startTime) / 1000).toFixed(2),
+                "seconds"
+            );
+
+            resolve();
+
+        }).catch(error => {
+
             console.error(
                 "LOGIN FAMILY LOAD ERROR:",
                 error
             );
+
+        }).finally(() => {
+
+            console.log(
+                "Total Family Loading:",
+                ((performance.now() - startTime) / 1000).toFixed(2),
+                "seconds"
+            );
+
+            resolve();
+
         });
+
+    });
        }else{
 
     clearTimeout(loginAttemptTimer);
