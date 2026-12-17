@@ -958,6 +958,14 @@ return overlay.isConnected;
             error ? "#d93025" : "#287a49";
 
     }
+    /* =====================================
+   PRIVATE TRUSTED MEMBERS APPROVAL ACTIONS
+
+   REVOKE - STORED MEMBER IDENTITY
+   OTHER ACTIONS - ACTIVE ACCOUNT IDENTITY
+
+   SAME RULES FOR DISPLAY AND REQUEST
+   ===================================== */
 function getPrivateApprovalActions(status) {
 
     switch (status) {
@@ -1013,6 +1021,44 @@ function getPrivateApprovalActions(status) {
     }
 
 }
+    function getPrivateMemberAllowedActions(member) {
+
+    if (!member) return [];
+
+    // REVOKE PREVIOUSLY APPROVED MEMBER
+
+    if (
+        member.canRevoke === true &&
+        member.storedApprovalStatus === "Approved" &&
+        String(member.storedUserId || "").trim()
+    ) {
+
+        return getPrivateApprovalActions("Approved");
+
+    }
+
+    // OTHER ACTIONS REQUIRE ACTIVE ACCOUNT
+
+    if (
+        member.isRegistered !== true ||
+        member.canApprove !== true ||
+        member.identityChanged === true ||
+        !String(member.userId || "").trim()
+    ) {
+
+        return [];
+
+    }
+
+    // REVOKE REQUIRES STORED IDENTITY
+
+    return getPrivateApprovalActions(
+        member.approvalStatus
+    ).filter(action =>
+        action.value !== "Revoke"
+    );
+
+}
     function setBusy(value) {
 
         busy = value;
@@ -1047,20 +1093,16 @@ async function changePrivateApproval(
     action
 ) {
 
-    if (
-        busy ||
-        selecting ||
-        !isCurrent() ||
-        member.isRegistered !== true ||
-        member.canApprove !== true ||
-        member.identityChanged === true ||
-        !member.userId
-    ) return;
+   if (
+    busy ||
+    selecting ||
+    !isCurrent() ||
+    !member ||
+    !action
+) return;
 
-    const allowedActions =
-        getPrivateApprovalActions(
-            member.approvalStatus
-        );
+const allowedActions =
+    getPrivateMemberAllowedActions(member);
 
     if (!allowedActions.some(
         item => item.value === action.value
@@ -1086,8 +1128,10 @@ async function changePrivateApproval(
 
                 mobile: member.mobile,
 
-                memberUserId: member.userId,
-
+memberUserId:
+    action.value === "Revoke"
+        ? member.storedUserId
+        : member.userId,
                 approvalAction: action.value
 
             }
@@ -1244,15 +1288,23 @@ details.style.cssText =
            if (member.identityChanged === true) {
 
     status.textContent =
-        "Member identity changed. Delete and add again.";
+        member.canRevoke === true
+            ? "Identity Changed • Previously Approved"
+            : "Identity Changed • Delete and add again";
 
     status.style.color = "#d93025";
 
 } else if (!member.isRegistered) {
 
-    status.textContent = "Not Registered";
+    status.textContent =
+        member.canRevoke === true
+            ? "Not Registered • Previously Approved"
+            : "Not Registered";
 
-    status.style.color = "#777";
+    status.style.color =
+        member.canRevoke === true
+            ? "#d93025"
+            : "#777";
 
 } else {
 
@@ -1277,18 +1329,10 @@ details.style.cssText =
 }
 
             details.append(title, mobile, status);
-if (
-    !selecting &&
-    member.isRegistered === true &&
-    member.canApprove === true &&
-    member.identityChanged !== true &&
-    member.userId
-) {
+if (!selecting) {
 
     const actions =
-        getPrivateApprovalActions(
-            member.approvalStatus
-        );
+        getPrivateMemberAllowedActions(member);
 
     const actionBox =
         document.createElement("div");
