@@ -1462,6 +1462,7 @@ if (isPrivateTrustedList) {
 }
           checkbox.addEventListener('change', function() {
 if (
+    isPrivateTrustedList ||
     memoryIsBusy ||
     sessionStorage.getItem('sessionToken') !== token ||
     !overlay.isConnected ||
