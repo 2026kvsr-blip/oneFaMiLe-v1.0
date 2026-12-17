@@ -272,7 +272,17 @@ if (!sessionToken || !loggedUser?.userId) {
 
 if (window.currentLoginFamilyPromise) {
 
-    await window.currentLoginFamilyPromise;
+    showLoader("Opening Trusted Members...");
+
+    try {
+
+        await window.currentLoginFamilyPromise;
+
+    } finally {
+
+        hideLoader();
+
+    }
 
 }
 
