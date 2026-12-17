@@ -253,15 +253,10 @@ function findFamilyPageTitleImage(){
 /* =====================================
    FAMILY MAIN PAGE
    ===================================== */
-window.openTrustedMembersPage = function(openFrom = "mainSettings"){
-
+window.openTrustedMembersPage = async function(openFrom = "mainSettings"){
     const isFamilyTrustedPage =
         openFrom === "familySettings";
-    const currentFamily = JSON.parse(
-    localStorage.getItem("currentFamily") || "null"
-);
-
-const loggedUser = JSON.parse(
+   const loggedUser = JSON.parse(
     sessionStorage.getItem("user") || "null"
 );
 
@@ -272,6 +267,27 @@ if (!sessionToken || !loggedUser?.userId) {
     alert("Please login again.");
     return;
 }
+
+// WAIT FOR LOGIN FAMILY DATA
+
+if (window.currentLoginFamilyPromise) {
+
+    await window.currentLoginFamilyPromise;
+
+}
+
+// VERIFY SESSION AFTER WAITING
+
+if (
+    sessionStorage.getItem("sessionToken") !==
+    sessionToken
+) {
+    return;
+}
+
+const currentFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
 
 if (!currentFamily?.familyId) {
     alert("Family not found.");
