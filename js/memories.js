@@ -1427,8 +1427,11 @@ window.memoryFavouritesCacheVersion !== requestCacheVersion) {
     return [];
 }
 
-window.memoryFavouritesDataCache = result.lists || [];
+if (!Array.isArray(result.lists)) {
+    throw new Error('Invalid Favourite Lists response.');
+}
 
+window.memoryFavouritesDataCache = result.lists;
 return window.memoryFavouritesDataCache;
 
             })().catch(error => {
@@ -3152,13 +3155,13 @@ showMemoryMessage(
         return;
     }
 
-    refreshFavouriteListsAfterChange();
+   refreshFavouriteListsAfterChange();
 
-    if (!saveBtn.isConnected) return;
-
+if (saveBtn.isConnected) {
     saveBtn.disabled = false;
+}
 
-    showMemoryMessage('Error', error.message);
+showMemoryMessage('Error', error.message);
 }
         };
 
