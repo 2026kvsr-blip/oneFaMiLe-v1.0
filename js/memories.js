@@ -1429,15 +1429,18 @@ let openFavouriteMenu = null;
     checkbox.type = 'checkbox';
 const isPrivateTrustedList =
     Number(item.sortOrder) === 2;
-
+// FAMILY TRUSTED MEMBERS:
+// NAME CLICK - READ ONLY GROUP-WISE VIEW
+// CHECKBOX CLICK - MEMORY SHARING SELECTION
 const isTrustedFavourite3 =
     Number(item.sortOrder) === 3;
 
 const isProtectedTrustedList =
-isPrivateTrustedList || isTrustedFavourite3;
+    isPrivateTrustedList || isTrustedFavourite3;
+const membersBox = document.createElement('div');
 
-const membersBox = document.createElement('div');membersBox.style.cssText =
-    'display:none; padding:8px 25px; margin-bottom:8px;';
+membersBox.style.cssText =
+   'display:none; padding:8px 25px; margin-bottom:8px;';
 let showFavouriteMembersByMenu = false;
 checkbox.checked = !!selectedFavouriteMembers[
     String(item.favouriteListId)
@@ -1754,7 +1757,301 @@ listPopup.append(
     document.body.appendChild(listOverlay);
 
 }
-          
+  function showFamilyTrustedMembersView() {
+
+    if (
+        memoryIsBusy ||
+        !token ||
+        sessionStorage.getItem('sessionToken') !== token ||
+        window.memoryFavouritesCacheToken !== token ||
+        !overlay.isConnected ||
+        !shareGroupsContainer.isConnected
+    ) return;
+
+    if (
+        document.getElementById(
+            'familyTrustedViewOverlay'
+        )
+    ) return;
+
+    const viewOverlay =
+        document.createElement('div');
+
+    viewOverlay.id =
+        'familyTrustedViewOverlay';
+
+    viewOverlay.className =
+        'memory-delete-overlay';
+
+    const popup =
+        document.createElement('div');
+
+    popup.className =
+        'memory-delete-box memory-favourite-popup';
+
+    const heading =
+        document.createElement('h3');
+
+    heading.textContent =
+        'Family Trusted Members';
+
+    const countRow =
+        document.createElement('div');
+
+    countRow.style.cssText =
+        'display:flex;align-items:center;' +
+        'justify-content:space-between;' +
+        'gap:8px;margin-bottom:10px;';
+
+    const count =
+        document.createElement('b');
+
+    count.style.cssText =
+        'font-size:13px;color:#2878C8;';
+
+    const sortBtn =
+        document.createElement('button');
+
+    sortBtn.type = 'button';
+
+    sortBtn.textContent = 'A ↕ Z';
+
+    sortBtn.style.cssText =
+        'padding:5px 10px;background:white;' +
+        'color:#2878C8;border:1px solid #2878C8;' +
+        'border-radius:5px;cursor:pointer;';
+
+    countRow.append(count, sortBtn);
+
+    const list =
+        document.createElement('div');
+
+    list.style.cssText =
+        'max-height:50vh;overflow-y:auto;' +
+        'text-align:left;';
+
+    let ascending = true;
+
+    const groups =
+        (Array.isArray(item.groups)
+            ? item.groups
+            : []
+        ).map(group => {
+
+            const uniqueMembers = new Map();
+
+            (Array.isArray(group.members)
+                ? group.members
+                : []
+            ).forEach(member => {
+
+                const userId =
+                    String(member.userId || '').trim();
+
+                if (!userId) return;
+
+                if (!uniqueMembers.has(userId)) {
+
+                    uniqueMembers.set(
+                        userId,
+                        member
+                    );
+
+                }
+
+            });
+
+            return {
+
+                familyId: group.familyId,
+
+                familyName: group.familyName,
+
+                members:
+                    Array.from(uniqueMembers.values())
+
+            };
+
+        });
+
+    function isCurrentView() {
+
+        if (
+            sessionStorage.getItem('sessionToken')
+                !== token ||
+            window.memoryFavouritesCacheToken
+                !== token ||
+            !overlay.isConnected ||
+            !shareGroupsContainer.isConnected
+        ) {
+
+            viewOverlay.remove();
+
+            return false;
+
+        }
+
+        return viewOverlay.isConnected;
+
+    }
+
+    function renderFamilyGroups() {
+
+        if (!isCurrentView()) return;
+
+        list.replaceChildren();
+
+        const totalMembers = groups.reduce(
+
+            (total, group) =>
+                total + group.members.length,
+
+            0
+
+        );
+
+        count.textContent =
+            'Total Members: ' + totalMembers;
+
+        if (!groups.length) {
+
+            list.textContent =
+                'No Family Groups found.';
+
+            return;
+
+        }
+
+        groups.forEach(group => {
+
+            const groupHeading =
+                document.createElement('div');
+
+            groupHeading.style.cssText =
+                'background:#EAF3FF;' +
+                'color:#2878C8;font-size:14px;' +
+                'font-weight:600;padding:8px;' +
+                'border-radius:5px;margin-top:8px;' +
+                'overflow-wrap:anywhere;';
+
+            groupHeading.textContent =
+                String(group.familyName || '') +
+                ' (' + group.members.length + ')';
+
+            list.appendChild(groupHeading);
+
+            const sortedMembers =
+                [...group.members].sort((a, b) => {
+
+                    const result =
+                        String(
+                            a.name || a.loginUserName || ''
+                        ).localeCompare(
+
+                            String(
+                                b.name || b.loginUserName || ''
+                            ),
+
+                            undefined,
+
+                            { sensitivity: 'base' }
+
+                        );
+
+                    return ascending
+                        ? result
+                        : -result;
+
+                });
+
+            if (!sortedMembers.length) {
+
+                const empty =
+                    document.createElement('div');
+
+                empty.style.cssText =
+                    'padding:10px;color:#888;' +
+                    'font-size:13px;';
+
+                empty.textContent =
+                    'No Approved Registered Members';
+
+                list.appendChild(empty);
+
+            }
+
+            sortedMembers.forEach((member, index) => {
+
+                const memberRow =
+                    document.createElement('div');
+
+                memberRow.style.cssText =
+                    'padding:10px 6px;' +
+                    'font-size:14px;color:#2878C8;' +
+                    'border-bottom:1px solid #eeeeee;' +
+                    'overflow-wrap:anywhere;';
+
+                memberRow.textContent =
+                    (index + 1) + '. ' +
+                    String(
+                        member.name ||
+                        member.loginUserName ||
+                        ''
+                    );
+
+                list.appendChild(memberRow);
+
+            });
+
+        });
+
+    }
+
+    sortBtn.onclick = function() {
+
+        if (!isCurrentView()) return;
+
+        ascending = !ascending;
+
+        renderFamilyGroups();
+
+    };
+
+    const closeBtn =
+        document.createElement('button');
+
+    closeBtn.type = 'button';
+
+    closeBtn.textContent = 'Close';
+
+    closeBtn.className =
+        'memory-favourite-close-btn';
+
+    closeBtn.onclick = function() {
+
+        viewOverlay.remove();
+
+    };
+
+    popup.append(
+
+        heading,
+
+        countRow,
+
+        list,
+
+        closeBtn
+
+    );
+
+    viewOverlay.appendChild(popup);
+
+    document.body.appendChild(viewOverlay);
+
+    renderFamilyGroups();
+
+}        
 function showFavouriteMembers() {
     if (
         memoryIsBusy ||
@@ -2265,6 +2562,17 @@ name.textContent =
           name.style.flex = '1';
 name.style.minWidth = '0';
 name.style.textAlign = 'left';
+if (isTrustedFavourite3) {
+
+    name.onclick = function(event) {
+
+        event.stopPropagation();
+
+        showFamilyTrustedMembersView();
+
+    };
+
+}          
 const menuBtn = document.createElement('button');
           menuBtn.classList.add('memory-favourite-menu-trigger');
 menuBtn.type = 'button';
@@ -2860,8 +3168,15 @@ if (option === 'Delete') {
     optionBtn.onclick = function(event) {
         event.stopPropagation();
         menuBox.style.display = 'none';
-        showFavouriteMembers();
-    };
+if (isTrustedFavourite3) {
+
+    showFamilyTrustedMembersView();
+
+} else {
+
+    showFavouriteMembers();
+
+}    };
 }
 
     if (option === 'Add') {
