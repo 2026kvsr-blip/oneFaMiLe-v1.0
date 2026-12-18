@@ -5985,8 +5985,23 @@ async function loadSecureMemoryMedia(
         }
     );
 
+if (!response.ok) {
+
+    throw new Error(
+        'Unable to load memory media.'
+    );
+
+}
+
 const result = await response.json();
 
+if (
+    sessionStorage.getItem('sessionToken') !== token
+) {
+
+    throw new Error('Login session changed.');
+
+}
 if (await window.handleExpiredSession(result, token)) {
     throw new Error('Login session expired.');
 }
@@ -6022,8 +6037,16 @@ if (await window.handleExpiredSession(result, token)) {
         char => char.charCodeAt(0)
     );
 
-    return new Blob(
-        [bytes],
+if (
+    sessionStorage.getItem('sessionToken') !== token
+) {
+
+    throw new Error('Login session changed.');
+
+}
+
+return new Blob(
+   [bytes],
         { type: result.mimeType }
     );
 }
@@ -7244,8 +7267,26 @@ if (
                 throw new Error('Invalid media format.');
             }
 
-            mediaUrl = URL.createObjectURL(blob);
+document.querySelectorAll(
+    '.memory-secure-media-modal'
+).forEach(existingModal => {
 
+    if (
+        typeof existingModal.closeSecureMedia
+            === 'function'
+    ) {
+
+        existingModal.closeSecureMedia();
+
+    } else {
+
+        existingModal.remove();
+
+    }
+
+});
+
+mediaUrl = URL.createObjectURL(blob);
             const modal = document.createElement('div');
 modal.className = 'memory-secure-media-modal';
             modal.style.cssText =
@@ -7297,15 +7338,27 @@ const mediaSessionMonitor = setInterval(() => {
     }
 
 }, 500);
-            function close() {
-clearInterval(mediaSessionMonitor);
-                if (kind === 'voice') {
-                    media.pause();
-                }
+           function close() {
 
-                media.removeAttribute('src');
+    clearInterval(mediaSessionMonitor);
 
-                URL.revokeObjectURL(mediaUrl);
+    if (kind === 'voice') {
+        media.pause();
+    }
+
+    media.removeAttribute('src');
+
+    if (kind === 'voice') {
+        media.load();
+    }
+
+    if (mediaUrl) {
+
+        URL.revokeObjectURL(mediaUrl);
+
+        mediaUrl = '';
+
+    }
 
                 modal.remove();
 
@@ -7318,8 +7371,9 @@ clearInterval(mediaSessionMonitor);
                 if (event.key === 'Escape') close();
             }
 
-            closeBtn.onclick = close;
+modal.closeSecureMedia = close;
 
+closeBtn.onclick = close;
             modal.onclick = event => {
                 if (event.target === modal) close();
             };
