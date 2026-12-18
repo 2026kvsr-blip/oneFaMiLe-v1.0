@@ -5954,7 +5954,8 @@ async function loadSecureMemoryMedia(
     fileId,
     sensitiveAccessToken = '',
     reportSessionToken = '',
-    accessMode = 'normal'
+    accessMode = 'normal',
+    signal = undefined
 ) {
 
     const token =
@@ -5981,7 +5982,9 @@ async function loadSecureMemoryMedia(
                 'Content-Type':
                     'application/x-www-form-urlencoded'
             },
-            body: params
+body: params,
+cache: 'no-store',
+signal: signal
         }
     );
 
@@ -6503,12 +6506,57 @@ if (
           if (!el.id) return;
           savedFields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
         });
+   const verificationSessionToken =
+    sessionStorage.getItem('sessionToken');
+
+let verificationConsumed = false;
+
+let reportVerificationInput = null;
+
+function consumeReportVerification() {
+
+    if (
+        verificationConsumed ||
+        !verificationSessionToken ||
+        sessionStorage.getItem('sessionToken')
+            !== verificationSessionToken ||
+        !reportVerificationInput ||
+        !reportVerificationInput.isConnected ||
+        document.getElementById('reportPassCode')
+            !== reportVerificationInput
+    ) {
+
+        return false;
+
+    }
+
+    verificationConsumed = true;
+
+    return true;
+
+}
         openSensitive(
           'Memory',
           accessMode === 'sensitive' ? 'Sensitive Reports' : 'All Reports',
-          () => memoryReportsFilterPageNew(backFunction, customSearch, accessMode),
-          (sensitiveAccessToken) => {
+() => {
 
+    if (!consumeReportVerification()) return;
+
+    memoryReportsFilterPageNew(
+        backFunction,
+        customSearch,
+        accessMode
+    );
+
+},    
+(sensitiveAccessToken) => {
+
+    if (
+        !sensitiveAccessToken ||
+        !consumeReportVerification()
+    ) {
+        return;
+    }
     window.memoryReportVerifiedAccess = {
         mode: accessMode,
         token: sensitiveAccessToken,
@@ -6545,10 +6593,28 @@ if (restoredPeriod) {
 
     restoredPeriod.dispatchEvent(new Event('change'));
 }
-            setTimeout(() => document.getElementById('memRptGenerate')?.click(), 0);
-          }
-        );
-        return;
+const generateBtn =
+    document.getElementById('memRptGenerate');
+
+setTimeout(() => {
+
+    if (
+        generateBtn?.isConnected &&
+        sessionStorage.getItem('sessionToken')
+            === verificationSessionToken
+    ) {
+
+        generateBtn.click();
+
+    }
+
+}, 0);          }
+       );
+
+reportVerificationInput =
+    document.getElementById('reportPassCode');
+
+return;
       }
       let sensitiveAccessToken =
     requiresSensitiveAccess
@@ -6588,8 +6654,27 @@ const params = new URLSearchParams({
     sessionToken: token,
     reportAccess: accessMode,
     sensitiveAccessToken: sensitiveAccessToken
-});        const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params});
-const data = await response.json();
+});   
+const response = await fetch(api, {
+
+    method: 'POST',
+
+    headers: {
+        'Content-Type':
+            'application/x-www-form-urlencoded'
+    },
+
+    body: params,
+
+    cache: 'no-store'
+
+});
+
+if (!response.ok) {
+
+    throw new Error('Unable to load Memories Reports.');
+
+}const data = await response.json();
 
 if (await window.handleExpiredSession(data, token)) {
     return;
@@ -6620,8 +6705,19 @@ if (data.status !== 'success') {
         data.message || 'Unable to load Memories.'
     );
 }
-         const allRows=[...(data.myMemories||[]).map(x=>({...x,_owned:true})),...(data.sharedMemories||[]).map(x=>({...x,_owned:false}))];
-        const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+if (
+    !Array.isArray(data.myMemories) ||
+    !Array.isArray(data.sharedMemories)
+) {
+
+    throw new Error('Invalid Memory Report response.');
+
+}
+
+const allRows = [
+    ...data.myMemories.map(x => ({...x, _owned: true})),
+    ...data.sharedMemories.map(x => ({...x, _owned: false}))
+];        const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
         const dateOf=x=>{const v=String(x.memoryDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';};
         const countFiles=v=>String(v||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).length;
         const dateObj=v=>{const a=v.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
@@ -7217,8 +7313,10 @@ const reportHeading = `Memories ${filters.reportType} - ${periodLabel}`;
         const memoryPhotoOutput =
     document.getElementById('memoryReportOutput');
 let mediaReverificationRunning = false;
-         let pendingMediaReverification = null;
-memoryPhotoOutput
+let pendingMediaReverification = null;
+
+let activeMediaRequest = null;
+         memoryPhotoOutput
     .querySelectorAll('.memory-secure-media-btn')
     .forEach(btn => {
 
@@ -7226,6 +7324,7 @@ memoryPhotoOutput
 
     if (
     mediaReverificationRunning ||
+    activeMediaRequest ||
     btn.disabled ||
     !btn.isConnected ||
     sessionStorage.getItem('sessionToken') !== token
@@ -7238,23 +7337,70 @@ memoryPhotoOutput
         btn.disabled = true;
         btn.textContent = 'Loading...';
 
-        let mediaUrl = '';
+let mediaUrl = '';
 
+const mediaController =
+    new AbortController();
+
+activeMediaRequest = mediaController;
+
+const mediaRequestMonitor = setInterval(() => {
+
+    if (
+        !btn.isConnected ||
+        !memoryPhotoOutput.isConnected ||
+        sessionStorage.getItem('sessionToken') !== token
+    ) {
+
+        mediaController.abort();
+
+    }
+
+}, 250);
         try {
 
            const blob = await loadSecureMemoryMedia(
     btn.dataset.memoryId,
     btn.dataset.fileId,
     sensitiveAccessToken,
-    token,
-    accessMode
+        token,
+    accessMode,
+    mediaController.signal
 );
 
 if (
+    mediaController.signal.aborted ||
+    activeMediaRequest !== mediaController ||
     !btn.isConnected ||
     sessionStorage.getItem('sessionToken') !== token
 ) {
     return;
+}
+
+if (requiresSensitiveAccess) {
+
+    const verified =
+        window.memoryReportVerifiedAccess;
+
+    if (
+        !verified ||
+        verified.sessionToken !== token ||
+        verified.mode !== accessMode ||
+        verified.token !== sensitiveAccessToken ||
+        Number(verified.expiresAt || 0) <= Date.now()
+    ) {
+
+        const error = new Error(
+            'Sensitive access expired.'
+        );
+
+        error.code =
+            'SENSITIVE_REVERIFY_REQUIRED';
+
+        throw error;
+
+    }
+
 }
             const kind = btn.dataset.mediaKind;
 
@@ -7331,8 +7477,23 @@ const mediaSessionMonitor = setInterval(() => {
 
     if (
         sessionStorage.getItem('sessionToken') !== token ||
-        !btn.isConnected ||
-        !modal.isConnected
+!btn.isConnected ||
+!modal.isConnected ||
+(
+    requiresSensitiveAccess &&
+    (
+        !window.memoryReportVerifiedAccess ||
+        window.memoryReportVerifiedAccess.sessionToken
+            !== token ||
+        window.memoryReportVerifiedAccess.mode
+            !== accessMode ||
+        window.memoryReportVerifiedAccess.token
+            !== sensitiveAccessToken ||
+        Number(
+            window.memoryReportVerifiedAccess.expiresAt || 0
+        ) <= Date.now()
+    )
+)
     ) {
         close();
     }
@@ -7392,7 +7553,9 @@ closeBtn.onclick = close;
                 URL.revokeObjectURL(mediaUrl);
             }
 
-            if (
+           if (
+    mediaController.signal.aborted ||
+    activeMediaRequest !== mediaController ||
     !btn.isConnected ||
     sessionStorage.getItem('sessionToken') !== token
 ) {
@@ -7414,20 +7577,31 @@ pendingMediaReverification = {
 };
     mediaReverificationRunning = true;
 
-const requestedMedia = {
-    ...pendingMediaReverification
-};
+const requestedMedia =
+    pendingMediaReverification;
+
+let verificationInput = null;
 
 function restoreMediaReport(
     newAccessToken = '',
     reopenMedia = false
 ) {
 
-    if (
-        sessionStorage.getItem('sessionToken') !== token
-    ) {
-        return;
-    }
+   if (
+    sessionStorage.getItem('sessionToken') !== token ||
+    !mediaReverificationRunning ||
+    pendingMediaReverification !== requestedMedia ||
+    !verificationInput ||
+    !verificationInput.isConnected ||
+    document.getElementById('reportPassCode')
+        !== verificationInput
+) {
+    return;
+}
+
+pendingMediaReverification = null;
+
+mediaReverificationRunning = false;
 
     window.memoryReportVerifiedAccess =
         newAccessToken
@@ -7514,6 +7688,8 @@ openSensitive(
     }
 );
 
+verificationInput =
+    document.getElementById('reportPassCode');
 return;
 }
 
@@ -7522,10 +7698,18 @@ showMemoryMessage(
     error.message || 'Unable to open media.'
 );
 
-        } finally {
+       } finally {
 
-            btn.disabled = false;
-            btn.textContent = originalText;
+    clearInterval(mediaRequestMonitor);
+
+    if (activeMediaRequest === mediaController) {
+
+        activeMediaRequest = null;
+
+    }
+
+    btn.disabled = false;
+    btn.textContent = originalText;
 
         }
 
@@ -7566,7 +7750,10 @@ showMemoryMessage(
 
                 if (
                     targetMediaBtn.isConnected &&
-                    sessionStorage.getItem('sessionToken') === token
+memoryPhotoOutput.isConnected &&
+requestedMedia.sessionToken === token &&
+requestedMedia.accessMode === accessMode &&
+sessionStorage.getItem('sessionToken') === token
                 ) {
                     targetMediaBtn.click();
                 }
@@ -7585,19 +7772,180 @@ showMemoryMessage(
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
         const reportOutput=document.getElementById('memoryReportOutput');
+         function assertExportSession() {
+
+    if (
+        !reportOutput ||
+        !reportOutput.isConnected ||
+        sessionStorage.getItem('sessionToken') !== token
+    ) {
+
+        throw new Error(
+            'Report session expired. Please open the report again.'
+        );
+
+    }
+
+    if (requiresSensitiveAccess) {
+
+        const verified =
+            window.memoryReportVerifiedAccess;
+
+        if (
+            !verified ||
+            verified.sessionToken !== token ||
+            verified.mode !== accessMode ||
+            verified.token !== sensitiveAccessToken ||
+            Number(verified.expiresAt || 0) <= Date.now()
+        ) {
+
+            throw new Error(
+                'Sensitive access expired. Please verify again.'
+            );
+
+        }
+
+    }
+
+}
+
+async function verifyCurrentExportAccess() {
+
+    assertExportSession();
+
+    const response = await fetch(api, {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type':
+                'application/x-www-form-urlencoded'
+        },
+
+        body: new URLSearchParams({
+            action: 'getMemoryReports',
+            sessionToken: token,
+            reportAccess: accessMode,
+            sensitiveAccessToken: sensitiveAccessToken
+        }),
+
+        cache: 'no-store'
+
+    });
+
+    if (!response.ok) {
+
+        throw new Error(
+            'Unable to verify current report access.'
+        );
+
+    }
+
+    const result = await response.json();
+
+    assertExportSession();
+
+    if (await window.handleExpiredSession(result, token)) {
+
+        throw new Error('Login session expired.');
+
+    }
+
+    assertExportSession();
+
+    if (
+        result.status !== 'success' ||
+        !Array.isArray(result.myMemories) ||
+        !Array.isArray(result.sharedMemories)
+    ) {
+
+        throw new Error(
+            result.message ||
+            'Report access verification failed.'
+        );
+
+    }
+
+    const currentRows = [
+        ...result.myMemories.map(
+            item => ({...item, _owned: true})
+        ),
+        ...result.sharedMemories.map(
+            item => ({...item, _owned: false})
+        )
+    ];
+
+    const currentSnapshot = new Set(
+        currentRows.map(item => JSON.stringify(item))
+    );
+
+    const originalRows = allRows;
+
+    if (
+        originalRows.some(item =>
+            !currentSnapshot.has(JSON.stringify(item))
+        )
+    ) {
+
+        throw new Error(
+            'Memory access or report data has changed. Please generate the report again.'
+        );
+
+    }
+
+    assertExportSession();
+
+}
+let memoryExportRunning = false;
+
 const exportMemoryReport = async format => {
+
+    if (memoryExportRunning) return;
+
+    memoryExportRunning = true;
+
     try {
 
         const heading = document.querySelector(
             '.memory-report-view .expense-title'
         )?.textContent || 'oneFaMiLe Memories Report';
 
-        if (!reportOutput) {
-            throw new Error('Report not found.');
-        }
+      if (
+    !reportOutput ||
+    !reportOutput.isConnected ||
+    sessionStorage.getItem('sessionToken') !== token
+) {
 
-        const exportContent = reportOutput.cloneNode(true);
+    throw new Error(
+        'Report session expired. Please open the report again.'
+    );
 
+}
+
+if (requiresSensitiveAccess) {
+
+    const verified =
+        window.memoryReportVerifiedAccess;
+
+    if (
+        !verified ||
+        verified.sessionToken !== token ||
+        verified.mode !== accessMode ||
+        verified.token !== sensitiveAccessToken ||
+        Number(verified.expiresAt || 0) <= Date.now()
+    ) {
+
+        throw new Error(
+            'Sensitive access expired. Please verify again.'
+        );
+
+    }
+
+}
+
+assertExportSession();
+
+const exportContent = reportOutput.cloneNode(true);
        exportContent.querySelectorAll(
     '.memory-report-table-scroll'
 ).forEach(wrapper => {
@@ -7618,32 +7966,60 @@ exportContent.querySelectorAll('table')
     });
 
         exportContent.querySelectorAll('button')
-            .forEach(btn => {
+    .forEach(btn => {
 
-                const url = btn.getAttribute(
-                    'data-memory-photo'
-                );
+        btn.replaceWith(
+            document.createTextNode(
+                btn.textContent || ''
+            )
+        );
 
-                if (url && /^https?:\/\//i.test(url)) {
+    });
 
-                    const link = document.createElement('a');
+exportContent.querySelectorAll('a')
+    .forEach(link => {
 
-                    link.href = url;
-                    link.textContent = 'View Photo';
+        link.replaceWith(
+            document.createTextNode(
+                link.textContent || ''
+            )
+        );
 
-                    btn.replaceWith(link);
+    });
 
-                } else {
+exportContent.querySelectorAll(
+    'img, audio, video, iframe, source, object, embed'
+).forEach(media => {
 
-                    btn.replaceWith(
-                        document.createTextNode(
-                            btn.textContent || ''
-                        )
+    media.remove();
+
+});
+
+exportContent.querySelectorAll('*')
+    .forEach(element => {
+
+        Array.from(element.attributes)
+            .forEach(attribute => {
+
+                const name =
+                    attribute.name.toLowerCase();
+
+                if (
+                    name.startsWith('data-') ||
+                    name.startsWith('on') ||
+                    ['href', 'src', 'srcset', 'poster']
+                        .includes(name)
+                ) {
+
+                    element.removeAttribute(
+                        attribute.name
                     );
 
                 }
 
             });
+
+    });
 
         const html = `
         <!DOCTYPE html>
@@ -7968,8 +8344,9 @@ exportContent.querySelectorAll('table')
 
         }
 
-        doc.save('oneFaMiLe_Memories_Report.pdf');
+await verifyCurrentExportAccess();
 
+doc.save('oneFaMiLe_Memories_Report.pdf');
     } finally {
 
         downloadBtn.disabled = false;
@@ -7988,6 +8365,7 @@ exportContent.querySelectorAll('table')
         const mimeType = isWord
             ? 'application/msword'
             : 'application/vnd.ms-excel';
+await verifyCurrentExportAccess();
 
         const blob = new Blob(
             ['\uFEFF', html],
@@ -8016,11 +8394,22 @@ exportContent.querySelectorAll('table')
 
     } catch (error) {
 
-        console.error('Memory Report Download:', error);
+    console.error('Memory Report Download:', error);
+
+    if (
+        reportOutput.isConnected &&
+        sessionStorage.getItem('sessionToken') === token
+    ) {
 
         alert(error.message || 'Download failed.');
 
     }
+
+} finally {
+
+    memoryExportRunning = false;
+
+}
 
 };
 
@@ -8066,13 +8455,80 @@ event.preventDefault();
 
 }
         
-        const reportBack=document.getElementById('memoryReportBack');
-        if(reportBack)reportBack.onclick=()=>memoryReportsFilterPageNew(backFunction,customSearch,accessMode);
-        const reportHome=document.getElementById('memoryReportHome');
-        if(reportHome)reportHome.onclick=()=>{
-          if(typeof window.showHome==='function')window.showHome();
-          else if(typeof showHome==='function')showHome();
-        };
+        function closeReportMedia() {
+
+    document.querySelectorAll(
+        '.memory-secure-media-modal'
+    ).forEach(modal => {
+
+        if (
+            typeof modal.closeSecureMedia
+                === 'function'
+        ) {
+
+            modal.closeSecureMedia();
+
+        } else {
+
+            modal.remove();
+
+        }
+
+    });
+
+pendingMediaReverification = null;
+
+mediaReverificationRunning = false;
+if (activeMediaRequest) {
+
+    activeMediaRequest.abort();
+
+    activeMediaRequest = null;
+
+}
+}
+
+const reportBack =
+    document.getElementById('memoryReportBack');
+
+if (reportBack) {
+
+    reportBack.onclick = () => {
+
+        closeReportMedia();
+
+        memoryReportsFilterPageNew(
+            backFunction,
+            customSearch,
+            accessMode
+        );
+
+    };
+
+}
+
+const reportHome =
+    document.getElementById('memoryReportHome');
+
+if (reportHome) {
+
+    reportHome.onclick = () => {
+
+        closeReportMedia();
+
+        if (typeof window.showHome === 'function') {
+
+            window.showHome();
+
+        } else if (typeof showHome === 'function') {
+
+            showHome();
+
+        }
+
+    };
+
+}
       }catch(error){status.textContent=error.message||'Unable to load Memories.';}finally{run.disabled=false;}
     };
 }
