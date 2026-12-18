@@ -6918,8 +6918,24 @@ window.memoryFavouritesCacheToken = null;
 window.memoryFavouriteListsPromise = null;
 window.memoryReportVerifiedAccess = null;
 
-document.querySelectorAll(".memory-secure-media-modal")
-    .forEach(modal => modal.remove());
+document.querySelectorAll(
+    ".memory-secure-media-modal"
+).forEach(modal => {
+
+    if (
+        typeof modal.closeSecureMedia
+            === "function"
+    ) {
+
+        modal.closeSecureMedia();
+
+    } else {
+
+        modal.remove();
+
+    }
+
+});
 
 homeContent.innerHTML = homeTemplate;
 
