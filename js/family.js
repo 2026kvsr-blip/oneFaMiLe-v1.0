@@ -1179,9 +1179,18 @@ window.bindPrivateTrustedMembersPage = async function(
     const selected = new Set();
 let privateTrustedStatusFilter = "All";
 
+let privateFilterRow = find("privateTrustedFilters");
+
+if (!privateFilterRow) {
+    privateFilterRow = document.createElement("div");
+    privateFilterRow.id = "privateTrustedFilters";
+    privateFilterRow.className = "trusted-status-filter-row";
+    list.parentNode.insertBefore(privateFilterRow, list);
+}
+
 const privateStatusFilterButtons =
     createTrustedStatusFilterButtons(
-        find("privateTrustedFilters"),
+        privateFilterRow,
         privateTrustedStatusFilter,
         status => {
             if (busy || !isCurrent()) return;
