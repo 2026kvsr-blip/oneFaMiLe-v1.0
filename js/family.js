@@ -1721,7 +1721,10 @@ const currentFamily = JSON.parse(
 );
 
 if (!currentFamily?.familyId) {
-    alert("Family not found.");
+    await showTrustedMemberPopup(
+        "No Own Family Group",
+        "Please create your own Family Group first."
+    );
     return;
 }
 
@@ -2737,10 +2740,12 @@ try {
     closeProcessing();
 
     await showTrustedMemberPopup(
-        "Success",
-        "Trusted member approval status: " +
-        approvalResult.approvalStatus
-    );
+    "Success",
+    "Trusted member approval status: " +
+    approvalResult.approvalStatus,
+    false,
+    2000
+);
 
     if (isCurrentApprovalScreen()) {
         const activeDropdown =
