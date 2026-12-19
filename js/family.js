@@ -1106,7 +1106,8 @@ if (existingOverlay) {
             </button>
 
         </div>
-
+<div id="privateTrustedFilters"
+     class="trusted-status-filter-row"></div>
         <div id="privateTrustedList"
              style="margin:10px 0;
              max-height:40vh;overflow:auto;">
@@ -1919,6 +1920,7 @@ mobileInput.disabled = false;
 window.openTrustedMembersPage = async function(openFrom = "mainSettings"){
     const isFamilyTrustedPage =
         openFrom === "familySettings";
+    let familyTrustedStatusFilter = "All";
    const loggedUser = JSON.parse(
     sessionStorage.getItem("user") || "null"
 );
@@ -2066,87 +2068,52 @@ ${!isFamilyTrustedPage ? `
         autocomplete="off"
         style="width:100%;box-sizing:border-box;">
 
-<div id="trustedSearchDropdown" data-keep-open="${isFamilyTrustedPage ? "yes" : "no"}" style="display:${isFamilyTrustedPage ? "block" : "none"};margin-top:8px;
-border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><div style="
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:nowrap;
-    width:100%;
-    gap:8px;
-    margin-bottom:10px;
-    box-sizing:border-box;
-">
+<div id="trustedSearchDropdown"
+     data-keep-open="${isFamilyTrustedPage ? "yes" : "no"}"
+     style="display:${isFamilyTrustedPage ? "block" : "none"};
+            margin-top:8px;border:1px solid #B8C9D6;
+            border-radius:8px;padding:10px;background:#FFFFFF;">
 
-    <span
-        id="trustedMembersCount"
-        style="
-            display:inline-block;
-            position:static;
-            margin:0;
-            padding:0;
-            flex:1;
-            min-width:0;
-            text-align:left;
-            white-space:nowrap;
-            color:#2A6EB0;
-            font-size:13px;
-            font-weight:bold;
-        ">
-        Total Members: 0
-    </span>
+    <div style="display:flex;align-items:center;
+                justify-content:space-between;flex-wrap:nowrap;
+                gap:5px;width:100%;overflow-x:auto;
+                margin-bottom:8px;white-space:nowrap;
+                color:#2A6EB0;font-size:11px;font-weight:600;">
 
-    <div style="
-        display:flex;
-        position:static;
-        align-items:center;
-        justify-content:flex-end;
-        flex-shrink:0;
-        gap:14px;
-        margin:0;
-        padding:0;
-    ">
+        <span id="trustedMembersCount" style="flex-shrink:0;">
+            Total Members: 0
+        </span>
 
-        <span
-            id="trustedSortAZ"
-            title="Alphabetical Order"
-            role="button"
-            tabindex="0"
-            style="
-display:none;
-position:static;
-                align-items:center;
-                cursor:pointer;
-                color:#2A6EB0;
-                font-weight:bold;
-                font-size:15px;
-                white-space:nowrap;
-            ">
+        <span id="trustedMembersMatchCount" style="flex-shrink:0;">
+            Matching Members: 0
+        </span>
+
+        <span id="trustedSortAZ"
+              title="Alphabetical Order"
+              role="button"
+              tabindex="0"
+              style="display:none;align-items:center;flex-shrink:0;
+                     padding:3px 5px !important;
+                     font-size:11px !important;">
             A↕Z
         </span>
 
-        <span
-            id="trustedSortMobile"
-            title="Mobile Number Order"
-            role="button"
-            tabindex="0"
-            style="
-display:none;
-position:static;
-                align-items:center;
-                cursor:pointer;
-                color:#2A6EB0;
-                font-weight:bold;
-                font-size:15px;
-                white-space:nowrap;
-            ">
+        <span id="trustedSortMobile"
+              title="Mobile Number Order"
+              role="button"
+              tabindex="0"
+              style="display:none;align-items:center;flex-shrink:0;
+                     padding:3px 5px !important;
+                     font-size:11px !important;">
             1↕9
         </span>
 
     </div>
 
-</div>
-        <div id="trustedMembersMatchCount" style="text-align:center;color:#2A6EB0;margin-bottom:8px;">Matching Members: 0</div>
+    ${!isFamilyTrustedPage ? `
+        <div id="familyTrustedFilters"
+             class="trusted-status-filter-row"></div>
+    ` : ""}
         <div id="trustedMembersList" style="max-height:320px;overflow-y:auto;text-align:left;">No trusted members added.</div>
     </div>
     <div id="trustedSelectedMemberDetails" style="display:none;margin-top:12px;padding:12px;border:1px solid #2A6EB0;border-radius:8px;background:#F0F8FF;color:#2A6EB0;"></div>
@@ -2228,7 +2195,12 @@ async function loadTrustedMembers(){
         );
 
     if(!list) return;
+const familyStatusFilterRow =
+    document.getElementById("familyTrustedFilters");
 
+if (familyStatusFilterRow) {
+    familyStatusFilterRow.replaceChildren();
+}
     const selectedDetails = document.getElementById("trustedSelectedMemberDetails");
     if(selectedDetails){
         selectedDetails.style.display = "none";
@@ -2308,14 +2280,18 @@ const trustedMembersData = members.map(function(item) {
         ? {
             name: "",
             mobile: item,
-            email: ""
+            email: "",
+            isRegistered: false,
+            approvalStatus: ""
         }
         : {
             name: String(item.name || ""),
             mobile: String(item.mobile || ""),
             email: String(item.email || ""),
-            source: String(item.source || "")
-            
+            source: String(item.source || ""),
+            isRegistered: item.isRegistered === true,
+            approvalStatus: String(item.approvalStatus || "Pending").trim(),
+            identityChanged: item.identityChanged === true
         };
 });
 
@@ -2341,10 +2317,11 @@ let trustedSortMode = "name";
 let trustedLastSortMode = "name";
 let trustedNameAscending = true;
 let trustedMobileAscending = true;
+
 const trustedSortAZ = document.getElementById("trustedSortAZ");
 const trustedSortMobile = document.getElementById("trustedSortMobile");
-const showTrustedSorting =
-    trustedMembersData.length > 2;
+
+const showTrustedSorting = trustedMembersData.length > 2;
 
 if (trustedSortAZ) {
     trustedSortAZ.style.display =
@@ -2355,8 +2332,32 @@ if (trustedSortMobile) {
     trustedSortMobile.style.display =
         showTrustedSorting ? "inline-flex" : "none";
 }
+
 const matchCount =
     document.getElementById("trustedMembersMatchCount");
+
+if (!isFamilyTrustedPage && familyStatusFilterRow) {
+    createTrustedStatusFilterButtons(
+        familyStatusFilterRow,
+        familyTrustedStatusFilter,
+        status => {
+            if (!list.isConnected ||
+                sessionStorage.getItem("sessionToken") !== sessionToken) return;
+
+            familyTrustedStatusFilter = status;
+
+            const selectedDetails =
+                document.getElementById("trustedSelectedMemberDetails");
+
+            if (selectedDetails) {
+                selectedDetails.style.display = "none";
+                selectedDetails.replaceChildren();
+            }
+
+            renderTrustedSearchResults();
+        }
+    );
+}
 
 function getFilteredTrustedMembers(){
 
@@ -2368,13 +2369,15 @@ function getFilteredTrustedMembers(){
 
     const filtered = trustedMembersData.filter(function(member){
 
-        return (
+        const matchesSearch =
             member.name.toLowerCase().includes(query) ||
-            member.mobile.includes(query)
-        );
+            member.mobile.includes(query);
+
+        return matchesSearch &&
+            (isFamilyTrustedPage ||
+             matchesTrustedStatusFilter(member, familyTrustedStatusFilter));
 
     });
-
     filtered.sort(function(a, b){
 
         if(sortBy === "mobile"){
