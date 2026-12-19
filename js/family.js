@@ -1689,7 +1689,8 @@ if (!selecting) {
     };
 
     setBusy(true);
-
+nameInput.disabled = false;
+mobileInput.disabled = false;
     try {
 
         await loadMembers();
