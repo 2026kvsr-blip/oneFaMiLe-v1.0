@@ -52,9 +52,106 @@ if (!document.getElementById("trustedMembersFooterStyles")) {
             opacity: 0.5 !important;
             cursor: not-allowed !important;
         }
+        .trusted-status-filter-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    margin: 8px 0 !important;
+}
+
+.trusted-status-filter-row .trusted-status-filter-btn {
+    flex: 1 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    margin: 0 !important;
+    padding: 0 5px !important;
+    border: 1px solid #2A6EB0 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: #2A6EB0 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+}
+
+.trusted-status-filter-row .trusted-status-filter-btn[aria-pressed="true"] {
+    background: #2A6EB0 !important;
+    color: #FFFFFF !important;
+}
+
+.trusted-status-filter-row .trusted-status-filter-btn:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
     `;
 
     document.head.appendChild(footerStyle);
+}
+function matchesTrustedStatusFilter(member, filter) {
+    if (!member) return false;
+    if (filter === "All") return true;
+
+    if (member.isRegistered !== true) return false;
+    if (filter === "Registered") return true;
+
+    if (member.identityChanged === true) return false;
+
+    return String(
+        member.approvalStatus || "Pending"
+    ).trim() === filter;
+}
+
+function createTrustedStatusFilterButtons(
+    container,
+    currentFilter,
+    onChange
+) {
+    container.replaceChildren();
+
+    const buttons = [
+        "All",
+        "Registered",
+        "Approved",
+        "Rejected",
+        "Pending"
+    ].map(status => {
+
+        const btn = document.createElement("button");
+
+        btn.type = "button";
+        btn.className = "trusted-status-filter-btn";
+        btn.textContent = status;
+
+        btn.setAttribute(
+            "aria-pressed",
+            String(status === currentFilter)
+        );
+
+        btn.onclick = function() {
+
+            if (btn.disabled) return;
+
+            buttons.forEach(button =>
+                button.setAttribute(
+                    "aria-pressed",
+                    String(button === btn)
+                )
+            );
+
+            onChange(status);
+        };
+
+        container.appendChild(btn);
+        return btn;
+    });
+
+    return buttons;
 }
 function showTrustedMemberPopup(title, message, confirmMode = false, autoClose = 0){
     return new Promise(resolve => {
@@ -1079,7 +1176,20 @@ window.bindPrivateTrustedMembersPage = async function(
     let busy = false;
 
     const selected = new Set();
+let privateTrustedStatusFilter = "All";
 
+const privateStatusFilterButtons =
+    createTrustedStatusFilterButtons(
+        find("privateTrustedFilters"),
+        privateTrustedStatusFilter,
+        status => {
+            if (busy || !isCurrent()) return;
+
+            privateTrustedStatusFilter = status;
+            selected.clear();
+            renderMembers();
+        }
+    );
     function isCurrent() {
 
         if (
@@ -1217,6 +1327,7 @@ function getPrivateApprovalActions(status) {
             deleteBtn,
             closeBtn,
             sortBtn,
+            ...privateStatusFilterButtons,
             nameInput,
             mobileInput
         ].forEach(element => {
@@ -1357,25 +1468,28 @@ async function changePrivateApproval(member, action) {
             "Total Members: " + members.length;
 sortBtn.style.display =
     members.length > 2 ? "inline-block" : "none";
-        const sorted = [...members].sort((a, b) => {
+        const sorted = members.filter(member =>
+    matchesTrustedStatusFilter(member, privateTrustedStatusFilter)
+).sort((a, b) => {
 
-            const result = String(a.name || "")
-                .localeCompare(
-                    String(b.name || ""),
-                    undefined,
-                    { sensitivity: "base" }
-                );
+    const result = String(a.name || "")
+        .localeCompare(
+            String(b.name || ""),
+            undefined,
+            { sensitivity: "base" }
+        );
 
-            return ascending ? result : -result;
+    return ascending ? result : -result;
 
-        });
+});
 
-        if (!sorted.length) {
+if (!sorted.length) {
 
-            list.textContent =
-                "No Private Trusted Members";
+    list.textContent = members.length
+        ? "No matching members."
+        : "No Private Trusted Members";
 
-        }
+}
 
         sorted.forEach((member, index) => {
 
