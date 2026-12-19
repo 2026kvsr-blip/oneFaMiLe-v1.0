@@ -88,7 +88,75 @@ function showTrustedMemberPopup(title, message, confirmMode = false, autoClose =
 }
     });
 }
+function showTrustedApprovalProcessing(message) {
+    const overlay = document.createElement("div");
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:2147483647;
+        background:rgba(0,0,0,.45);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+        box-sizing:border-box;
+        touch-action:none;
+    `;
 
+    overlay.setAttribute("role", "alert");
+    overlay.setAttribute("aria-live", "assertive");
+    overlay.tabIndex = -1;
+
+    const box = document.createElement("div");
+    box.style.cssText = `
+        width:100%;
+        max-width:340px;
+        background:#FFFFFF;
+        color:#2A6EB0;
+        padding:22px;
+        border-radius:12px;
+        text-align:center;
+        font-weight:600;
+        box-sizing:border-box;
+        box-shadow:0 4px 18px rgba(0,0,0,.2);
+    `;
+    box.textContent = message + " Please wait.";
+    overlay.appendChild(box);
+
+    const blockedElements = Array.from(document.body.children)
+        .filter(element => !element.hasAttribute("inert"));
+
+    blockedElements.forEach(element => {
+        element.setAttribute("inert", "");
+    });
+
+    const blockKeyboard = event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    };
+
+    document.addEventListener("keydown", blockKeyboard, true);
+    overlay.addEventListener("click", event => {
+        event.stopPropagation();
+    });
+
+    document.body.appendChild(overlay);
+    overlay.focus({preventScroll:true});
+
+    let closed = false;
+
+    return function closeProcessing() {
+        if (closed) return;
+        closed = true;
+
+        document.removeEventListener("keydown", blockKeyboard, true);
+        overlay.remove();
+
+        blockedElements.forEach(element => {
+            element.removeAttribute("inert");
+        });
+    };
+}
 /* =====================================
    GENERATE UNIQUE FAMILY ID
    FORMAT:	
@@ -2612,22 +2680,39 @@ approvalActions.querySelectorAll("button")
         button.disabled = true;
     });
 
-btn.textContent = "Processing...";
+const processingMessage =
+    newStatus === "Approved"
+        ? (approvalStatus === "Pending"
+            ? "Approving..."
+            : "Re-approving...")
+        : newStatus === "Revoked"
+            ? "Revoking approval..."
+            : "Rejecting...";
+
+let closeProcessing = () => {};
+
+const isCurrentApprovalScreen = () =>
+    sessionStorage.getItem("sessionToken") === token &&
+    list.isConnected &&
+    document.getElementById("trustedMembersList") === list;
+
+btn.textContent = processingMessage;
 
 try {
+    closeProcessing =
+        showTrustedApprovalProcessing(processingMessage);
 
-    const response = await fetch(
-        API_URL,
-        {
-            method: "POST",
-            body: data
-        }
-    );
+    const response = await fetch(API_URL, {
+        method: "POST",
+        body: data
+    });
 
-    const approvalResult =
-        await response.json();
+    const approvalResult = await response.json();
+
+    if (!isCurrentApprovalScreen()) return;
 
     if (approvalResult.status !== "success") {
+        closeProcessing();
 
         await showTrustedMemberPopup(
             "Unable to Update",
@@ -2638,57 +2723,48 @@ try {
         return;
     }
 
-   if (sessionStorage.getItem("sessionToken") !== token) {
-    return;
-}
+    await loadTrustedMembers();
 
-await loadTrustedMembers();
+    if (!isCurrentApprovalScreen()) return;
 
-const dropdown =
-        document.getElementById(
-            "trustedSearchDropdown"
-        );
+    const dropdown =
+        document.getElementById("trustedSearchDropdown");
 
     if (dropdown) {
         dropdown.style.display = "block";
     }
+
+    closeProcessing();
 
     await showTrustedMemberPopup(
         "Success",
         "Trusted member approval status: " +
         approvalResult.approvalStatus
     );
-if (
-    list.isConnected &&
-    document.getElementById(
-        "trustedMembersList"
-    ) === list &&
-    sessionStorage.getItem("sessionToken") === token
-) {
 
-    const activeDropdown =
-        document.getElementById(
-            "trustedSearchDropdown"
-        );
+    if (isCurrentApprovalScreen()) {
+        const activeDropdown =
+            document.getElementById("trustedSearchDropdown");
 
-    if (activeDropdown) {
-        activeDropdown.style.display = "block";
+        if (activeDropdown) {
+            activeDropdown.style.display = "block";
+        }
     }
 
-}
 } catch (error) {
+    console.error("TRUSTED APPROVAL ERROR:", error);
 
-    console.error(
-        "TRUSTED APPROVAL ERROR:",
-        error
-    );
+    closeProcessing();
 
-    await showTrustedMemberPopup(
-        "Error",
-        "Unable to confirm the approval update. Please refresh and check the status."
-    );
+    if (isCurrentApprovalScreen()) {
+        await showTrustedMemberPopup(
+            "Error",
+            "Unable to confirm the approval update. Please refresh and check the status."
+        );
+    }
 
 } finally {
+    closeProcessing();
 
     btn.textContent = label;
 
@@ -2696,9 +2772,7 @@ if (
         .forEach(button => {
             button.disabled = false;
         });
-
-}
-   } finally {
+}   } finally {
 
     approvalButtons.forEach(button => {
         button.disabled = false;
