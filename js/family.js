@@ -1275,19 +1275,28 @@ function getPrivateApprovalActions(status) {
 
             ];
 
-        case "Rejected":
+       case "Revoked":
+    return [
+        {
+            label: "Re-Approve",
+            value: "ReApprove",
+            color: "#287a49"
+        },
+        {
+            label: "Reject",
+            value: "Reject",
+            color: "#d93025"
+        }
+    ];
 
-        case "Revoked":
-
-            return [
-
-                {
-                    label: "Re-Approve",
-                    value: "ReApprove",
-                    color: "#287a49"
-                }
-
-            ];
+case "Rejected":
+    return [
+        {
+            label: "Re-Approve",
+            value: "ReApprove",
+            color: "#287a49"
+        }
+    ];
 
         default:
 
@@ -3084,18 +3093,29 @@ try {
                 "#DC3545"
             );
 
-        } else if (
-            approvalStatus === "Rejected" ||
-            approvalStatus === "Revoked"
-        ) {
+       } else if (approvalStatus === "Revoked") {
 
-            createApprovalButton(
-                "Approve",
-                "Approved",
-                "#28A745"
-            );
+    createApprovalButton(
+        "Re-Approve",
+        "Approved",
+        "#28A745"
+    );
 
-        }
+    createApprovalButton(
+        "Reject",
+        "Rejected",
+        "#DC3545"
+    );
+
+} else if (approvalStatus === "Rejected") {
+
+    createApprovalButton(
+        "Re-Approve",
+        "Approved",
+        "#28A745"
+    );
+
+}
 
         memberDetails.appendChild(approvalActions);
 
