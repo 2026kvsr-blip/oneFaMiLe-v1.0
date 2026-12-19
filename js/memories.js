@@ -2028,7 +2028,8 @@ listPopup.append(
 
         count.textContent =
             'Total Members: ' + totalMembers;
-
+sortBtn.style.display =
+    totalMembers > 2 ? "inline-block" : "none";
         if (!groups.length) {
 
             list.textContent =
