@@ -32,7 +32,18 @@ if (!document.getElementById("trustedMembersFooterStyles")) {
             box-sizing: border-box !important;
             cursor: pointer;
         }
-
+#privateTrustedSort,
+#privateTrustedViewSort,
+#familyTrustedViewOverlay button:not(.memory-favourite-close-btn) {
+    background: transparent !important;
+    color: #2A6EB0 !important;
+    border: 1px solid #2A6EB0 !important;
+    border-radius: 5px !important;
+    padding: 5px 10px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+}
         #privateTrustedSelect:disabled,
         #privateTrustedDelete:disabled,
         #privateTrustedClose:disabled {
