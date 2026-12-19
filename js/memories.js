@@ -6597,19 +6597,63 @@ if (restoredPeriod) {
 const generateBtn =
     document.getElementById('memRptGenerate');
 
-setTimeout(() => {
+const filterPage =
+    generateBtn?.closest('.memory-report-page');
 
-    if (
-        generateBtn?.isConnected &&
-        sessionStorage.getItem('sessionToken')
-            === verificationSessionToken
-    ) {
+if (
+    !filterPage ||
+    !generateBtn.isConnected ||
+    sessionStorage.getItem('sessionToken') !==
+        verificationSessionToken
+) {
+    return;
+}
 
-        generateBtn.click();
+const loadingPage = document.createElement('div');
 
-    }
+loadingPage.className = 'memory-report-page';
 
-}, 0);          }
+loadingPage.innerHTML = `
+    <h2 class="page-title">Memories Reports</h2>
+    <div class="expense-panel">
+        <div class="memory-report-status"
+             role="status"
+             aria-live="polite"
+             style="margin:0;">
+            Loading Memories Reports... Please wait.
+        </div>
+    </div>
+`;
+
+filterPage.style.setProperty(
+    'display', 'none', 'important'
+);
+
+filterPage.after(loadingPage);
+
+generateBtn.onclick()
+    .catch(error => {
+
+        const status =
+            filterPage.querySelector('#memRptStatus');
+
+        if (status) {
+            status.textContent =
+                error.message || 'Unable to load Memories.';
+        }
+
+    })
+    .finally(() => {
+
+        loadingPage.remove();
+
+        if (filterPage.isConnected) {
+            filterPage.style.removeProperty('display');
+        }
+
+    });
+
+}
        );
 
 reportVerificationInput =
