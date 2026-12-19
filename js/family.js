@@ -1532,63 +1532,89 @@ if (!selecting) {
 
     };
 
-    addBtn.onclick = async function() {
+   addBtn.onclick = async function() {
+    if (busy || !isCurrent()) return;
 
-        if (busy || !isCurrent()) return;
+    const memberName = nameInput.value.trim();
+    const mobile = mobileInput.value.trim();
 
-        const memberName = nameInput.value.trim();
+    setBusy(true);
 
-        const mobile = mobileInput.value.trim();
+    let closeProcessing = () => {};
+    let added = false;
+
+    try {
+        showMessage("");
 
         if (!memberName) {
-
-            showMessage("Enter Member Name.", true);
-
+            await showTrustedMemberPopup(
+                "Invalid Name",
+                "Enter Member Name."
+            );
             return;
-
         }
 
         if (!/^[6-9][0-9]{9}$/.test(mobile)) {
-
-            showMessage(
-                "Enter a valid Mobile Number.",
-                true
+            await showTrustedMemberPopup(
+                "Invalid Mobile Number",
+                "Enter a valid Mobile Number."
             );
-
             return;
-
         }
 
-        setBusy(true);
+        closeProcessing =
+            showTrustedApprovalProcessing("Adding member...");
 
-        try {
+        await window.privateTrustedRequest(
+            "addPrivateTrustedMember",
+            { memberName, mobile }
+        );
 
-            await window.privateTrustedRequest(
-                "addPrivateTrustedMember",
-                { memberName, mobile }
-            );
+        added = true;
 
-            if (!isCurrent()) return;
+        if (!isCurrent()) return;
 
-            nameInput.value = "";
-            mobileInput.value = "";
+        nameInput.value = "";
+        mobileInput.value = "";
 
-            await loadMembers();
+        await loadMembers();
 
-            showMessage("Member added successfully.");
+        if (!isCurrent()) return;
 
-        } catch (error) {
+        closeProcessing();
 
-            showMessage(error.message, true);
+        await showTrustedMemberPopup(
+            "Success",
+            "Member added successfully.",
+            false,
+            2000
+        );
 
-        } finally {
+    } catch (error) {
+        if (!isCurrent()) return;
 
-            setBusy(false);
-
+        if (added) {
+            members = [];
+            selected.clear();
+            renderMembers();
+            list.textContent =
+                "Unable to refresh. Close and reopen.";
         }
 
-    };
+        closeProcessing();
 
+        await showTrustedMemberPopup(
+            added ? "Member Added" : "Unable to Add",
+            added
+                ? "Member added. Please close and reopen to refresh the list."
+                : (error.message || "Unable to confirm member addition.")
+        );
+
+    } finally {
+        closeProcessing();
+        setBusy(false);
+    }
+};
     sortBtn.onclick = function() {
 
         if (busy || !isCurrent()) return;
@@ -1611,77 +1637,93 @@ if (!selecting) {
 
     };
 
-    deleteBtn.onclick = async function() {
+ deleteBtn.onclick = async function() {
+    if (
+        busy ||
+        !isCurrent() ||
+        selected.size === 0
+    ) return;
 
-        if (
-            busy ||
-            !isCurrent() ||
-            selected.size === 0
-        ) return;
+    const selectedMobiles = Array.from(selected);
 
-        if (!confirm(
-            "Delete " + selected.size +
-            " selected member(s)?"
-        )) return;
+    setBusy(true);
 
-        setBusy(true);
+    let closeProcessing = () => {};
+    let deletedCount = 0;
 
-        let deletedCount = 0;
+    try {
+        const confirmed = await showTrustedMemberPopup(
+            "Confirm Delete",
+            "Delete " + selectedMobiles.length +
+                " selected member(s)?",
+            true
+        );
 
-        try {
+        if (!confirmed || !isCurrent()) return;
 
-            for (const mobile of selected) {
+        showMessage("");
 
-                if (!isCurrent()) return;
+        closeProcessing =
+            showTrustedApprovalProcessing("Deleting members...");
 
-                await window.privateTrustedRequest(
-                    "removePrivateTrustedMember",
-                    { mobile }
-                );
+        for (const mobile of selectedMobiles) {
+            if (!isCurrent()) return;
 
-                deletedCount++;
-
-            }
-
-            selecting = false;
-
-            await loadMembers();
-
-            showMessage(
-                deletedCount + " member(s) deleted."
+            await window.privateTrustedRequest(
+                "removePrivateTrustedMember",
+                { mobile }
             );
 
-        } catch (error) {
-
-            if (isCurrent()) {
-
-                try {
-
-                    await loadMembers();
-
-                } catch (reloadError) {
-
-                    list.textContent =
-                        "Unable to refresh. Close and reopen.";
-
-                }
-
-                showMessage(
-                    deletedCount + " deleted. " +
-                    error.message,
-                    true
-                );
-
-            }
-
-        } finally {
-
-            setBusy(false);
-
+            deletedCount++;
         }
 
-    };
+        if (!isCurrent()) return;
 
+        selecting = false;
+
+        await loadMembers();
+
+        if (!isCurrent()) return;
+
+        closeProcessing();
+
+        await showTrustedMemberPopup(
+            "Success",
+            deletedCount + " member(s) deleted successfully.",
+            false,
+            2000
+        );
+
+    } catch (error) {
+        if (!isCurrent()) return;
+
+        try {
+            await loadMembers();
+        } catch (reloadError) {
+            if (!isCurrent()) return;
+
+            members = [];
+            selected.clear();
+            renderMembers();
+            list.textContent =
+                "Unable to refresh. Close and reopen.";
+        }
+
+        if (!isCurrent()) return;
+
+        closeProcessing();
+
+        await showTrustedMemberPopup(
+            "Delete Status",
+            deletedCount + " member(s) confirmed deleted. " +
+                (error.message || "Please refresh and check the list.")
+        );
+
+    } finally {
+        closeProcessing();
+        setBusy(false);
+    }
+};
     closeBtn.onclick = function() {
 
         if (!busy) overlay.remove();
