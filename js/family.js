@@ -7,6 +7,42 @@ console.log(
    oneFaMiLe
    FAMILY MODULE
    ===================================== */
+if (!document.getElementById("trustedMembersFooterStyles")) {
+    const footerStyle = document.createElement("style");
+    footerStyle.id = "trustedMembersFooterStyles";
+
+    footerStyle.textContent = `
+        #privateTrustedSelect,
+        #privateTrustedDelete,
+        #privateTrustedClose,
+        #privateTrustedViewClose,
+        #closeTrustedMembersChoice,
+        #familyTrustedViewOverlay .memory-favourite-close-btn {
+            background: #2196F3 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 7px !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            max-height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            line-height: normal !important;
+            box-sizing: border-box !important;
+            cursor: pointer;
+        }
+
+        #privateTrustedSelect:disabled,
+        #privateTrustedDelete:disabled,
+        #privateTrustedClose:disabled {
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+        }
+    `;
+
+    document.head.appendChild(footerStyle);
+}
 function showTrustedMemberPopup(title, message, confirmMode = false, autoClose = 0){
     return new Promise(resolve => {
 
