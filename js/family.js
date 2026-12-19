@@ -896,25 +896,42 @@ if (existingOverlay) {
             Private Trusted Members
         </h3>
 
-        <label>Member Name</label>
+       <div class="common-form-group">
 
-        <input id="privateTrustedName"
-               type="text"
-               maxlength="100"
-               placeholder="Enter Member Name"
-               style="width:100%;padding:10px;
-               box-sizing:border-box;margin:5px 0 10px;">
+    <label class="common-form-label"
+           for="privateTrustedName">
+        Member Name
+    </label>
 
-        <label>Mobile Number</label>
+    <span class="common-form-colon">:</span>
 
-        <input id="privateTrustedMobile"
-               type="tel"
-               inputmode="numeric"
-               maxlength="10"
-               placeholder="Enter Mobile Number"
-               style="width:100%;padding:10px;
-               box-sizing:border-box;margin:5px 0 10px;">
+    <input id="privateTrustedName"
+           type="text"
+           class="common-form-input"
+           maxlength="100"
+           placeholder="Enter Member Name"
+           autocomplete="off">
 
+</div>
+
+<div class="common-form-group">
+
+    <label class="common-form-label"
+           for="privateTrustedMobile">
+        Mobile Number
+    </label>
+
+    <span class="common-form-colon">:</span>
+
+    <input id="privateTrustedMobile"
+           type="tel"
+           class="common-form-input"
+           inputmode="numeric"
+           maxlength="10"
+           placeholder="Enter Mobile Number"
+           autocomplete="tel">
+
+</div>
         <button id="privateTrustedAdd"
                 type="button"
                 style="width:100%;padding:10px;
