@@ -18270,7 +18270,19 @@ memberBackBtn.onclick =
    ================================= */
 
 saveMemberBtn.onclick = async function(){
+const memberSaveSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
 
+if (!memberSaveSessionToken) {
+
+    showMessage(
+        "Please login again.",
+        "warning",
+        3000
+    );
+
+    return;
+}
     /* ================================
        CURRENT FAMILY
        ================================ */
