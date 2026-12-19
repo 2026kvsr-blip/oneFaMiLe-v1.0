@@ -19079,14 +19079,35 @@ saveMemberBtn.textContent =
         currentFamily.familyName || ""
     );
 
-    if(publicFamilyAddTarget){
-        params.append("publicFamilyAdd", "Yes");
-        params.append("sessionToken", sessionStorage.getItem("sessionToken") || "");
-    }
-    if(publicFamilyEditTarget){
-        params.append("publicFamilyEdit", "Yes");
-        params.append("sessionToken", sessionStorage.getItem("sessionToken") || "");
-    }
+   if (!saveMemberBtn.isConnected) return;
+
+if (
+    sessionStorage.getItem("sessionToken") !==
+        memberSaveSessionToken
+) {
+    saveMemberBtn.disabled = false;
+
+    saveMemberBtn.textContent =
+        editMember ? "Update" : "Save";
+
+    showMessage(
+        "Login session changed. Please login again.",
+        "warning",
+        3000
+    );
+
+    return;
+}
+
+params.set("sessionToken", memberSaveSessionToken);
+
+if (publicFamilyAddTarget) {
+    params.append("publicFamilyAdd", "Yes");
+}
+
+if (publicFamilyEditTarget) {
+    params.append("publicFamilyEdit", "Yes");
+}
 
 
     params.append(
