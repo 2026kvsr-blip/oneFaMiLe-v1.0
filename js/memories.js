@@ -7424,8 +7424,7 @@ if (
 
 if (requiresSensitiveAccess) {
 
-    const verified =
-        window.memoryReportVerifiedAccess;
+   const verified = verifiedAccess;
 
     if (
         !verified ||
@@ -7527,16 +7526,13 @@ const mediaSessionMonitor = setInterval(() => {
 (
     requiresSensitiveAccess &&
     (
-        !window.memoryReportVerifiedAccess ||
-        window.memoryReportVerifiedAccess.sessionToken
-            !== token ||
-        window.memoryReportVerifiedAccess.mode
-            !== accessMode ||
-        window.memoryReportVerifiedAccess.token
-            !== sensitiveAccessToken ||
-        Number(
-            window.memoryReportVerifiedAccess.expiresAt || 0
-        ) <= Date.now()
+        !verifiedAccess ||
+verifiedAccess.sessionToken !== token ||
+verifiedAccess.mode !== accessMode ||
+verifiedAccess.token !== sensitiveAccessToken ||
+Number(
+    verifiedAccess.expiresAt || 0
+) <= Date.now()
     )
 )
     ) {
@@ -7833,8 +7829,7 @@ sessionStorage.getItem('sessionToken') === token
 
     if (requiresSensitiveAccess) {
 
-        const verified =
-            window.memoryReportVerifiedAccess;
+       const verified = verifiedAccess;
 
         if (
             !verified ||
@@ -7969,8 +7964,7 @@ const exportMemoryReport = async format => {
 
 if (requiresSensitiveAccess) {
 
-    const verified =
-        window.memoryReportVerifiedAccess;
+    const verified = verifiedAccess;
 
     if (
         !verified ||
@@ -8446,8 +8440,12 @@ await verifyCurrentExportAccess();
         sessionStorage.getItem('sessionToken') === token
     ) {
 
-        alert(error.message || 'Download failed.');
+memoryStyleOnce();
 
+showMemoryMessage(
+    'Download',
+    esc(error.message || 'Download failed.')
+);
     }
 
 } finally {
