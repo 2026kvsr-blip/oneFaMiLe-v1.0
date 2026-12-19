@@ -32,6 +32,8 @@ if (!document.getElementById("trustedMembersFooterStyles")) {
             box-sizing: border-box !important;
             cursor: pointer;
         }
+        #trustedSortAZ,
+#trustedSortMobile,
 #privateTrustedSort,
 #privateTrustedViewSort,
 #familyTrustedViewOverlay button:not(.memory-favourite-close-btn) {
@@ -1997,8 +1999,8 @@ border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><di
             role="button"
             tabindex="0"
             style="
-                display:inline-flex;
-                position:static;
+display:none;
+position:static;
                 align-items:center;
                 cursor:pointer;
                 color:#2A6EB0;
@@ -2015,8 +2017,8 @@ border:1px solid #B8C9D6;border-radius:8px;padding:10px;background:#FFFFFF;"><di
             role="button"
             tabindex="0"
             style="
-                display:inline-flex;
-                position:static;
+display:none;
+position:static;
                 align-items:center;
                 cursor:pointer;
                 color:#2A6EB0;
@@ -2227,7 +2229,18 @@ let trustedNameAscending = true;
 let trustedMobileAscending = true;
 const trustedSortAZ = document.getElementById("trustedSortAZ");
 const trustedSortMobile = document.getElementById("trustedSortMobile");
+const showTrustedSorting =
+    trustedMembersData.length > 2;
 
+if (trustedSortAZ) {
+    trustedSortAZ.style.display =
+        showTrustedSorting ? "inline-flex" : "none";
+}
+
+if (trustedSortMobile) {
+    trustedSortMobile.style.display =
+        showTrustedSorting ? "inline-flex" : "none";
+}
 const matchCount =
     document.getElementById("trustedMembersMatchCount");
 
