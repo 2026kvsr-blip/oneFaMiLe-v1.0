@@ -949,27 +949,32 @@ if (existingOverlay) {
             Loading...
         </div>
 
-        <div style="display:flex;gap:8px;">
+       <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;">
 
-            <button id="privateTrustedSelect"
-                    type="button"
-                    style="flex:1;padding:8px;">
-                Select
-            </button>
+    <button id="privateTrustedSelect"
+            type="button"
+            class="back-btn"
+            style="flex:1;min-width:0;margin:0;white-space:nowrap;">
+        Select
+    </button>
 
-            <button id="privateTrustedDelete"
-                    type="button"
-                    style="flex:1;padding:8px;color:#d93025;">
-                Delete
-            </button>
+    <button id="privateTrustedDelete"
+            type="button"
+            class="back-btn"
+            style="flex:1;min-width:0;margin:0;white-space:nowrap;
+                   border:2px solid #d93025;
+                   color:#d93025;background:transparent;">
+        Delete
+    </button>
 
-            <button id="privateTrustedClose"
-                    type="button"
-                    style="flex:1;padding:8px;">
-                Close
-            </button>
+    <button id="privateTrustedClose"
+            type="button"
+            class="back-btn"
+            style="flex:1;min-width:0;margin:0;white-space:nowrap;">
+        Close
+    </button>
 
-        </div>
+</div>
     `;
 
     overlay.appendChild(popup);
