@@ -18,8 +18,8 @@ function showTrustedMemberPopup(title, message, confirmMode = false, autoClose =
             display:flex;
             align-items:center;
             justify-content:center;
-            z-index:999999;
-            padding:15px;
+z-index:2147483646;
+padding:15px;
         `;
 
         
@@ -1164,55 +1164,63 @@ function getPrivateApprovalActions(status) {
     });
 
     }
-async function changePrivateApproval(
-    member,
-    action
-) {
+async function changePrivateApproval(member, action) {
+    if (
+        busy ||
+        selecting ||
+        !isCurrent() ||
+        !member ||
+        !action
+    ) return;
 
-   if (
-    busy ||
-    selecting ||
-    !isCurrent() ||
-    !member ||
-    !action
-) return;
-
-const allowedActions =
-    getPrivateMemberAllowedActions(member);
+    const allowedActions =
+        getPrivateMemberAllowedActions(member);
 
     if (!allowedActions.some(
         item => item.value === action.value
     )) return;
 
-    if (!confirm(
-        action.label + " " + member.name + "?"
-    )) return;
-
     setBusy(true);
 
-    showMessage("Updating approval status...");
-
+    let closeProcessing = () => {};
     let updated = false;
 
     try {
-
-        await window.privateTrustedRequest(
-
-            "updatePrivateTrustedMemberApproval",
-
-            {
-
-                mobile: member.mobile,
-
-memberUserId:
-    action.value === "Revoke"
-        ? member.storedUserId
-        : member.userId,
-                approvalAction: action.value
-
-            }
-
+        const confirmed = await showTrustedMemberPopup(
+            "Confirm " + action.label,
+            "Are you sure you want to " +
+            action.label.toLowerCase() + " for " +
+            (member.name || member.mobile) + "?",
+            true
         );
+
+        if (!confirmed || !isCurrent()) return;
+
+        const processingMessages = {
+            Approve: "Approving...",
+            Reject: "Rejecting...",
+            ReApprove: "Re-approving...",
+            Revoke: "Revoking approval..."
+        };
+
+        showMessage("");
+
+        closeProcessing = showTrustedApprovalProcessing(
+            processingMessages[action.value] || "Processing..."
+        );
+
+        const approvalResult =
+            await window.privateTrustedRequest(
+                "updatePrivateTrustedMemberApproval",
+                {
+                    mobile: member.mobile,
+                    memberUserId:
+                        action.value === "Revoke"
+                            ? member.storedUserId
+                            : member.userId,
+                    approvalAction: action.value
+                }
+            );
 
         updated = true;
 
@@ -1220,8 +1228,18 @@ memberUserId:
 
         await loadMembers();
 
-        showMessage(
-            "Approval status updated successfully."
+        if (!isCurrent()) return;
+
+        closeProcessing();
+
+        await showTrustedMemberPopup(
+            "Success",
+            approvalResult.approvalStatus
+                ? "Trusted member approval status: " +
+                    approvalResult.approvalStatus
+                : "Approval status updated successfully.",
+            false,
+            2000
         );
 
     } catch (error) {
@@ -1229,40 +1247,33 @@ memberUserId:
         if (!isCurrent()) return;
 
         try {
-
             await loadMembers();
-
         } catch (reloadError) {
+            if (!isCurrent()) return;
 
             members = [];
-
             selected.clear();
-
             renderMembers();
 
             list.textContent =
                 "Unable to refresh. Close and reopen.";
-
         }
 
-        showMessage(
+        if (!isCurrent()) return;
 
+        closeProcessing();
+
+        await showTrustedMemberPopup(
+            updated ? "Approval Updated" : "Unable to Update",
             updated
-
                 ? "Approval updated. Please refresh the list."
-
-                : error.message,
-
-            true
-
+                : (error.message || "Unable to confirm the approval update.")
         );
 
     } finally {
-
+        closeProcessing();
         setBusy(false);
-
     }
-
 }
     function renderMembers() {
 
