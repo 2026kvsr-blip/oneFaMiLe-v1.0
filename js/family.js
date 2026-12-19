@@ -473,7 +473,8 @@ window.bindPrivateTrustedMembersView = async function(
 
         count.textContent =
             "Total Members: " + members.length;
-
+sortBtn.style.display =
+    members.length > 2 ? "inline-block" : "none";
         const sorted = [...members].sort((a, b) => {
 
             const result =
@@ -533,7 +534,7 @@ window.bindPrivateTrustedMembersView = async function(
     }
 
     sortBtn.disabled = true;
-
+sortBtn.style.display = "none";
     sortBtn.onclick = function() {
 
         if (!isCurrent()) return;
@@ -1352,7 +1353,8 @@ async function changePrivateApproval(member, action) {
 
         count.textContent =
             "Total Members: " + members.length;
-
+sortBtn.style.display =
+    members.length > 2 ? "inline-block" : "none";
         const sorted = [...members].sort((a, b) => {
 
             const result = String(a.name || "")
@@ -1780,6 +1782,7 @@ if (!selecting) {
     setBusy(true);
 nameInput.disabled = false;
 mobileInput.disabled = false;
+    sortBtn.style.display = "none";
     try {
 
         await loadMembers();
