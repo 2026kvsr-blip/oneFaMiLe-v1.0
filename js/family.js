@@ -102,9 +102,16 @@ function matchesTrustedStatusFilter(member, filter) {
 
     if (member.identityChanged === true) return false;
 
-    return String(
-        member.approvalStatus || "Pending"
-    ).trim() === filter;
+    const approvalStatus = String(
+    member.approvalStatus || "Pending"
+).trim();
+
+if (filter === "Pending") {
+    return approvalStatus === "Pending" ||
+           approvalStatus === "Revoked";
+}
+
+return approvalStatus === filter;
 }
 
 function createTrustedStatusFilterButtons(
