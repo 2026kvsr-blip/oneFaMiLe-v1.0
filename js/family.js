@@ -13605,8 +13605,8 @@ function bindAddMemberButton(){
         placeholder="Enter Mobile Number"
         maxlength="10"
     inputmode="numeric"
-    pattern="[0-9]{10}"
-        autocomplete="tel">
+pattern="[6-9][0-9]{9}"
+autocomplete="tel">
 
 </div>
 
@@ -18648,6 +18648,36 @@ const gender =
 
         return;
     }
+        const mobileCheckField =
+    document.getElementById("memberMobileNumber");
+
+const mobileCheckValue =
+    String(mobileCheckField?.value || "").trim();
+
+const mobileCheckLifeStatus =
+    String(
+        document.getElementById("memberLifeStatus")?.value || ""
+    )
+    .trim()
+    .toLowerCase();
+
+if (
+    mobileCheckLifeStatus !== "deceased" &&
+    mobileCheckField &&
+    !mobileCheckField.disabled &&
+    mobileCheckValue &&
+    !/^[6-9][0-9]{9}$/.test(mobileCheckValue)
+) {
+
+    showMessage(
+        "Please enter a valid 10-digit Mobile Number starting with 6, 7, 8 or 9.",
+        "warning",
+        3000
+    );
+
+    return;
+
+}
 /* ================================
    FUTURE DOB VALIDATION
    ================================ */
