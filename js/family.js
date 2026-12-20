@@ -19255,9 +19255,14 @@ params.append(
 
 params.append(
     "mobileNumber",
-    document.getElementById(
-        "memberMobileNumber"
-    )?.value || ""
+    String(params.get("lifeStatus") || "")
+        .trim().toLowerCase() === "deceased"
+        ? ""
+        : (
+            document.getElementById(
+                "memberMobileNumber"
+            )?.value || ""
+        )
 );
 
 params.append(
@@ -19384,7 +19389,19 @@ showMessage(
         /* ================================
            SUCCESS
            ================================ */
+if (
+    String(params.get("lifeStatus") || "")
+        .trim().toLowerCase() === "deceased"
+) {
 
+    const mobileField =
+        document.getElementById("memberMobileNumber");
+
+    if (mobileField) {
+        mobileField.value = "";
+    }
+
+}
         showMessage(
     editMember
         ? "Member updated successfully."
