@@ -22497,6 +22497,37 @@ const familyName = rawFamilyName
    showPage(
     `<div class="family-tree-view-page">
         <div style="margin-top:-20px;">
+        <style>
+
+@media (min-width: 900px) and (orientation: landscape)
+    and (hover: hover) and (pointer: fine) {
+
+    html:has(#homeContent .family-tree-view-page),
+
+    body:has(#homeContent .family-tree-view-page),
+
+    body :has(#homeContent .family-tree-view-page),
+
+    #homeContent:has(.family-tree-view-page),
+
+    .family-tree-view-page,
+
+    .family-tree-view-page .family-tree-page,
+
+    .family-tree-view-page #familyTreeDiagram,
+
+    .family-tree-view-page .family-tree-scroll {
+
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+
+    }
+
+}
+
+</style>
     `
     + pageTitle(
         familyName ? familyName + " - Family Tree" : "Family Tree",
