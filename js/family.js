@@ -19965,7 +19965,34 @@ if(
         field.replaceWith(
             text
         );
+if (id === "memberPartner") {
 
+    const searchWrap =
+        document.getElementById("memberPartnerSearchWrap");
+
+    const partnerGroup =
+        document.getElementById("memberPartnerGroup");
+
+    if (searchWrap && partnerGroup) {
+
+        searchWrap.style.display = "none";
+
+        const colon =
+            partnerGroup.querySelector(".common-form-colon");
+
+        if (colon) {
+
+            colon.insertAdjacentElement("afterend", text);
+
+        } else {
+
+            partnerGroup.appendChild(text);
+
+        }
+
+    }
+
+}
     }
 );
 
