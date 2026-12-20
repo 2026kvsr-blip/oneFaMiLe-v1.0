@@ -4734,8 +4734,8 @@ async function loadPublicFamilyMembers(
        another login cannot reuse this data. */
     const memberCacheKey = "oneFaMiLe_publicMembers_" +
         String(sessionToken).slice(-12) + "_" +
-        String(viewingFamily.familyId || "") + "_" + purpose;
-    try {
+String(viewingFamily.familyId || "") + "_" + purpose + "_" +
+String(viewingFamily.showPersonalDetails || "No");    try {
         const cached = JSON.parse(sessionStorage.getItem(memberCacheKey) || "null");
         if (cached && Array.isArray(cached.members) &&
             Date.now() - Number(cached.savedAt || 0) < 45000) {
@@ -5398,8 +5398,10 @@ if(actionName === "Tree View"){
             const target = {
                 familyId: String(viewingFamily.familyId || "").trim(),
                 familyName: String(viewingFamily.familyName || publicFamilyName || "").trim(),
-                allowEdit: String(viewingFamily.allowEdit || "No").trim()
-            };
+allowEdit: String(viewingFamily.allowEdit || "No").trim(),
+showPersonalDetails: String(
+    viewingFamily.showPersonalDetails || "No"
+).trim()            };
             if(!/\sFamily$/i.test(target.familyName)) target.familyName += " Family";
 
             // Preserve the user's own family/member cache before temporarily using this public family.
@@ -14146,7 +14148,13 @@ const editMember =
         ) || "null"
     );
 
-
+const isRestrictedPersonalEdit = Boolean(
+    editMember &&
+    publicEditTargetForTitle &&
+    String(
+        publicEditTargetForTitle.showPersonalDetails || "No"
+    ).trim().toLowerCase() !== "yes"
+);
 if(editMember){
 
     console.log(
@@ -14847,9 +14855,9 @@ function updateMemberFormState(){
         memberGender &&
         memberGender.value !== "";
 
-    const dobReady =
-        memberDob &&
-        memberDob.value !== "";
+   const dobReady =
+    isRestrictedPersonalEdit ||
+    (memberDob && memberDob.value !== "");
 
     const basicDetailsReady =
         nameReady &&
@@ -14908,7 +14916,71 @@ function updateMemberFormState(){
 
         }
     );
+if(isRestrictedPersonalEdit){
 
+    const bloodGroup =
+        document.getElementById("memberBloodGroup");
+
+    if(bloodGroup){
+        bloodGroup.disabled = true;
+    }
+
+    const disabledStyle = bloodGroup
+        ? window.getComputedStyle(bloodGroup)
+        : null;
+
+    const privateFields = [
+        "memberBloodGroup",
+        "memberMobileNumber",
+        "memberNativePlace",
+        "memberOccupation",
+        "memberQualification",
+        "memberMarriageDate",
+        "memberDob",
+        "memberCurrentPlace",
+        "memberDeceasedDate",
+        "memberAboutMe"
+    ];
+
+    privateFields.forEach(function(id){
+
+        const field =
+            document.getElementById(id);
+
+        if(!field) return;
+
+        field.disabled = true;
+
+        if(disabledStyle && field !== bloodGroup){
+
+            field.style.setProperty(
+                "background-color",
+                disabledStyle.backgroundColor,
+                "important"
+            );
+
+            field.style.setProperty(
+                "opacity",
+                disabledStyle.opacity,
+                "important"
+            );
+
+        }
+
+    });
+
+    if(memberDob)
+        memberDob.required = false;
+
+    if(memberPhoto)
+        memberPhoto.disabled = true;
+
+    if(occupationList)
+        occupationList.style.display = "none";
+
+    if(qualificationList)
+        qualificationList.style.display = "none";
+}
     /* =================================
    MOTHER SEARCH ENABLE / DISABLE
    ================================= */
@@ -14999,8 +15071,7 @@ if(fatherSearchInput){
     if(photoBtn){
 
         photoBtn.disabled =
-            !basicDetailsReady;
-
+!basicDetailsReady || isRestrictedPersonalEdit;
     }
 
    /* ================================
@@ -15091,8 +15162,7 @@ if(lifeStatusField){
                 if(deceasedDateField){
 
                     deceasedDateField.disabled =
-                        false;
-
+isRestrictedPersonalEdit;
                 }
 
 
@@ -18638,8 +18708,7 @@ const gender =
     }
 
 
-    if(!dob){
-
+if(!isRestrictedPersonalEdit && !dob){
         showMessage(
             "Please select Date of Birth.",
             "warning",
