@@ -3783,7 +3783,85 @@ if(familySettingsBtn){
 
     familySettingsBtn.style.display =
         canViewFamilySettings ? "" : "none";
+if(!canViewFamilySettings && settingsUserId){
 
+    const requestToken =
+        sessionStorage.getItem("sessionToken") || "";
+
+    if(requestToken){
+
+        familySettingsBtn.style.display = "";
+        familySettingsBtn.disabled = true;
+        familySettingsBtn.textContent = "Checking Family...";
+
+        const params = new URLSearchParams({
+            action: "getUserFamilyTree",
+            sessionToken: requestToken
+        });
+
+        const isCurrentPage = () =>
+            sessionStorage.getItem("sessionToken") === requestToken &&
+            document.getElementById("familySettingsBtn") === familySettingsBtn &&
+            familySettingsBtn.isConnected;
+
+        fetch(API_URL, {
+            method: "POST",
+            body: params
+        })
+        .then(response => response.json())
+        .then(result => {
+
+            if(!isCurrentPage()) return;
+
+            if(
+                result.status !== "success" ||
+                !String(result.familyId || "").trim() ||
+                String(result.ownerUserId || "").trim() !== settingsUserId
+            ){
+                familySettingsBtn.style.display = "none";
+                return;
+            }
+
+            const cachedFamily = JSON.parse(
+                localStorage.getItem("currentFamily") || "null"
+            );
+
+            if(
+                cachedFamily?.familyId &&
+                String(cachedFamily.familyId) !== String(result.familyId)
+            ){
+                familySettingsBtn.style.display = "none";
+                return;
+            }
+
+            localStorage.setItem("currentFamily", JSON.stringify({
+                ...(cachedFamily || {}),
+                familyId: result.familyId,
+                familyName: result.familyName || "",
+                ownerUserId: settingsUserId,
+                userId: settingsUserId,
+                loginId: result.loginUserName || settingsUser.loginUserName || "",
+                userMail: result.email || settingsUser.email || "",
+                mobile: result.mobile || settingsUser.mobile || ""
+            }));
+
+            familySettingsBtn.textContent = "⚙ Family Settings";
+            familySettingsBtn.disabled = false;
+
+        })
+        .catch(error => {
+
+            console.error("Family owner check failed:", error);
+
+            if(isCurrentPage()){
+                familySettingsBtn.style.display = "none";
+            }
+
+        });
+
+    }
+
+}
         familySettingsBtn.onclick = function(){
 
             const currentFamily =
