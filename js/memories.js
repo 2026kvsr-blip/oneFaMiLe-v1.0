@@ -7812,7 +7812,98 @@ sessionStorage.getItem('sessionToken') === token
 }
         const downloadBtn=document.getElementById('memoryDownloadBtn');
         const downloadMenu=document.getElementById('memoryDownloadMenu');
-        const reportOutput=document.getElementById('memoryReportOutput');
+         const reportOutput=document.getElementById('memoryReportOutput');
+         function isDownloadSensitiveAccessExpired() {
+
+    return requiresSensitiveAccess && (
+
+        !verifiedAccess ||
+
+        verifiedAccess.sessionToken !== token ||
+
+        verifiedAccess.mode !== accessMode ||
+
+        !sensitiveAccessToken ||
+
+        verifiedAccess.token !== sensitiveAccessToken ||
+
+        !(Number(verifiedAccess.expiresAt) > Date.now())
+
+    );
+}
+
+
+function reopenSensitiveReportForDownload() {
+
+    if (
+        !requiresSensitiveAccess ||
+        !reportOutput?.isConnected ||
+        sessionStorage.getItem('sessionToken') !== token
+    ) return;
+
+    closeReportMedia();
+
+    window.memoryReportVerifiedAccess = null;
+
+    sensitiveAccessToken = '';
+
+    memoryReportsFilterPageNew(
+        backFunction,
+        customSearch,
+        accessMode
+    );
+
+    const restoredType =
+        document.getElementById('memRptType');
+
+    if (
+        restoredType &&
+        savedMediaReportFields.memRptType
+    ) {
+
+        restoredType.value =
+            savedMediaReportFields.memRptType;
+
+        restoredType.dispatchEvent(
+            new Event('change')
+        );
+
+    }
+
+    Object.entries(savedMediaReportFields)
+        .forEach(([id, value]) => {
+
+            const el = document.getElementById(id);
+
+            if (!el) return;
+
+            if (el.type === 'checkbox') {
+                el.checked = value;
+            } else {
+                el.value = value;
+            }
+
+        });
+
+    document.getElementById('memRptVisibleTo')
+        ?.dispatchEvent(new Event('change'));
+
+    document.getElementById('memRptPeriod')
+        ?.dispatchEvent(new Event('change'));
+
+    const generateBtn =
+        document.getElementById('memRptGenerate');
+
+    if (
+        generateBtn?.isConnected &&
+        sessionStorage.getItem('sessionToken') === token
+    ) {
+
+        generateBtn.click();
+
+    }
+
+}
          function assertExportSession() {
 
     if (
@@ -7892,7 +7983,19 @@ async function verifyCurrentExportAccess() {
     }
 
     assertExportSession();
+if (
+    requiresSensitiveAccess &&
+    result.code === 'SENSITIVE_REVERIFY_REQUIRED'
+) {
 
+    const error = new Error(
+        'Sensitive access expired.'
+    );
+
+    error.code = 'SENSITIVE_REVERIFY_REQUIRED';
+
+    throw error;
+}
     if (
         result.status !== 'success' ||
         !Array.isArray(result.myMemories) ||
@@ -8440,12 +8543,26 @@ await verifyCurrentExportAccess();
         sessionStorage.getItem('sessionToken') === token
     ) {
 
-memoryStyleOnce();
+if (
+    requiresSensitiveAccess &&
+    (
+        isDownloadSensitiveAccessExpired() ||
+        error.code === 'SENSITIVE_REVERIFY_REQUIRED'
+    )
+) {
 
-showMemoryMessage(
-    'Download',
-    esc(error.message || 'Download failed.')
-);
+    reopenSensitiveReportForDownload();
+
+} else {
+
+    memoryStyleOnce();
+
+    showMemoryMessage(
+        'Download',
+        esc(error.message || 'Download failed.')
+    );
+
+}
     }
 
 } finally {
@@ -8460,14 +8577,23 @@ if (downloadBtn && downloadMenu) {
 
     downloadBtn.onclick = event => {
 
-        event.stopPropagation();
+    event.stopPropagation();
 
-        downloadMenu.style.display =
-            downloadMenu.style.display === 'none'
-                ? 'flex'
-                : 'none';
+    if (isDownloadSensitiveAccessExpired()) {
 
-    };
+        downloadMenu.style.display = 'none';
+
+        reopenSensitiveReportForDownload();
+
+        return;
+    }
+
+    downloadMenu.style.display =
+        downloadMenu.style.display === 'none'
+            ? 'flex'
+            : 'none';
+
+};
 
     downloadMenu.querySelectorAll('[data-export]')
         .forEach(btn => {
