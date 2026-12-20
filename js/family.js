@@ -3967,7 +3967,18 @@ if(
         border-bottom: 1px solid #2A6EB0;
     }
 </style>
+<div id="familySettingsLoading"
+     role="status"
+     style="text-align:center;
+            padding:18px 0;
+            color:#2A6EB0;">
 
+    Loading Family Settings...
+
+</div>
+
+<div id="familySettingsFields"
+     style="display:none;">
 
 <!-- FAMILY VISIBILITY -->
 
@@ -4135,7 +4146,7 @@ Trusted Members List
     </select>
 </div>
 
-
+</div> <!-- familySettingsFields -->
 <div style="
     display:flex;
     align-items:center;
@@ -4146,8 +4157,9 @@ Trusted Members List
 ">
 
     <button
-    id="saveFamilySettingsBtn"
-    class="back-btn"
+   id="saveFamilySettingsBtn"
+disabled
+class="back-btn"
     style="
         flex:1;
         min-width:0;
@@ -4354,15 +4366,38 @@ if(familySettingsPageOpen){
 }finally{
 
     if(
-        settingsLoaded &&
-        sessionStorage.getItem("sessionToken") === sessionToken &&
-        saveBtn.isConnected &&
-        document.getElementById("saveFamilySettingsBtn") === saveBtn
-    ){
+    sessionStorage.getItem("sessionToken") === sessionToken &&
+    saveBtn.isConnected &&
+    document.getElementById("saveFamilySettingsBtn") === saveBtn
+){
+
+    const fields =
+        document.getElementById("familySettingsFields");
+
+    const loading =
+        document.getElementById("familySettingsLoading");
+
+    if(settingsLoaded){
+
+        if(fields)
+            fields.style.display = "";
+
+        if(loading)
+            loading.style.display = "none";
 
         saveBtn.disabled = false;
 
+    }else{
+
+        if(loading)
+            loading.textContent =
+                "Unable to load Family Settings.";
+
+        saveBtn.disabled = true;
+
     }
+
+}
 
 }
 
