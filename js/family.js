@@ -14929,9 +14929,10 @@ if(isRestrictedPersonalEdit){
         ? window.getComputedStyle(bloodGroup)
         : null;
 
-    const privateFields = [
-        "memberBloodGroup",
-        "memberMobileNumber",
+   const privateFields = [
+    "memberLifeStatus",
+    "memberBloodGroup",
+    "memberMobileNumber",
         "memberNativePlace",
         "memberOccupation",
         "memberQualification",
