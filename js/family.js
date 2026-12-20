@@ -5053,7 +5053,7 @@ container.textContent =
 
             return;
         }
-
+let openingFamily = false;
         families.forEach(function(family){
 
             const card =
@@ -5100,77 +5100,157 @@ container.textContent =
             card.style.cursor = "pointer";
             card.style.transition = "background-color 120ms ease, color 120ms ease";
 
-            card.onclick = async function(){
-                card.style.background = "#2A6EB0";
-                card.style.borderColor = "#2A6EB0";
-                name.style.color = "#FFFFFF";
-                id.style.color = "#FFFFFF";
+           card.onclick = async function(){
 
-                const sessionToken =
-                    sessionStorage.getItem(
-                        "sessionToken"
-                    );
+    if(openingFamily) return;
 
-                if(!sessionToken){
+    const sessionToken =
+        sessionStorage.getItem("sessionToken");
 
-                    alert(
-                        "Login session missing. Please login again."
-                    );
+    if(!sessionToken){
 
-                    return;
-                }
+        alert("Login session missing. Please login again.");
+        return;
 
-                const publicDetailCacheKey =
-                    "oneFaMiLe_publicDetail_" + String(sessionToken).slice(-12) + "_" + String(family.familyId || "");
-                let result = null;
-                try {
-                    const cached = JSON.parse(sessionStorage.getItem(publicDetailCacheKey) || "null");
-                    if (cached && cached.family && Date.now() - Number(cached.savedAt || 0) < 45000) {
-                        result = { status: "success", family: cached.family };
-                    }
-                } catch (cacheReadError) {
-                    console.warn("Public family detail cache read skipped:", cacheReadError);
-                }
+    }
 
-                card.style.pointerEvents = "none";
+    const originalFamilyName = name.textContent;
+
+    const displayFamilyName = String(
+        family.familyName || "Unnamed Family"
+    ).trim().replace(/\s+Family$/i, "") + " Family";
+
+    const startedFromList = card.isConnected;
+
+    const isCurrentOpening = () =>
+        sessionStorage.getItem("sessionToken") === sessionToken &&
+        container.isConnected &&
+        container.style.display !== "none" &&
+        (!startedFromList || card.isConnected);
+
+    if(!isCurrentOpening()) return;
+
+    openingFamily = true;
+
+    const lockedCards = Array.from(
+        container.querySelectorAll("[data-family-id]")
+    );
+
+    lockedCards.forEach(function(item){
+        item.style.pointerEvents = "none";
+    });
+
+    card.style.pointerEvents = "none";
+    card.style.background = "#2A6EB0";
+    card.style.borderColor = "#2A6EB0";
+    card.setAttribute("aria-busy", "true");
+
+    name.style.color = "#FFFFFF";
+    id.style.color = "#FFFFFF";
+
+    name.textContent =
+        "Opening " + displayFamilyName + "...";
+
+    try{
+
+        const publicDetailCacheKey =
+            "oneFaMiLe_publicDetail_" +
+            String(sessionToken).slice(-12) + "_" +
+            String(family.familyId || "");
+
+        let result = null;
+
+        try{
+
+            const cached = JSON.parse(
+                sessionStorage.getItem(publicDetailCacheKey)
+                || "null"
+            );
+
+            if(
+                cached &&
+                cached.family &&
+                Date.now() - Number(cached.savedAt || 0) < 45000
+            ){
+
+                result = {
+                    status:"success",
+                    family:cached.family
+                };
+
+            }
+
+        }catch(cacheReadError){
+
+            console.warn(
+                "Public family detail cache read skipped:",
+                cacheReadError
+            );
+
+        }
+
+        if(!result){
+
+            const formData = new FormData();
+
+            formData.append(
+                "action",
+                "getPublicFamilyDetails"
+            );
+
+            formData.append("sessionToken", sessionToken);
+            formData.append("familyId", family.familyId);
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                body: formData
+            });
+
+            result = await response.json();
+
+            if(!isCurrentOpening()) return;
+
+            if(
+                result &&
+                result.status === "success" &&
+                result.family
+            ){
 
                 try{
 
-                    if (!result) {
-                        const formData = new FormData();
-                        formData.append("action", "getPublicFamilyDetails");
-                        formData.append("sessionToken", sessionToken);
-                        formData.append("familyId", family.familyId);
-                        const response = await fetch(API_URL, {
-                            method: "POST",
-                            body: formData
-                        });
-                        result = await response.json();
-                        if (result && result.status === "success" && result.family) {
-                            try {
-                                sessionStorage.setItem(publicDetailCacheKey, JSON.stringify({
-                                    savedAt: Date.now(),
-                                    family: result.family
-                                }));
-                            } catch (cacheWriteError) {
-                                console.warn("Public family detail cache write skipped:", cacheWriteError);
-                            }
-                        }
-                    }
+                    sessionStorage.setItem(
+                        publicDetailCacheKey,
+                        JSON.stringify({
+                            savedAt: Date.now(),
+                            family: result.family
+                        })
+                    );
 
-                    if(
-                        result.status !== "success" ||
-                        !result.family
-                    ){
-                        card.style.background = "#EAF8FF";
-                        card.style.borderColor = "#4A9FE8";
-                        name.style.color = "#2A6EB0";
-                        id.style.color = "#444";
-                        card.style.pointerEvents = "auto";
-                        alert(result.message || "Unable to open family.");
-                        return;
-                    }
+                }catch(cacheWriteError){
 
+                    console.warn(
+                        "Public family detail cache write skipped:",
+                        cacheWriteError
+                    );
+
+                }
+
+            }
+
+        }
+
+        if(!isCurrentOpening()) return;
+
+        if(
+            !result ||
+            result.status !== "success" ||
+            !result.family
+        ){
+
+            alert(result?.message || "Unable to open family.");
+            return;
+
+        }
                    const viewingFamily = result.family;
 
 /* Clear temporary selection as the details page opens. */
@@ -5972,22 +6052,32 @@ container.appendChild(results);
 
                     container.appendChild(publicActions);
 
-                }catch(error){
+               }catch(error){
 
-                    console.error(
-                        "OPEN PUBLIC FAMILY ERROR:",
-                        error
-                    );
+    console.error("OPEN PUBLIC FAMILY ERROR:", error);
 
-                    alert(
-                        "Unable to open family."
-                    );
+    if(isCurrentOpening()){
+        alert("Unable to open family.");
+    }
 
-                }finally{
+}finally{
 
-                    card.style.pointerEvents = "";
+    openingFamily = false;
 
-                }
+    lockedCards.forEach(function(item){
+        item.style.pointerEvents = "";
+    });
+
+    card.style.pointerEvents = "";
+    card.style.background = "#EAF8FF";
+    card.style.borderColor = "#4A9FE8";
+    card.removeAttribute("aria-busy");
+
+    name.textContent = originalFamilyName;
+    name.style.color = "#2A6EB0";
+    id.style.color = "#444";
+
+}
 
             };
 
