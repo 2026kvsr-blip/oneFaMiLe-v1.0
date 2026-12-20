@@ -4147,44 +4147,58 @@ Trusted Members List
 </div>
 
 </div> <!-- familySettingsFields -->
-<div style="
+<style>
+#familySettingsFooter{
     display:flex;
-    align-items:center;
     justify-content:center;
-    gap:12px;
-    margin-top:20px;
+    align-items:center;
+    gap:8px;
     width:100%;
-">
+    margin-top:20px;
+}
 
-    <button
-   id="saveFamilySettingsBtn"
-disabled
-class="back-btn"
-    style="
-        flex:1;
-        min-width:0;
-        margin:0;
-        white-space:nowrap;
-        border:2px solid #28A745;
-        color:#28A745;
-        background:transparent;
-    ">
-    Save Settings
-</button>
-    <button
-        id="familySettingsBackBtn"
-        class="back-btn"
-        style="
-            flex:1;
-            min-width:0;
-            margin:0;
-            white-space:nowrap;
-        ">
-        ← Back
-    </button>
+#familySettingsFooter > button{
+    flex:1;
+    min-width:0;
+    margin:0;
+    padding:8px 4px;
+    min-height:36px;
+    white-space:nowrap;
+    font-size:13px;
+    box-sizing:border-box;
+    background:#2A6EB0;
+    color:white;
+    border:1px solid #2A6EB0;
+    border-radius:6px;
+}
+
+#familySettingsFooter > button:first-child{
+    flex:1.4;
+}
+
+#familySettingsFooter > button:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+</style>
+
+<div id="familySettingsFooter">
+
+    <button type="button"
+            id="saveFamilySettingsBtn"
+            class="back-btn"
+            disabled>Save Settings</button>
+
+    <button type="button"
+            id="familySettingsBackBtn"
+            class="back-btn">← Back</button>
+
+    <button type="button"
+            id="familySettingsHomeBtn"
+            class="back-btn">⌂ Home</button>
 
 </div>
-                </div>
+</div>
                 `
             );
 
@@ -4431,7 +4445,13 @@ if(manageTrustedMembersBtn){
 
             };
 
-            
+            document.getElementById(
+    "familySettingsHomeBtn"
+).onclick = function(){
+
+    homeBtn.click();
+
+};
             document.getElementById(
                 "saveFamilySettingsBtn"
             ).onclick = async function(){
