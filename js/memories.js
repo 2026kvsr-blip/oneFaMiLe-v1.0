@@ -6966,8 +6966,7 @@ const cols=[
     ...mediaColumns.map(m=>m.head),
     ...(showDescription ? ['Description'] : []),
 ...(!isOther ? ['Priority'] : []),
-   ...(showAllColumns && !isOther ? ['Sensitive'] : [])
-];
+...(!isOther && (accessMode === 'all' || showAllColumns) ? ['Sensitive'] : [])];
 const h=`<thead><tr>${cols.map(v=>
     th(v, v==='Photos'?'width="165"':'')
 ).join('')}</tr></thead>`;
@@ -7147,7 +7146,7 @@ if (showDescription) {
 if (!isOther) {
     vals.push(esc(x.priority || 'Low'));
 }
-if (showAllColumns && !isOther) {
+if (!isOther && (accessMode === 'all' || showAllColumns)) {   
    vals.push(
         String(x.isSensitive || '').toLowerCase() === 'true'
             ? 'Yes'
