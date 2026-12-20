@@ -4097,22 +4097,6 @@ Trusted Members List
     </select>
 
 </div>
-<!-- TRUSTED FULL VIEW -->
-<div class="family-settings-row">
-    <span>Trusted Full View</span>
-    <span>:</span>
-
-    <select
-        id="familyTrustedContactsFullView"
-        class="common-form-select">
-
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
-    </select>
-</div>
-
-
 <!-- TRUSTED ADD -->
 
 <div class="family-settings-row">
@@ -4140,9 +4124,9 @@ Trusted Members List
         id="familyTrustedAllowEdit"
         class="common-form-select">
 
-        <option value="No">No</option>
-        <option value="Yes">Yes</option>
-
+  <option value="No">No</option>
+ <option value="Limited">Limited</option>
+  <option value="Full">Full</option>
     </select>
 </div>
 
@@ -4329,21 +4313,22 @@ document.getElementById(
 
 
 document.getElementById(
-    "familyTrustedContactsFullView"
-).value =
-    settings.trustedContactsFullView || "No";
-
-
-document.getElementById(
     "familyTrustedAllowAdd"
 ).value =
     settings.trustedAllowAdd || "No";
 
+const savedTrustedEdit =
+    String(settings.trustedAllowEdit || "No").trim();
+
+const savedTrustedFullView =
+    String(settings.trustedContactsFullView || "No").trim();
 
 document.getElementById(
     "familyTrustedAllowEdit"
 ).value =
-    settings.trustedAllowEdit || "No";
+    savedTrustedEdit === "Yes"
+        ? (savedTrustedFullView === "Yes" ? "Full" : "Limited")
+        : "No";
 
 /* AUTO ADD MEMBERS - COLUMN R */
 
@@ -4543,11 +4528,19 @@ formData.append(
     ).value
 );
 
+const trustedEditMode =
+    document.getElementById("familyTrustedAllowEdit").value;
+
+if(!["Full", "Limited", "No"].includes(trustedEditMode)){
+
+    alert("Please select a valid Trusted Edit option.");
+    return;
+
+}
+
 formData.append(
     "trustedContactsFullView",
-    document.getElementById(
-        "familyTrustedContactsFullView"
-    ).value
+    trustedEditMode === "Full" ? "Yes" : "No"
 );
 
 formData.append(
@@ -4559,11 +4552,8 @@ formData.append(
 
 formData.append(
     "trustedAllowEdit",
-    document.getElementById(
-        "familyTrustedAllowEdit"
-    ).value
+    trustedEditMode === "No" ? "No" : "Yes"
 );
-
 /* AUTO ADD MEMBERS - COLUMN R */
 
 formData.append(
@@ -4708,8 +4698,8 @@ otherHomeBtn.style.cssText = "flex:1;max-width:160px;margin:0;display:inline-fle
 
 otherFamilyNavigation.appendChild(otherBackBtn);
 otherFamilyNavigation.appendChild(otherHomeBtn);
-document.body.appendChild(otherFamilyNavigation);
-
+document.getElementById("homeContent")
+    ?.appendChild(otherFamilyNavigation);
 function setOtherFamilyNavigation(page){
     window.otherFamilyNavigationPage = page;
     const nav = document.getElementById("otherFamilyNavigation");
