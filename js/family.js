@@ -3936,8 +3936,8 @@ if(
     .family-settings-row {
         display: grid;
         grid-template-columns:
-            minmax(0, 1fr) 12px 100px;
-        align-items: center;
+            minmax(0, 1fr) 12px 135px;
+            align-items: center;
         gap: 6px;
         margin: 5px 0;
         text-align: left;
@@ -4022,7 +4022,8 @@ if(
         id="familyShowSearch"
         class="common-form-select">
 
-        <option value="Yes">Yes</option>
+               <option value="All">All</option>
+        <option value="Trusted Only">Trusted Only</option>
         <option value="No">No</option>
 
     </select>
@@ -4039,7 +4040,8 @@ if(
         id="familyShowRelations"
         class="common-form-select">
 
-        <option value="Yes">Yes</option>
+               <option value="All">All</option>
+        <option value="Trusted Only">Trusted Only</option>
         <option value="No">No</option>
 
     </select>
@@ -4237,7 +4239,50 @@ function currentSettingsPage() {
 
 function applyPrivateSettings() {
 
-    if (settingEl("familyVisibility").value === "Private") {
+    const visibility =
+        settingEl("familyVisibility").value;
+
+    [
+        "familyShowSearch",
+        "familyShowRelations"
+    ].forEach(id => {
+
+        const select = settingEl(id);
+
+        const allOption =
+            select.querySelector('option[value="All"]');
+
+        const trustedOption =
+            select.querySelector('option[value="Trusted Only"]');
+
+        if (visibility === "Private") {
+
+            select.value = "No";
+
+        } else if (
+            visibility === "Trusted Members" &&
+            select.value === "All"
+        ) {
+
+            select.value = "Trusted Only";
+
+        }
+
+        allOption.disabled =
+            visibility !== "Public";
+
+        allOption.hidden =
+            allOption.disabled;
+
+        trustedOption.disabled =
+            visibility === "Private";
+
+        trustedOption.hidden =
+            trustedOption.disabled;
+
+    });
+
+    if (visibility === "Private") {
 
         privatePermissionIds.forEach(id => {
             settingEl(id).value = "No";
@@ -4364,11 +4409,11 @@ async function loadFamilySettings() {
         const settings =
             result.settings || {};
 
-        const defaults = {
+               const defaults = {
 
             visibility: "Private",
-            showSearch: "Yes",
-            showRelations: "Yes",
+            showSearch: "No",
+            showRelations: "No",
             showTree: "Yes",
             autoAddMembers: "Yes"
 
@@ -4376,10 +4421,24 @@ async function loadFamilySettings() {
 
         Object.entries(settingIds).forEach(([key, id]) => {
 
-            settingEl(id).value =
+            let value =
                 settings[key] ||
                 defaults[key] ||
                 "No";
+
+            if (key === "showSearch" || key === "showRelations") {
+
+                if (value === "Yes") {
+                    value = "All";
+                }
+
+                if (!["All", "Trusted Only", "No"].includes(value)) {
+                    value = "No";
+                }
+
+            }
+
+            settingEl(id).value = value;
 
         });
 
