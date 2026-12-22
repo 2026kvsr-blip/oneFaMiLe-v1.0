@@ -674,19 +674,11 @@
     min-width:0;
 }
 
-#relationsMemberSearch{
-    width:30%;
-    box-sizing:border-box;
-}
 #relationsMemberSelect{
     flex:1;
     min-width:0;
 }
 
-#relationsMemberSearch{
-    width:30%;
-    box-sizing:border-box;
-}
 .relation-row{
     display:flex;
     align-items:flex-start;
@@ -897,100 +889,6 @@
     line-height:1.8;
     font-weight:400;
 }
-/* =====================================
-   RELATIONS MEMBER SEARCH
-   ===================================== */
-
-.relations-member-search-wrap{
-
-    position:relative;
-
-    width:100%;
-
-}
-
-
-#relationsMemberSearch{
-
-    width:100%;
-
-    box-sizing:border-box;
-
-}
-
-
-.relations-member-dropdown{
-
-    display:none;
-
-    position:absolute;
-
-    left:0;
-
-    right:0;
-
-    top:100%;
-
-    z-index:9999;
-
-    background:#ffffff;
-
-    border:1px solid #c4d4ff;
-
-    border-radius:10px;
-
-    max-height:220px;
-
-    overflow-y:auto;
-
-    box-shadow:
-        0 4px 12px rgba(
-            0,
-            0,
-            0,
-            0.15
-        );
-
-}
-
-
-.relations-member-option{
-
-    padding:12px 14px;
-
-    font-size:17px;
-
-    cursor:pointer;
-
-    background:#ffffff;
-
-    border-bottom:
-        1px solid #eeeeee;
-
-}
-
-
-.relations-member-option:last-child{
-
-    border-bottom:none;
-
-}
-
-
-.relations-member-option:active{
-
-    background:#eaf8ff;
-
-}
-
-
-.relations-no-match{
-
-    padding:12px 14px;
-
-    font-size:16px;
-
-}
 
 /* =====================================
    RELATIONS MEMBER SEARCH
@@ -1003,16 +901,6 @@
     width:100%;
 
 }
-
-
-#relationsMemberSearch{
-
-    width:100%;
-
-    box-sizing:border-box;
-
-}
-
 
 .relations-member-dropdown{
 
@@ -1167,18 +1055,6 @@
 #relationMemberGender{
     display:flex;
     align-items:flex-end;
-}
-
-
-#relationMemberName{
-    font-weight:600;
-    line-height:22px;
-}
-
-#relationMemberGender{
-    margin-top:0;
-    font-size:14px;
-    line-height:22px;
 }
 
 #relationMemberName{
@@ -1677,34 +1553,7 @@ bottom: 0 !important;
     justify-content: center !important;
     align-items: center !important;
 }
-/* =====================================
-   FAMILY TREE CONTROLS
-   ===================================== */
 
-.family-tree-control{
-    display: grid;
-    grid-template-columns: 140px 15px 1fr;
-    align-items: center;
-    gap: 6px;
-
-    width: 100%;
-    margin-bottom: 12px;
-}
-
-.family-tree-label{
-    font-weight: 400;
-}
-
-.family-tree-colon{
-    text-align: center;
-    font-weight: 600;
-}
-
-.family-tree-control .common-form-input{
-    width: 100%;
-    height: 44px;
-    box-sizing: border-box;
-}
 /* =====================================
    FAMILY TREE PAGE
    ===================================== */
@@ -4017,13 +3866,6 @@ max-height: 28px !important;
    PARTNER / FATHER / MOTHER
    COUNT + SORT ARROWS RIGHT ALIGN
    ===================================== */
-
-.partner-search-input-wrap {
-    position: relative;
-    width: 100%;
-    min-width: 0;
-}
-
 .partner-search-input-wrap > input {
     width: 100%;
     box-sizing: border-box;
