@@ -19519,20 +19519,7 @@ params.append(
         )
         : ""
 );
-/* ================================
-   MARRIAGE DATE
-   ================================ */
 
-params.append(
-    "marriageDate",
-    maritalStatus.toLowerCase() === "yes"
-        ? (
-            document.getElementById(
-                "memberMarriageDate"
-            )?.value || ""
-        )
-        : ""
-);
 /* ================================
    ADDITIONAL MEMBER DETAILS
    ================================ */
