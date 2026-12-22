@@ -4188,464 +4188,409 @@ Trusted Members List
             );
 
            
-            /* =====================================
-               LOAD SAVED FAMILY SETTINGS
-               ===================================== */
+      // FAMILY SETTINGS: LOAD, CHANGE DETECTION AND SAVE LOCK
 
-            async function loadFamilySettings(){
+const settingEl = id => document.getElementById(id);
 
-               // VERIFY FAMILY SETTINGS SESSION
+const settingsFields = settingEl("familySettingsFields");
+const settingsLoading = settingEl("familySettingsLoading");
+const settingsSave = settingEl("saveFamilySettingsBtn");
+const settingsBack = settingEl("familySettingsBackBtn");
+const settingsHome = settingEl("familySettingsHomeBtn");
+const settingsTrusted = settingEl("manageTrustedMembersBtn");
 
-const sessionToken =
-    sessionStorage.getItem("sessionToken") || "";
+const settingIds = {
+    visibility: "familyVisibility",
+    allowEdit: "familyAllowEdit",
+    allowAdd: "familyAllowAdd",
+    showSearch: "familyShowSearch",
+    showRelations: "familyShowRelations",
+    showTree: "familyShowTree",
+    showPersonalDetails: "familyShowPersonalDetails",
+    trustedAllowAdd: "familyTrustedAllowAdd",
+    autoAddMembers: "familyAutoAddMembers"
+};
 
-if(
-    !sessionToken ||
-    sessionToken !== settingsSessionToken
-){
-
-    alert("Login session expired. Please login again.");
-
-    return;
-
-}
-
-                const saveBtn =
-                    document.getElementById(
-                        "saveFamilySettingsBtn"
-                    );
-
-saveBtn.disabled = true;
-
-let settingsLoaded = false;
-                const formData = new FormData();
-
-                formData.append(
-                    "action",
-                    "getFamilySettings"
-                );
-
-                formData.append(
-                    "sessionToken",
-                    sessionToken
-                );
-
-                formData.append(
-                    "familyId",
-                    currentFamily.familyId
-                );
-
-                try{
-
-                    const response = await fetch(
-                        API_URL,
-                        {
-                            method: "POST",
-                            body: formData
-                        }
-                    );
-
-                   const result =
-    await response.json();
-
-// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
-
-if(
-    sessionStorage.getItem("sessionToken") !== sessionToken ||
-    !saveBtn.isConnected ||
-    document.getElementById("saveFamilySettingsBtn") !== saveBtn
-){
-
-    return;
-
-}
-
-if(result.status !== "success"){
-                        alert(
-                            result.message ||
-                            "Unable to load Family Settings."
-                        );
-
-                        return;
-                    }
-
-                    const settings =
-                        result.settings || {};
-
-                    document.getElementById(
-                        "familyVisibility"
-                    ).value =
-                        settings.visibility || "Private";
-
-                    document.getElementById(
-                        "familyAllowEdit"
-                    ).value =
-                        settings.allowEdit || "No";
-
-                    document.getElementById(
-                        "familyAllowAdd"
-                    ).value =
-                        settings.allowAdd || "No";
-
-                    document.getElementById(
-                        "familyShowSearch"
-                    ).value =
-                        settings.showSearch || "Yes";
-
-                    document.getElementById(
-                        "familyShowRelations"
-                    ).value =
-                        settings.showRelations || "Yes";
-
-                   document.getElementById(
-    "familyShowTree"
-).value =
-    settings.showTree || "Yes";
-
-
-/* =====================================
-   LOAD NEW FAMILY SETTINGS: M TO Q
-   ===================================== */
-
-document.getElementById(
-    "familyShowPersonalDetails"
-).value =
-    settings.showPersonalDetails || "No";
-
-
-document.getElementById(
-    "familyTrustedAllowAdd"
-).value =
-    settings.trustedAllowAdd || "No";
-
-const savedTrustedEdit =
-    String(settings.trustedAllowEdit || "No").trim();
-
-const savedTrustedFullView =
-    String(settings.trustedContactsFullView || "No").trim();
-
-document.getElementById(
+const privatePermissionIds = [
+    "familyAllowEdit",
+    "familyAllowAdd",
+    "familyShowSearch",
+    "familyShowRelations",
+    "familyShowPersonalDetails",
+    "familyTrustedAllowAdd",
     "familyTrustedAllowEdit"
-).value =
-    savedTrustedEdit === "Yes"
-        ? (savedTrustedFullView === "Yes" ? "Full" : "Limited")
-        : "No";
+];
 
-/* AUTO ADD MEMBERS - COLUMN R */
+const settingsControls =
+    Array.from(settingsFields.querySelectorAll("select, input"));
 
-document.getElementById(
-    "familyAutoAddMembers"
-).value =
-    settings.autoAddMembers || "Yes";
+let savedSettingsSnapshot = null;
+let settingsSaving = false;
 
-// ALL FAMILY SETTINGS LOADED SUCCESSFULLY
+function currentSettingsPage() {
 
-settingsLoaded = true;
-
-}catch(error){
-    console.error(
-        "FAMILY SETTINGS LOAD ERROR:",
-        error
-    );
-
-   // VERIFY CURRENT SESSION AND SETTINGS PAGE
-
-const familySettingsPageOpen =
-    sessionStorage.getItem("sessionToken") === sessionToken &&
-    saveBtn.isConnected &&
-    document.getElementById("saveFamilySettingsBtn") === saveBtn;
-
-if(familySettingsPageOpen){
-
-    alert(
-        "Unable to load Family Settings."
-    );
+    return sessionStorage.getItem("sessionToken") === settingsSessionToken &&
+        settingsSave.isConnected &&
+        settingEl("saveFamilySettingsBtn") === settingsSave;
 
 }
 
-}finally{
+function applyPrivateSettings() {
 
-    if(
-    sessionStorage.getItem("sessionToken") === sessionToken &&
-    saveBtn.isConnected &&
-    document.getElementById("saveFamilySettingsBtn") === saveBtn
-){
+    if (settingEl("familyVisibility").value === "Private") {
 
-    const fields =
-        document.getElementById("familySettingsFields");
-
-    const loading =
-        document.getElementById("familySettingsLoading");
-
-    if(settingsLoaded){
-
-        if(fields)
-            fields.style.display = "";
-
-        if(loading)
-            loading.style.display = "none";
-
-        saveBtn.disabled = false;
-
-    }else{
-
-        if(loading)
-            loading.textContent =
-                "Unable to load Family Settings.";
-
-        saveBtn.disabled = true;
+        privatePermissionIds.forEach(id => {
+            settingEl(id).value = "No";
+        });
 
     }
 
 }
 
+function readSettingsValues() {
+
+    const values = {};
+
+    Object.entries(settingIds).forEach(([key, id]) => {
+        values[key] = settingEl(id).value;
+    });
+
+    const mode =
+        settingEl("familyTrustedAllowEdit").value;
+
+    values.trustedContactsFullView =
+        mode === "Full" ? "Yes" : "No";
+
+    values.trustedAllowEdit =
+        mode === "No" ? "No" : "Yes";
+
+    return values;
+
 }
 
-            }
+function refreshSettingsButtons() {
 
-            loadFamilySettings();
-            /* =====================================
-   MANAGE TRUSTED MEMBERS PAGE
-   ===================================== */
+    const loaded =
+        savedSettingsSnapshot !== null;
 
-const manageTrustedMembersBtn =
-    document.getElementById(
-        "manageTrustedMembersBtn"
+    const isPrivate =
+        settingEl("familyVisibility").value === "Private";
+
+    settingsControls.forEach(control => {
+
+        control.disabled =
+            !loaded ||
+            settingsSaving ||
+            (
+                isPrivate &&
+                privatePermissionIds.includes(control.id)
+            );
+
+    });
+
+    settingsTrusted.disabled =
+        !loaded || settingsSaving;
+
+    settingsBack.disabled = settingsSaving;
+
+    settingsHome.disabled = settingsSaving;
+
+    settingsSave.disabled =
+        !loaded ||
+        settingsSaving ||
+        JSON.stringify(readSettingsValues()) ===
+            savedSettingsSnapshot;
+
+    settingsSave.textContent =
+        settingsSaving
+            ? "Saving..."
+            : "Save Settings";
+
+}
+
+async function familySettingsRequest(action, values = {}) {
+
+    const formData = new FormData();
+
+    formData.append("action", action);
+
+    formData.append(
+        "sessionToken",
+        settingsSessionToken
     );
 
-            
-if(manageTrustedMembersBtn){
-
-    manageTrustedMembersBtn.onclick = function(){
-
-    window.openTrustedMembersPage("familySettings");
-
-};
-
-}
-            document.getElementById(
-                "familySettingsBackBtn"
-            ).onclick = function(){
-
-                familyBtn.click();
-
-            };
-
-            document.getElementById(
-    "familySettingsHomeBtn"
-).onclick = function(){
-
-    homeBtn.click();
-
-};
-            document.getElementById(
-                "saveFamilySettingsBtn"
-            ).onclick = async function(){
-
-                const saveBtn = this;
-
-                // VERIFY FAMILY SETTINGS SAVE SESSION
-
-const sessionToken =
-    sessionStorage.getItem("sessionToken") || "";
-
-if(
-    !sessionToken ||
-    sessionToken !== settingsSessionToken
-){
-
-    alert("Login session expired. Please login again.");
-
-    return;
-
-}
-
-                const formData = new FormData();
-
-                formData.append(
-                    "action",
-                    "updateFamilySettings"
-                );
-
-                formData.append(
-                    "sessionToken",
-                    sessionToken
-                );
-
-                formData.append(
-                    "familyId",
-                    currentFamily.familyId
-                );
-
-                formData.append(
-                    "visibility",
-                    document.getElementById(
-                        "familyVisibility"
-                    ).value
-                );
-
-                formData.append(
-                    "allowEdit",
-                    document.getElementById(
-                        "familyAllowEdit"
-                    ).value
-                );
-
-                formData.append(
-                    "allowAdd",
-                    document.getElementById(
-                        "familyAllowAdd"
-                    ).value
-                );
-
-                formData.append(
-                    "showSearch",
-                    document.getElementById(
-                        "familyShowSearch"
-                    ).value
-                );
-
-                formData.append(
-                    "showRelations",
-                    document.getElementById(
-                        "familyShowRelations"
-                    ).value
-                );
-
-                formData.append(
-                    "showTree",
-                    document.getElementById(
-                        "familyShowTree"
-                    ).value
-                );
-               /* =====================================
-   NEW FAMILY SETTINGS
-   ===================================== */
-
-formData.append(
-    "showPersonalDetails",
-    document.getElementById(
-        "familyShowPersonalDetails"
-    ).value
-);
-
-const trustedEditMode =
-    document.getElementById("familyTrustedAllowEdit").value;
-
-if(!["Full", "Limited", "No"].includes(trustedEditMode)){
-
-    alert("Please select a valid Trusted Edit option.");
-    return;
-
-}
-
-formData.append(
-    "trustedContactsFullView",
-    trustedEditMode === "Full" ? "Yes" : "No"
-);
-
-formData.append(
-    "trustedAllowAdd",
-    document.getElementById(
-        "familyTrustedAllowAdd"
-    ).value
-);
-
-formData.append(
-    "trustedAllowEdit",
-    trustedEditMode === "No" ? "No" : "Yes"
-);
-/* AUTO ADD MEMBERS - COLUMN R */
-
-formData.append(
-    "autoAddMembers",
-    document.getElementById(
-        "familyAutoAddMembers"
-    ).value
-);
-
-saveBtn.disabled = true;
-                saveBtn.textContent = "Saving...";
-                try{
-
-                    const response = await fetch(
-                        API_URL,
-                        {
-                            method: "POST",
-                            body: formData
-                        }
-                    );
-
-                   const result =
-    await response.json();
-
-// REJECT OLD SESSION OR CLOSED PAGE RESPONSE
-
-if(
-    sessionStorage.getItem("sessionToken") !== sessionToken ||
-    !saveBtn.isConnected ||
-    document.getElementById("saveFamilySettingsBtn") !== saveBtn
-){
-
-    return;
-
-}
-
-if(result.status !== "success"){
-                       await showTrustedMemberPopup(
-    "Family Settings",
-    result.message ||
-    "Unable to save Family Settings."
-);
-                        return;
-                    }
-
-                  await showTrustedMemberPopup(
-    "Family Settings",
-    "Family Settings saved successfully.",
-    false,
-    2000
-);
-
-               }catch(error){
-
-    console.error(
-        "FAMILY SETTINGS SAVE ERROR:",
-        error
+    formData.append(
+        "familyId",
+        currentFamily.familyId
     );
 
-    // SHOW ERROR ONLY FOR CURRENT SESSION AND PAGE
+    Object.entries(values).forEach(([key, value]) => {
+        formData.append(key, value);
+    });
 
-    if(
-        sessionStorage.getItem("sessionToken") === sessionToken &&
-        saveBtn.isConnected &&
-        document.getElementById("saveFamilySettingsBtn") === saveBtn
-    ){
+    const response = await fetch(API_URL, {
 
-        await showTrustedMemberPopup(
-            "Family Settings",
-            "Unable to save Family Settings."
+        method: "POST",
+        body: formData
+
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.status !== "success") {
+
+        throw new Error(
+            result.message ||
+            "Unable to complete Family Settings request."
         );
 
     }
 
-}finally{
+    return result;
 
-    // RESTORE BUTTON ONLY FOR CURRENT SESSION AND PAGE
+}
 
-    if(
-        sessionStorage.getItem("sessionToken") === sessionToken &&
-        saveBtn.isConnected &&
-        document.getElementById("saveFamilySettingsBtn") === saveBtn
-    ){
+async function loadFamilySettings() {
 
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save Settings";
+    if (!currentSettingsPage()) return;
+
+    try {
+
+        const result =
+            await familySettingsRequest("getFamilySettings");
+
+        if (!currentSettingsPage()) return;
+
+        const settings =
+            result.settings || {};
+
+        const defaults = {
+
+            visibility: "Private",
+            showSearch: "Yes",
+            showRelations: "Yes",
+            showTree: "Yes",
+            autoAddMembers: "Yes"
+
+        };
+
+        Object.entries(settingIds).forEach(([key, id]) => {
+
+            settingEl(id).value =
+                settings[key] ||
+                defaults[key] ||
+                "No";
+
+        });
+
+        settingEl("familyTrustedAllowEdit").value =
+            settings.trustedAllowEdit === "Yes"
+                ? (
+                    settings.trustedContactsFullView === "Yes"
+                        ? "Full"
+                        : "Limited"
+                  )
+                : "No";
+
+        applyPrivateSettings();
+
+        savedSettingsSnapshot =
+            JSON.stringify(readSettingsValues());
+
+        settingsFields.style.display = "";
+
+        settingsLoading.style.display = "none";
+
+    } catch (error) {
+
+        console.error(
+            "FAMILY SETTINGS LOAD ERROR:",
+            error
+        );
+
+        if (currentSettingsPage()) {
+
+            settingsLoading.textContent =
+                "Unable to load Family Settings.";
+
+            await showTrustedMemberPopup(
+                "Family Settings",
+                error.message
+            );
+
+        }
+
+    } finally {
+
+        if (currentSettingsPage()) {
+            refreshSettingsButtons();
+        }
 
     }
 
 }
 
+// DETECT CHANGES IN SETTINGS
+
+settingsFields.addEventListener("change", () => {
+
+    if (
+        !currentSettingsPage() ||
+        settingsSaving ||
+        savedSettingsSnapshot === null
+    ) return;
+
+    applyPrivateSettings();
+
+    refreshSettingsButtons();
+
+});
+
+// TRUSTED MEMBERS LIST
+
+settingsTrusted.onclick = () => {
+
+    if (
+        !settingsSaving &&
+        savedSettingsSnapshot !== null
+    ) {
+
+        window.openTrustedMembersPage("familySettings");
+
+    }
+
+};
+
+// BACK BUTTON
+
+settingsBack.onclick = () => {
+
+    if (!settingsSaving) {
+        familyBtn.click();
+    }
+
+};
+
+// HOME BUTTON
+
+settingsHome.onclick = () => {
+
+    if (!settingsSaving) {
+        homeBtn.click();
+    }
+
+};
+
+// SAVE SETTINGS
+
+settingsSave.onclick = async () => {
+
+    if (
+        !currentSettingsPage() ||
+        settingsSaving ||
+        savedSettingsSnapshot === null
+    ) return;
+
+    applyPrivateSettings();
+
+    const mode =
+        settingEl("familyTrustedAllowEdit").value;
+
+    if (!["No", "Limited", "Full"].includes(mode)) {
+
+        await showTrustedMemberPopup(
+            "Family Settings",
+            "Please select a valid Trusted Edit option."
+        );
+
+        return;
+
+    }
+
+    const values = readSettingsValues();
+
+    const newSnapshot =
+        JSON.stringify(values);
+
+    if (newSnapshot === savedSettingsSnapshot) {
+        return;
+    }
+
+    settingsSaving = true;
+
+    refreshSettingsButtons();
+
+    let closeProcessing = null;
+
+    try {
+
+        closeProcessing =
+            showTrustedApprovalProcessing(
+                "Saving Family Settings..."
+            );
+
+        await familySettingsRequest(
+            "updateFamilySettings",
+            values
+        );
+
+        if (!currentSettingsPage()) return;
+
+        savedSettingsSnapshot = newSnapshot;
+
+        closeProcessing();
+
+        await showTrustedMemberPopup(
+
+            "Family Settings",
+
+            "Family Settings saved successfully.",
+
+            false,
+
+            2000
+
+        );
+
+    } catch (error) {
+
+        console.error(
+            "FAMILY SETTINGS SAVE ERROR:",
+            error
+        );
+
+        if (closeProcessing) closeProcessing();
+
+        if (currentSettingsPage()) {
+
+            await showTrustedMemberPopup(
+
+                "Family Settings",
+
+                error.message ||
+                "Unable to save Family Settings."
+
+            );
+
+        }
+
+    } finally {
+
+        if (closeProcessing) closeProcessing();
+
+        settingsSaving = false;
+
+        if (currentSettingsPage()) {
+            refreshSettingsButtons();
+        }
+
+    }
+
+};
+
+refreshSettingsButtons();
+
+loadFamilySettings();
             };
 
         };
