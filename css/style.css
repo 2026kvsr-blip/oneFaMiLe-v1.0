@@ -3233,12 +3233,6 @@ width:100%;
 /* =====================================
    HOME WELCOME - MOVE CLOSER TO TOP NAV
    ===================================== */
-
-#homeContent{
-    margin-top:0 !important;
-    padding-top:0 !important;
-}
-
 #homeContent .welcome-box{
     margin-top:5px !important;
 }
@@ -3630,13 +3624,6 @@ width:100%;
 
     border: 2px solid #4A9FE8 !important;
     border-radius: 12px !important;
-}
-#profileChangeOTP::placeholder{
-    color:#9aa7b5 !important;
-    font-size:14px !important;
-    font-weight:400 !important;
-    letter-spacing:0 !important;
-    opacity:1 !important;
 }
 
 /* =====================================
