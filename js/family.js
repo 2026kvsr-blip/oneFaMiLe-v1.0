@@ -3540,7 +3540,15 @@ loadTrustedMembers();
         };
 
 familyBtn.onclick = () => {
+if (!window.openingOtherFamilyAdd) {
 
+    if (typeof clearFamilyNavigationContext === "function") {
+
+        clearFamilyNavigationContext();
+
+    }
+
+}
     clearOldFamilyCacheForCurrentUser();
 
     setActiveButton(familyBtn);
@@ -3758,112 +3766,170 @@ if(treeViewBtn){
         "familySettingsBtn"
     );
 
-// CHECK FAMILY OWNER FOR SETTINGS BUTTON
-
-const settingsFamily = JSON.parse(
-    localStorage.getItem("currentFamily") || "null"
-);
+// MY FAMILY OWNER BUTTONS
 
 const settingsUser = JSON.parse(
     sessionStorage.getItem("user") || "null"
 );
 
-const settingsOwnerId =
-    String(settingsFamily?.ownerUserId || "").trim();
+const settingsUserId = String(
+    settingsUser?.userId || ""
+).trim();
 
-const settingsUserId =
-    String(settingsUser?.userId || "").trim();
+const requestToken =
+    sessionStorage.getItem("sessionToken") || "";
 
-const canViewFamilySettings =
-    !!sessionStorage.getItem("sessionToken") &&
-    settingsOwnerId !== "" &&
-    settingsUserId !== "" &&
-    settingsOwnerId === settingsUserId;
+const ownerButtons = [
+    "addMemberBtn",
+    "searchMemberBtn",
+    "relationsBtn",
+    "treeViewBtn",
+    "familySettingsBtn"
+].map(id => document.getElementById(id));
+
+
+function setOwnFamilyButtons(allowed) {
+
+    ownerButtons.forEach(btn => {
+        if (btn) {
+            btn.style.display = allowed ? "" : "none";
+        }
+    });
+}
+
+
+function getVerifiedOwnFamily() {
+
+    const family = JSON.parse(
+        localStorage.getItem("currentFamily") || "null"
+    );
+
+    return (
+        requestToken &&
+        sessionStorage.getItem("sessionToken") === requestToken &&
+        settingsUserId &&
+        String(family?.familyId || "").trim() &&
+        String(family?.ownerUserId || "").trim() === settingsUserId
+    ) ? family : null;
+}
+
+
+const isCurrentFamilyPage = () =>
+    sessionStorage.getItem("sessionToken") === requestToken &&
+    document.getElementById("familySettingsBtn") === familySettingsBtn &&
+    familySettingsBtn.isConnected;
+
+
+setOwnFamilyButtons(!!getVerifiedOwnFamily());
+
+
+// Check again if Create Family is opened.
+
+document.getElementById("addFamilyBtn")
+    ?.addEventListener("click", () => {
+        window.noOwnFamilyCheck = null;
+    });
+
 
 if(familySettingsBtn){
 
-    familySettingsBtn.style.display =
-        canViewFamilySettings ? "" : "none";
-if(!canViewFamilySettings && settingsUserId){
+    if (
+        !getVerifiedOwnFamily() &&
+        requestToken &&
+        settingsUserId &&
+        !window.openingOtherFamilyAdd
+    ) {
 
-    const requestToken =
-        sessionStorage.getItem("sessionToken") || "";
+        (async function checkOwnFamily() {
 
-    if(requestToken){
+            const previousCheck = window.noOwnFamilyCheck;
 
-        familySettingsBtn.style.display = "";
-        familySettingsBtn.disabled = true;
-        familySettingsBtn.textContent = "Checking Family...";
+            if (
+                previousCheck?.token === requestToken &&
+                previousCheck?.userId === settingsUserId
+            ) {
+                return;
+            }
 
-        const params = new URLSearchParams({
-            action: "getUserFamilyTree",
-            sessionToken: requestToken
-        });
 
-        const isCurrentPage = () =>
-            sessionStorage.getItem("sessionToken") === requestToken &&
-            document.getElementById("familySettingsBtn") === familySettingsBtn &&
-            familySettingsBtn.isConnected;
+            // Reuse family details loaded during Login.
 
-        fetch(API_URL, {
-            method: "POST",
-            body: params
-        })
-        .then(response => response.json())
-        .then(result => {
+            if (window.currentLoginFamilyPromise) {
+                await window.currentLoginFamilyPromise;
+            }
 
-            if(!isCurrentPage()) return;
+            if (!isCurrentFamilyPage()) return;
 
-            if(
+            if (getVerifiedOwnFamily()) {
+                setOwnFamilyButtons(true);
+                return;
+            }
+
+
+            // Verify silently when no valid own-family cache exists.
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                body: new URLSearchParams({
+                    action: "getUserFamilyTree",
+                    sessionToken: requestToken
+                })
+            });
+
+            const result = await response.json();
+
+            if (!isCurrentFamilyPage()) return;
+
+
+            if (result.status === "not_found") {
+
+                window.noOwnFamilyCheck = {
+                    token: requestToken,
+                    userId: settingsUserId
+                };
+
+                setOwnFamilyButtons(false);
+
+                return;
+            }
+
+
+            if (
                 result.status !== "success" ||
                 !String(result.familyId || "").trim() ||
                 String(result.ownerUserId || "").trim() !== settingsUserId
-            ){
-                familySettingsBtn.style.display = "none";
+            ) {
                 return;
             }
 
-            const cachedFamily = JSON.parse(
-                localStorage.getItem("currentFamily") || "null"
+
+            localStorage.setItem(
+                "currentFamily",
+                JSON.stringify({
+                    familyId: result.familyId,
+                    familyName: result.familyName || "",
+                    ownerUserId: settingsUserId,
+                    userId: settingsUserId,
+                    loginId: result.loginUserName || settingsUser.loginUserName || "",
+                    userMail: result.email || settingsUser.email || "",
+                    mobile: result.mobile || settingsUser.mobile || ""
+                })
             );
 
-            if(
-                cachedFamily?.familyId &&
-                String(cachedFamily.familyId) !== String(result.familyId)
-            ){
-                familySettingsBtn.style.display = "none";
-                return;
-            }
+            window.noOwnFamilyCheck = null;
 
-            localStorage.setItem("currentFamily", JSON.stringify({
-                ...(cachedFamily || {}),
-                familyId: result.familyId,
-                familyName: result.familyName || "",
-                ownerUserId: settingsUserId,
-                userId: settingsUserId,
-                loginId: result.loginUserName || settingsUser.loginUserName || "",
-                userMail: result.email || settingsUser.email || "",
-                mobile: result.mobile || settingsUser.mobile || ""
-            }));
+            setOwnFamilyButtons(true);
 
-            familySettingsBtn.textContent = "⚙ Family Settings";
-            familySettingsBtn.disabled = false;
+        })().catch(error => {
 
-        })
-        .catch(error => {
-
-            console.error("Family owner check failed:", error);
-
-            if(isCurrentPage()){
-                familySettingsBtn.style.display = "none";
-            }
+            console.error(
+                "Family owner check failed:",
+                error
+            );
 
         });
-
     }
-
-}
-        familySettingsBtn.onclick = function(){
+    familySettingsBtn.onclick = function(){
 
             const currentFamily =
                 JSON.parse(
@@ -5566,8 +5632,13 @@ if(actionName === "Tree View"){
 
         // Rebuild the Family page controls, then open Add Member
         // immediately so the Family page does not remain visible first.
-        familyBtn.click();
+window.openingOtherFamilyAdd = true;
 
+try {
+    familyBtn.click();
+} finally {
+    window.openingOtherFamilyAdd = false;
+}
         const addMemberBtn = document.getElementById("addMemberBtn");
         if(addMemberBtn){
             addMemberBtn.click();
@@ -12995,6 +13066,44 @@ function bindAddMemberButton(){
     const publicEditTargetForTitle = JSON.parse(
         sessionStorage.getItem("publicFamilyEditTarget") || "null"
     );
+       const formUser = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+const ownFamily = JSON.parse(
+    localStorage.getItem("currentFamily") || "null"
+);
+
+const formUserId = String(
+    formUser?.userId || ""
+).trim();
+
+const ownFamilyAllowed =
+    !!formUserId &&
+    !!ownFamily?.familyId &&
+    String(ownFamily.ownerUserId || "").trim() === formUserId;
+
+const formAllowed = publicEditTargetForTitle
+    ? !!publicEditTargetForTitle.familyId &&
+      String(publicEditTargetForTitle.allowEdit || "")
+          .trim().toLowerCase() === "yes"
+    : publicAddTargetForTitle
+        ? !!publicAddTargetForTitle.familyId &&
+          String(publicAddTargetForTitle.allowAdd || "")
+              .trim().toLowerCase() === "yes"
+        : ownFamilyAllowed;
+
+if (
+    !sessionStorage.getItem("sessionToken") ||
+    !formAllowed
+) {
+    showMessage(
+        "Please create or select a permitted Family first.",
+        "warning",
+        3000
+    );
+    return;
+}
     const publicAddFamilyNameForTitle = publicAddTargetForTitle
         ? String(publicAddTargetForTitle.familyName || "Unnamed Family").trim().replace(/\s+Family$/i, "") + " Family"
         : "";
