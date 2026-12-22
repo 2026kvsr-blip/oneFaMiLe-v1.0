@@ -4591,8 +4591,7 @@ settingsSave.onclick = async () => {
 refreshSettingsButtons();
 
 loadFamilySettings();
-            };
-
+            
         };
 
     }
