@@ -4335,11 +4335,7 @@ console.log(
   result.totalSaveSeconds,
   'seconds'
 );
-console.log(
-  'TOTAL MEMORY SAVE TIME:',
-  result.totalSaveSeconds,
-  'seconds'
-);
+
 showMemoryMessage(
     'Success',
     'Memory saved successfully.'
