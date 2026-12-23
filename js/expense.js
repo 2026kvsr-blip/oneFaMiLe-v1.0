@@ -905,8 +905,7 @@ $('exVerifyPass').onclick=async()=>{
         renderReports(kind);
         restoreExpenseReportFilters(filters);
 
-        showExpenseReportRows(res.expenses||[],kind,false);
-
+showExpenseReportRows(res.expenses||[],kind);
     }catch(err){
 
         if(isCurrent())status(err.message,'error');
@@ -921,8 +920,8 @@ $('exVerifyPass').onclick=async()=>{
     }
 };
   }
-  function reportControls(custom=false){
-    const types=['Abstract','Detailed'];
+function reportControls(){
+  const types=['Abstract','Detailed'];
     return `<style>.expense-report-inline{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px;grid-column:auto!important;width:100%;box-sizing:border-box}.expense-report-inline .expense-label{display:block!important;flex:0 0 auto;align-items:center;justify-content:flex-start;white-space:nowrap;min-width:0;width:100%;margin:0!important}.expense-report-inline .expense-label:after{content:':'}.expense-report-inline select{display:block!important;flex:1 1 auto;min-width:0;width:100%;max-width:none;box-sizing:border-box}.expense-report-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}.expense-report-actions>button,.expense-download-wrap>button{white-space:nowrap}.expense-download-wrap{position:relative}.expense-download-menu{position:absolute;right:0;top:100%;z-index:9999;display:flex;flex-direction:column;min-width:100px;background:#fff;border:1px solid #9ab;border-radius:8px;box-shadow:0 4px 12px #0002}.expense-download-menu.hidden{display:none}.expense-download-menu button{background:#fff;border:0;padding:9px 14px;text-align:left;color:#222}.expense-report-subheading th{background:#fff!important;text-align:left;border-top:1px solid #c4d4ff;border-bottom:1px solid #c4d4ff;color:#2d5274}.expense-report-year th{font-size:24px!important;font-weight:700;padding:10px 8px;background:#fff!important;color:#218838!important}.expense-report-month th{font-size:20px!important;font-weight:700;padding:8px;background:#fff!important;color:#e67e22!important}.expense-report-subheading.expense-report-month th{color:#e67e22!important}.expense-report-total td{font-weight:700;background:#fff!important;border-top:1px solid #c4d4ff}.expense-report-date th{font-size:13px!important;font-weight:600;background:#fff!important}.expense-report-actions .expense-secondary,.expense-report-actions .expense-primary{padding:8px 12px}
 .expense-page:has(#expenseReportTitle) .expense-report-actions{display:flex!important;align-items:stretch!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
 .expense-page:has(#expenseReportTitle) .expense-report-actions>.expense-download-wrap,.expense-page:has(#expenseReportTitle) .expense-report-actions>button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
@@ -961,6 +960,54 @@ $('exVerifyPass').onclick=async()=>{
 .expense-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}
 .expense-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}
 @media(max-width:600px){.expense-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.expense-calendar-day{height:34px}}
+/* Unified Reports Layout */
+
+.expense-page .expense-unified-filter-grid > .expense-field{
+    grid-column:auto !important;
+    grid-row:auto !important;
+}
+
+.expense-page .expense-unified-filter-grid > #exShowColumnsWrap{
+    grid-column:2 !important;
+    grid-row:6 !important;
+}
+
+.expense-page .expense-unified-filter-grid #exFromDate,
+.expense-page .expense-unified-filter-grid #exToDate{
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    height:40px !important;
+    min-height:40px !important;
+    max-height:40px !important;
+    box-sizing:border-box !important;
+    padding:7px 10px !important;
+    text-align:left !important;
+    line-height:normal !important;
+}
+
+/* Disabled fields */
+
+.expense-page .expense-unified-filter-grid #exFromDate:disabled,
+.expense-page .expense-unified-filter-grid #exToDate:disabled,
+.expense-page .expense-unified-filter-grid #exShowColumns:disabled{
+    background:#eef0f3 !important;
+    border-color:#c4cbd4 !important;
+    color:#88929c !important;
+    -webkit-text-fill-color:#88929c !important;
+    opacity:1 !important;
+    cursor:not-allowed;
+}
+
+/* Active date fields */
+
+.expense-page .expense-unified-filter-grid #exFromDate:enabled,
+.expense-page .expense-unified-filter-grid #exToDate:enabled{
+    background:#ffffff !important;
+    color:#20364b !important;
+    -webkit-text-fill-color:#20364b !important;
+    opacity:1 !important;
+}
 </style>
 
 <div class="expense-panel">
@@ -976,26 +1023,135 @@ $('exVerifyPass').onclick=async()=>{
             <option value="normal">Normal Reports</option>
             <option value="sensitive">Sensitive Reports</option>
             <option value="all">All Reports</option>
-            <option value="custom">Custom Search</option>
         </select>
 
     </div>
 
-    <div class="expense-filter-grid ${custom?'expense-custom-filter-grid':''}">      <div class="expense-field expense-report-inline"><label class="expense-label" for="exReportType"><span class="expense-label-text">Report Type</span></label><select id="exReportType">${reportChoiceOptions(types,'Abstract')}</select></div>
-      <div class="expense-field expense-report-inline"><div class="expense-period-label-row"><label class="expense-label" for="exReportPeriod"><span class="expense-label-text">Report Period</span></label><label class="expense-label expense-period-context-label" id="exPeriodContextLabel" for="exPeriodDisplay">Today</label></div><div class="expense-period-controls" id="expensePeriodControls"><select id="exReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="expense-period-value" id="expensePeriodValue"><button type="button" class="expense-period-trigger" id="exPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">${dateToday().slice(8,10)}-${dateToday().slice(5,7)}-${dateToday().slice(0,4)}</button><input id="exPeriodDate" type="hidden" value="${dateToday()}" aria-label="Selected report date"><input id="exPeriodWeek" type="hidden" value="${dateToday()}" aria-label="Selected report week date"><input id="exPeriodMonth" type="hidden" value="${dateToday().slice(0,7)}" aria-label="Selected report month"><input id="exPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="expense-period-picker" id="exPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
-      <div class="expense-field"><label class="expense-label" for="exFilterCategory"><span class="expense-label-text">Category</span></label><select id="exFilterCategory">${selectOptions(Object.keys(CATEGORIES),'All')}</select></div>
-      <div class="expense-field"><label class="expense-label" for="exFilterSub"><span class="expense-label-text">Sub-Category</span></label><select id="exFilterSub">${selectOptions([],'All')}</select></div>
-      <div class="expense-field"><label class="expense-label" for="exMinAmount"><span class="expense-label-text">Amount &gt;</span></label><input id="exMinAmount" type="number" min="0" step="0.01" placeholder="Any"></div>
-      <div class="expense-field"><label class="expense-label" for="exMaxAmount"><span class="expense-label-text">Amount &lt;</span></label><input id="exMaxAmount" type="number" min="0" step="0.01" placeholder="Any"></div>
-      <div class="expense-field expense-payment-filter"><label class="expense-label" for="exFilterPayment"><span class="expense-label-text">Payment Type</span></label><select id="exFilterPayment">${selectOptions(PAYMENT_MODES,'All Payment Types')}</select></div>
-      <div class="expense-field expense-report-inline hidden" id="exShowColumnsWrap"><label class="expense-label" for="exShowColumns"><span class="expense-label-text">Show Columns</span></label><select id="exShowColumns"><option value="all">All</option><option value="limited" selected>Limited</option></select></div>
-      <div class="expense-field hidden" id="exSelectedDateWrap"><label class="expense-label" for="exSelectedDate"><span class="expense-label-text">Selected Date</span></label><input id="exSelectedDate" type="date" value="${dateToday()}"></div>
-      ${custom?`<div class="expense-field"><label class="expense-label" for="exFromDate"><span class="expense-label-text">From Date</span></label><input id="exFromDate" type="date"></div><div class="expense-field"><label class="expense-label" for="exToDate"><span class="expense-label-text">To Date</span></label><input id="exToDate" type="date"></div>
-      <div class="expense-field expense-spentby-filter"><label class="expense-label" for="exFilterSpentBy"><span class="expense-label-text">Expense by</span></label><input id="exFilterSpentBy" list="exSearchMembers" placeholder="Any member/name"><datalist id="exSearchMembers">${[...new Set((cachedExpenses||[]).map(r=>String(r.spentBy||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></div>
-      <div class="expense-field expense-search-text-filter"><label class="expense-label" for="exSearchText"><span class="expense-label-text">Search Text</span></label><input id="exSearchText" type="search" placeholder="Description, category, spent by…"></div>
-      <div class="expense-field hidden" id="exVehicleTypeWrap"><label class="expense-label" for="exFilterVehicleType"><span class="expense-label-text">Vehicle Type</span></label><select id="exFilterVehicleType">${selectOptions(VEHICLE_TYPES,'All Vehicle Types')}</select></div>
-      <div class="expense-field hidden" id="exMtcTypeWrap"><label class="expense-label" for="exFilterMtcType"><span class="expense-label-text">Mtc Type</span></label><select id="exFilterMtcType">${selectOptions(MAINTENANCE_TYPES,'All Maintenance Types')}</select></div>`:''}
-      </div><div class="expense-actions expense-report-actions"><button type="button" id="exRunReport" class="expense-primary">Show Report</button><button type="button" id="expenseReportBack" class="expense-secondary">← Back</button></div><div id="expenseStatus" class="expense-status" role="status"></div></div><div id="exReportOutput"></div>`;
+<div class="expense-filter-grid expense-unified-filter-grid">
+
+    <div class="expense-field expense-report-inline">
+
+        <label class="expense-label" for="exReportType">
+            <span class="expense-label-text">Report Type</span>
+        </label>
+
+        <select id="exReportType">
+            ${reportChoiceOptions(types,'Abstract')}
+        </select>
+
+    </div>      <div class="expense-field expense-report-inline"><div class="expense-period-label-row"><label class="expense-label" for="exReportPeriod"><span class="expense-label-text">Report Period</span></label><label class="expense-label expense-period-context-label" id="exPeriodContextLabel" for="exPeriodDisplay">Today</label></div><div class="expense-period-controls" id="expensePeriodControls"><select id="exReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="expense-period-value" id="expensePeriodValue"><button type="button" class="expense-period-trigger" id="exPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">${dateToday().slice(8,10)}-${dateToday().slice(5,7)}-${dateToday().slice(0,4)}</button><input id="exPeriodDate" type="hidden" value="${dateToday()}" aria-label="Selected report date"><input id="exPeriodWeek" type="hidden" value="${dateToday()}" aria-label="Selected report week date"><input id="exPeriodMonth" type="hidden" value="${dateToday().slice(0,7)}" aria-label="Selected report month"><input id="exPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="expense-period-picker" id="exPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
+      <div class="expense-field">
+    <label class="expense-label" for="exFromDate">
+        <span class="expense-label-text">From Date</span>
+    </label>
+    <input id="exFromDate" type="date" disabled>
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="exToDate">
+        <span class="expense-label-text">To Date</span>
+    </label>
+    <input id="exToDate" type="date" disabled>
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="exFilterCategory">
+        <span class="expense-label-text">Category</span>
+    </label>
+    <select id="exFilterCategory">
+        ${selectOptions(Object.keys(CATEGORIES),'All')}
+    </select>
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="exFilterSub">
+        <span class="expense-label-text">Sub-Category</span>
+    </label>
+    <select id="exFilterSub">
+        ${selectOptions([],'All')}
+    </select>
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="exMinAmount">
+        <span class="expense-label-text">Amount &gt;</span>
+    </label>
+    <input id="exMinAmount" type="number"
+           min="0" step="0.01" placeholder="Any">
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="exMaxAmount">
+        <span class="expense-label-text">Amount &lt;</span>
+    </label>
+    <input id="exMaxAmount" type="number"
+           min="0" step="0.01" placeholder="Any">
+</div>
+
+<div class="expense-field expense-payment-filter">
+    <label class="expense-label" for="exFilterPayment">
+        <span class="expense-label-text">Payment Type</span>
+    </label>
+    <select id="exFilterPayment">
+        ${selectOptions(PAYMENT_MODES,'All Payment Types')}
+    </select>
+</div>
+
+<div class="expense-field expense-spentby-filter">
+    <label class="expense-label" for="exFilterSpentBy">
+        <span class="expense-label-text">Expense by</span>
+    </label>
+    <input id="exFilterSpentBy" list="exSearchMembers"
+           placeholder="Any member/name">
+    <datalist id="exSearchMembers"></datalist>
+</div>
+
+<div class="expense-field expense-search-text-filter">
+    <label class="expense-label" for="exSearchText">
+        <span class="expense-label-text">Search Text</span>
+    </label>
+    <input id="exSearchText" type="search"
+           placeholder="Search details...">
+</div>
+
+<div class="expense-field expense-report-inline"
+     id="exShowColumnsWrap">
+
+    <label class="expense-label" for="exShowColumns">
+        <span class="expense-label-text">Show Columns</span>
+    </label>
+
+    <select id="exShowColumns">
+        <option value="all">All</option>
+        <option value="limited" selected>Limited</option>
+    </select>
+</div>
+
+<div class="expense-field hidden" id="exSelectedDateWrap">
+    <label class="expense-label" for="exSelectedDate">
+        <span class="expense-label-text">Selected Date</span>
+    </label>
+    <input id="exSelectedDate" type="date"
+           value="${dateToday()}">
+</div>
+
+<div class="expense-field hidden" id="exVehicleTypeWrap">
+    <label class="expense-label" for="exFilterVehicleType">
+        <span class="expense-label-text">Vehicle Type</span>
+    </label>
+    <select id="exFilterVehicleType">
+        ${selectOptions(VEHICLE_TYPES,'All Vehicle Types')}
+    </select>
+</div>
+
+<div class="expense-field hidden" id="exMtcTypeWrap">
+    <label class="expense-label" for="exFilterMtcType">
+        <span class="expense-label-text">Mtc Type</span>
+    </label>
+    <select id="exFilterMtcType">
+        ${selectOptions(MAINTENANCE_TYPES,'All Maintenance Types')}
+    </select>
+</div>      </div><div class="expense-actions expense-report-actions"><button type="button" id="exRunReport" class="expense-primary">Show Report</button><button type="button" id="expenseReportBack" class="expense-secondary">← Back</button></div><div id="expenseStatus" class="expense-status" role="status"></div></div><div id="exReportOutput"></div>`;
   }
   function updateExpenseByOptions(rows){
 
@@ -1014,36 +1170,88 @@ $('exVerifyPass').onclick=async()=>{
     ).join('');
 }
 
-function setupReportControls(custom,kind){
+function setupReportControls(kind){
 
-    if(custom){
+    const list=$('exSearchMembers');
+    const session=token();
+    const familyId=String(family()?.familyId||'');
 
-        const list=$('exSearchMembers');
-        const session=token();
-        const familyId=String(family()?.familyId||'');
+    request('getExpenses',{
+        reportAccess:'normal'
+    }).then(res=>{
 
-        request('getExpenses',{reportAccess:'normal'})
-        .then(res=>{
+        if(
+            $('exSearchMembers')===list &&
+            token()===session &&
+            String(family()?.familyId||'')===familyId &&
+            res &&
+            res.status==='success'
+        ){
 
-            if(
-                $('exSearchMembers')===list &&
-                token()===session &&
-                String(family()?.familyId||'')===familyId &&
-                res &&
-                res.status==='success'
-            ){
-                updateExpenseByOptions(res.expenses||[]);
-            }
+            updateExpenseByOptions(res.expenses||[]);
+        }
 
-        }).catch(()=>{});
-    }
+    }).catch(()=>{});
     const period=$('exReportPeriod');
     const typeSelect=$('exReportType');
-    const abstractPeriods=['Date','Week','Month','Year','All','Daily','Weekly','Monthly','Yearly'];
-    const detailedPeriods=['Date','Week','Month','Year','All'];
-    const syncPeriodOptions=()=>{const previous=period.value;const choices=typeSelect.value==='Abstract'?abstractPeriods:detailedPeriods;const selected=choices.includes(previous)?previous:'Date';period.innerHTML=reportChoiceOptions(choices,selected);period.value=selected;};
-    const toggle=()=>{$('exSelectedDateWrap').classList.add('hidden');const showCols=$('exShowColumnsWrap');const detailed=typeSelect.value==='Detailed';if(showCols){showCols.classList.toggle('hidden',!detailed);showCols.style.setProperty('display',detailed?'flex':'none','important');}};
-    const periodPicker=$('exPeriodPicker');
+    const abstractPeriods=[
+    'Date',
+    'Week',
+    'Month',
+    'Year',
+    'All',
+    'Daily',
+    'Weekly',
+    'Monthly',
+    'Yearly',
+    'Between'
+];
+
+const detailedPeriods=[
+    'Date',
+    'Week',
+    'Month',
+    'Year',
+    'All',
+    'Between'
+];
+
+const syncPeriodOptions=()=>{
+
+    const previous=period.value;
+
+    const choices=typeSelect.value==='Abstract'
+        ?abstractPeriods
+        :detailedPeriods;
+
+    const selected=choices.includes(previous)
+        ?previous
+        :'Date';
+
+    period.innerHTML=
+        reportChoiceOptions(choices,selected);
+
+    period.value=selected;
+};
+
+const toggle=()=>{
+
+    $('exSelectedDateWrap').classList.add('hidden');
+
+    const showCols=$('exShowColumnsWrap');
+    const detailed=typeSelect.value==='Detailed';
+
+    if(showCols){
+
+        showCols.classList.remove('hidden');
+
+        showCols.style.setProperty(
+            'display','flex','important'
+        );
+
+        $('exShowColumns').disabled=!detailed;
+    }
+};    const periodPicker=$('exPeriodPicker');
     const periodDisplay=$('exPeriodDisplay');
     const periodContextLabel=$('exPeriodContextLabel');
     let pickerMonth=new Date();
@@ -1255,20 +1463,53 @@ function setupReportControls(custom,kind){
     const yearInput=$('exPeriodYear');
     if(yearInput)yearInput.addEventListener('input',updatePeriodDisplay);
     const syncPeriodPickers=()=>{
-      const p=period.value;
-      const controls=$('expensePeriodControls');
-      if(controls){const hasValue=['Date','Week','Month','Year'].includes(p);controls.classList.toggle('is-full',!hasValue);controls.classList.toggle('has-value',hasValue);}
-      const showValue=['Date','Week','Month','Year'].includes(p);
-      const valueWrap=$('expensePeriodValue');
-      if(valueWrap)valueWrap.hidden=!showValue;
-      if(periodContextLabel)periodContextLabel.hidden=!showValue;
-      const display=$('exPeriodDisplay');
-      if(display)display.hidden=p==='Year';
-      const year=$('exPeriodYear');
-      if(year)year.hidden=p!=='Year';
-      closePeriodPicker();
-      updatePeriodDisplay();
-    };
+
+    const p=period.value;
+
+    const hasValue=[
+        'Date','Week','Month','Year'
+    ].includes(p);
+
+    const controls=$('expensePeriodControls');
+
+    if(controls){
+
+        controls.classList.toggle('is-full',!hasValue);
+        controls.classList.toggle('has-value',hasValue);
+    }
+
+    const valueWrap=$('expensePeriodValue');
+
+    if(valueWrap)valueWrap.hidden=!hasValue;
+
+    if(periodContextLabel){
+        periodContextLabel.hidden=!hasValue;
+    }
+
+    const display=$('exPeriodDisplay');
+
+    if(display)display.hidden=p==='Year';
+
+    const year=$('exPeriodYear');
+
+    if(year)year.hidden=p!=='Year';
+
+    const between=p==='Between';
+
+    ['exFromDate','exToDate'].forEach(id=>{
+
+        const input=$(id);
+
+        if(input){
+
+            input.disabled=!between;
+            input.required=between;
+        }
+    });
+
+    closePeriodPicker();
+    updatePeriodDisplay();
+};
     typeSelect.onchange=()=>{syncPeriodOptions();resetPeriodSelectionToCurrent();syncPeriodPickers();toggle();};
     syncPeriodOptions();
     period.onchange=()=>{resetPeriodSelectionToCurrent();syncPeriodPickers();};
@@ -1280,20 +1521,83 @@ function setupReportControls(custom,kind){
       downloadBtn.onclick=()=>{if(!downloadBtn.disabled)downloadMenu.classList.toggle('hidden')};
       downloadMenu.querySelectorAll('[data-export]').forEach(item=>item.onclick=()=>{downloadMenu.classList.add('hidden');exportExpenseReport(item.dataset.export);});
     }
-    const syncCategoryFilters=()=>{const c=$('exFilterCategory').value;const vehicle=c==='Vehicle Maintenance';const relatedItems=!c?[]:(vehicle?VEHICLE_TYPES:(CATEGORIES[c]||[]));$('exFilterSub').innerHTML=selectOptions(relatedItems,'All');$('exFilterSub').value='';if(custom){$('exVehicleTypeWrap').classList.toggle('hidden',!vehicle);$('exMtcTypeWrap').classList.toggle('hidden',!vehicle);if(!vehicle){$('exFilterVehicleType').value='';$('exFilterMtcType').value='';}}};
-    $('exFilterCategory').onchange=syncCategoryFilters;syncCategoryFilters();
-   $('exRunReport').onclick=async()=>{
+const syncCategoryFilters=()=>{
 
-    const selected=$('exReportAccess').value;
-    const access=selected==='custom'?'normal':selected;
+    const c=$('exFilterCategory').value;
+    const vehicle=c==='Vehicle Maintenance';
+
+    const relatedItems=!c
+        ?[]
+        :vehicle
+            ?VEHICLE_TYPES
+            :(CATEGORIES[c]||[]);
+
+    $('exFilterSub').innerHTML=
+        selectOptions(relatedItems,'All');
+
+    $('exFilterSub').value='';
+
+    $('exVehicleTypeWrap').classList.toggle(
+        'hidden',!vehicle
+    );
+
+    $('exMtcTypeWrap').classList.toggle(
+        'hidden',!vehicle
+    );
+
+    if(!vehicle){
+
+        $('exFilterVehicleType').value='';
+        $('exFilterMtcType').value='';
+    }
+};    $('exFilterCategory').onchange=syncCategoryFilters;syncCategoryFilters();
+  $('exRunReport').onclick=async()=>{
+
+    const access=$('exReportAccess').value;
+    const selectedPeriod=$('exReportPeriod').value;
+
+    if(selectedPeriod==='Between'){
+
+        const from=$('exFromDate');
+        const to=$('exToDate');
+
+        if(!from.value||!from.checkValidity()){
+
+            status('Select a valid From Date.','error');
+            from.focus();
+            return;
+        }
+
+        if(!to.value||!to.checkValidity()){
+
+            status('Select a valid To Date.','error');
+            to.focus();
+            return;
+        }
+
+        if(from.value>to.value){
+
+            status(
+                'To Date cannot be earlier than From Date.',
+                'error'
+            );
+
+            to.focus();
+            return;
+        }
+    }
+
+    const filters=captureExpenseReportFilters();
 
     if(access==='sensitive'||access==='all'){
-        renderSensitiveGate(access,captureExpenseReportFilters());
+
+        renderSensitiveGate(access,filters);
         return;
     }
 
+    if(access!=='normal')return;
+
     const btn=$('exRunReport');
-    const accessSelect=$('exReportAccess');
     const session=token();
     const familyId=String(family()?.familyId||'');
 
@@ -1302,12 +1606,24 @@ function setupReportControls(custom,kind){
         token()===session &&
         String(family()?.familyId||'')===familyId;
 
-    btn.disabled=true;
-    accessSelect.disabled=true;
+    const controls=Array.from(
+        btn.closest('.expense-panel')
+        .querySelectorAll('input,select,button')
+    );
+
+    const oldStates=controls.map(control=>({
+        control,
+        disabled:control.disabled
+    }));
+
+    controls.forEach(control=>{
+        control.disabled=true;
+    });
 
     status('Loading expenses…');
 
     try{
+
         const res=await request('getExpenses',{
             reportAccess:'normal'
         });
@@ -1315,10 +1631,17 @@ function setupReportControls(custom,kind){
         if(!isCurrent())return;
 
         if(res.status!=='success'){
-            throw new Error(res.message||'Unable to load expenses');
+            throw new Error(
+                res.message||'Unable to load expenses'
+            );
         }
 
-        showExpenseReportRows(res.expenses||[],'normal',custom);
+        restoreExpenseReportFilters(filters);
+
+        showExpenseReportRows(
+            res.expenses||[],
+            'normal'
+        );
 
     }catch(e){
 
@@ -1327,12 +1650,13 @@ function setupReportControls(custom,kind){
     }finally{
 
         if(isCurrent()){
-            btn.disabled=false;
-            accessSelect.disabled=false;
+
+            oldStates.forEach(item=>{
+                item.control.disabled=item.disabled;
+            });
         }
     }
 };
-
 period.addEventListener('expense-restore',syncPeriodPickers);
 
 $('exReportType').value='Abstract';
@@ -1344,34 +1668,134 @@ toggle();
 
 }
 
-function showExpenseReportRows(rows,kind,custom){
+function showExpenseReportRows(rows,kind){
 
     cachedExpenses=rows;
 
-    const filtered=filterRows(rows,custom,kind);
+    const filtered=filterRows(rows);
     lastReportRows=filtered.slice();
 
     const filters=captureExpenseReportFilters();
     const type=$('exReportType').value||'Abstract';
 
     renderResults(filtered,type);
-    openExpenseReportPage(kind,custom,filters,filtered,type);
+
+    openExpenseReportPage(
+        kind,filters,filtered,type
+    );
 }
-  function filterRows(rows,custom,kind){
-    const p=$('exReportPeriod').value;const type=$('exReportType').value;let from='',to='';const now=new Date();
-    if(custom){from=$('exFromDate').value;to=$('exToDate').value}
-    if((!custom || (!from && !to)) && p==='Date'){from=to=$('exPeriodDate')?.value||dateToday()}
-    else if((!custom || (!from && !to)) && p==='Week'){const reference=$('exPeriodWeek')?.value||dateToday();const d=new Date(reference+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));from=fmt(d);const end=new Date(d);end.setDate(end.getDate()+6);to=fmt(end)}
-    else if((!custom || (!from && !to)) && p==='Month'){const month=$('exPeriodMonth')?.value||dateToday().slice(0,7);const [y,m]=month.split('-').map(Number);from=month+'-01';to=fmt(new Date(y,m,0))}
-    else if((!custom || (!from && !to)) && p==='Year'){const year=Number($('exPeriodYear')?.value)||now.getFullYear();from=year+'-01-01';to=year+'-12-31'}
-    const start=from?new Date(from+'T00:00:00').getTime():null;const end=to?new Date(to+'T23:59:59').getTime():null;
+
+function filterRows(rows){
+
+    const p=$('exReportPeriod').value;
+    let from='',to='';
+
+    if(p==='Between'){
+
+        from=$('exFromDate').value;
+        to=$('exToDate').value;
+
+    }else if(p==='Date'){
+
+        from=to=$('exPeriodDate')?.value||dateToday();
+
+    }else if(p==='Week'){
+
+        const reference=$('exPeriodWeek')?.value||dateToday();
+        const d=new Date(reference+'T12:00:00');
+
+        d.setDate(d.getDate()-((d.getDay()+6)%7));
+
+        from=fmt(d);
+
+        const end=new Date(d);
+        end.setDate(end.getDate()+6);
+
+        to=fmt(end);
+
+    }else if(p==='Month'){
+
+        const month=$('exPeriodMonth')?.value||dateToday().slice(0,7);
+        const [y,m]=month.split('-').map(Number);
+
+        from=month+'-01';
+        to=fmt(new Date(y,m,0));
+
+    }else if(p==='Year'){
+
+        const year=Number(
+            $('exPeriodYear')?.value
+        )||new Date().getFullYear();
+
+        from=year+'-01-01';
+        to=year+'-12-31';
+    }
+
+    const category=$('exFilterCategory').value;
+    const subCategory=$('exFilterSub').value;
+    const payment=$('exFilterPayment').value;
+
+    const min=$('exMinAmount').value;
+    const max=$('exMaxAmount').value;
+
+    const spentBy=$('exFilterSpentBy').value
+        .trim().toLowerCase();
+
+    const q=$('exSearchText').value
+        .trim().toLowerCase();
+
     return rows.filter(r=>{
-      const d=String(r.expenseDate||'').slice(0,10);const dt=d?new Date(d+'T12:00:00').getTime():0;
-      if(start!==null&&dt<start)return false;if(end!==null&&dt>end)return false;
-      if($('exFilterCategory').value&&r.mainCategory!==$('exFilterCategory').value)return false;if($('exFilterSub').value&&r.subCategory!==$('exFilterSub').value&&r.vehicleType!==$('exFilterSub').value)return false;if($('exFilterPayment').value&&r.paymentMode!==$('exFilterPayment').value)return false;const min=$('exMinAmount').value,max=$('exMaxAmount').value;if(min!==''&&Number(r.amount)<=Number(min))return false;if(max!==''&&Number(r.amount)>=Number(max))return false;if(custom){if($('exFilterCategory').value==='Vehicle Maintenance'){if($('exFilterVehicleType').value&&String(r.vehicleType||'')!==$('exFilterVehicleType').value)return false;if($('exFilterMtcType').value&&String(r.maintenanceType||'')!==$('exFilterMtcType').value)return false;}if($('exFilterSpentBy').value.trim()&&String(r.spentBy||'').toLowerCase().indexOf($('exFilterSpentBy').value.trim().toLowerCase())<0)return false;const q=$('exSearchText').value.trim().toLowerCase();if(q&&!`${r.description||''} ${r.mainCategory||''} ${r.subCategory||''} ${r.spentBy||''}`.toLowerCase().includes(q))return false}
-      return true;
+
+        const d=String(r.expenseDate||'').slice(0,10);
+
+        if((from||to)&&!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+
+        if(from&&d<from)return false;
+        if(to&&d>to)return false;
+
+        if(category&&r.mainCategory!==category)return false;
+
+        if(
+            subCategory &&
+            r.subCategory!==subCategory &&
+            r.vehicleType!==subCategory
+        )return false;
+
+        if(payment&&r.paymentMode!==payment)return false;
+
+        if(min!==''&&Number(r.amount)<=Number(min))return false;
+        if(max!==''&&Number(r.amount)>=Number(max))return false;
+
+        if(category==='Vehicle Maintenance'){
+
+            if(
+                $('exFilterVehicleType').value &&
+                String(r.vehicleType||'')!==$('exFilterVehicleType').value
+            )return false;
+
+            if(
+                $('exFilterMtcType').value &&
+                String(r.maintenanceType||'')!==$('exFilterMtcType').value
+            )return false;
+        }
+
+        if(
+            spentBy &&
+            !String(r.spentBy||'').toLowerCase().includes(spentBy)
+        )return false;
+
+        const searchableText=[
+            r.description||'',
+            r.mainCategory||'',
+            r.subCategory||'',
+            r.spentBy||''
+        ].join(' ').toLowerCase();
+
+        if(q&&!searchableText.includes(q))return false;
+
+        return true;
     });
-  }
+}
   function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function formatReportDate(value){const raw=String(value||'').slice(0,10);const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}-${m[2]}-${m[1].slice(2)}`:raw;}
   function renderResults(rows,type){
@@ -1652,11 +2076,9 @@ function showExpenseReportRows(rows,kind,custom){
     if(values.exReportPeriod!==undefined&&$('exReportPeriod'))$('exReportPeriod').value=values.exReportPeriod;
     ['exPeriodDate','exPeriodWeek','exPeriodMonth','exPeriodYear'].forEach(id=>{if(values[id]!==undefined&&$(id))$(id).value=values[id]});
     $('exReportPeriod')?.dispatchEvent(new Event('expense-restore'));
-    if($('exShowColumnsWrap')){const detailed=$('exReportType')?.value==='Detailed';$('exShowColumnsWrap').classList.toggle('hidden',!detailed);$('exShowColumnsWrap').style.setProperty('display',detailed?'flex':'none','important');}
   }
  
-function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
-
+function expenseReportPageTitle(kind,type,period='All',filters=null){
   const mode=type==='Detailed'?'Detailed':'Abstract';
 
   const readValue=(id,fallback)=>
@@ -1824,7 +2246,13 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
 
     suffix=mode==='Abstract' ? '- All' : '- All Records';
   }
+else if(period==='Between'){
 
+    const from=readValue('exFromDate','');
+    const to=readValue('exToDate','');
+
+    suffix=`- ${fullDate(from)} to ${fullDate(to)}`;
+}
   else{
     suffix=`- ${String(period||'All')}`;
   }
@@ -1837,19 +2265,30 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
 
   else if(kind==='all')
     baseTitle='All Expenses';
-
-  else if(custom)
-    baseTitle='Expenses Custom Search';
-
+  
   return `${baseTitle} ${mode} ${suffix}`;
 }
 
-  function openExpenseReportPage(kind,custom,filters,rows,type){
+  function openExpenseReportPage(kind,filters,rows,type){
+
     const output=$('exReportOutput');
     const reportHtml=output?output.innerHTML:'';
-    const selectedPeriod=filters?.exReportPeriod||$('exReportPeriod')?.value||'All';
-    const titleText=expenseReportPageTitle(kind,custom,type,selectedPeriod);
-    lastExpenseReportContext={kind,custom,filters,rows:rows.slice(),type};
+
+    const selectedPeriod=
+        filters?.exReportPeriod||
+        $('exReportPeriod')?.value||
+        'All';
+
+    const titleText=expenseReportPageTitle(
+        kind,type,selectedPeriod,filters
+    );
+
+    lastExpenseReportContext={
+        kind,
+        filters,
+        rows:rows.slice(),
+        type
+    };
     showPage(`<style>
       .expense-page.expense-report-view{max-width:1100px;margin:0 auto}
       .expense-page.expense-report-view>.expense-title{margin-top:-70px!important;margin-bottom:12px!important;padding-top:0!important}
@@ -1957,13 +2396,13 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
     const reportSort=$('expenseReportDateSort');
     if(reportSort)reportSort.onclick=()=>{
       dateSortAscending=!dateSortAscending;
-      const ctx=lastExpenseReportContext||{kind,custom,filters,rows,type};
+const ctx=lastExpenseReportContext||{kind,filters,rows,type};
       const temp=document.createElement('div');temp.style.display='none';
       temp.innerHTML=`<select id="exReportPeriod"><option>${esc(ctx.filters?.exReportPeriod||'All')}</option></select><select id="exShowColumns"><option value="all">All</option><option value="limited">Limited</option></select>`;
       document.body.appendChild(temp);
       const mode=temp.querySelector('#exShowColumns');if(mode)mode.value=ctx.filters?.exShowColumns||'limited';
       renderResults(ctx.rows||rows,ctx.type||type);temp.remove();
-      openExpenseReportPage(ctx.kind||kind,ctx.custom||custom,ctx.filters||filters,ctx.rows||rows,ctx.type||type);
+openExpenseReportPage(ctx.kind||kind,ctx.filters||filters,ctx.rows||rows,ctx.type||type);
     };
     $('exReportOutput')?.querySelectorAll('.expense-photo-preview-btn').forEach(photoBtn=>photoBtn.addEventListener('click',()=>{
       const rawUrl=photoBtn.getAttribute('data-expense-photo')||'';
@@ -1975,7 +2414,7 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
     }));
     $('expenseReportBack').onclick=()=>{
       const ctx=lastExpenseReportContext;
-renderReports(ctx?.kind||kind,ctx?.custom||custom);
+renderReports(ctx?.kind||kind);
       restoreExpenseReportFilters(ctx?.filters||filters);
       if(ctx?.rows)lastReportRows=ctx.rows.slice();
     };
@@ -2242,40 +2681,35 @@ if(format==='pdf'){
     const blob=new Blob([html],{type:mime+';charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='oneFaMiLe_Expense_Report.'+extension;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
-  function renderReports(kind='normal',custom=false){
+ function renderReports(kind='normal'){
+
     activeReport=kind;
     cachedExpenses=[];
     lastReportRows=[];
     lastExpenseReportContext=null;
 
     showPage(shell(
-        custom?'Expenses — Custom Search':'Expenses - Report',
-        reportControls(custom),
+        'Expenses - Report',
+        reportControls(),
         true
     ));
 
     const reportTitle=document.querySelector('.expense-title');
 
-    if(reportTitle)reportTitle.id='expenseReportTitle';
+    if(reportTitle){
+        reportTitle.id='expenseReportTitle';
+    }
 
     const access=$('exReportAccess');
 
-    access.value=custom?'custom':kind;
+    access.value=kind;
 
     access.onchange=()=>{
-        const selected=access.value;
-        const nextCustom=selected==='custom';
 
-        activeReport=nextCustom?'normal':selected;
-
-        if(nextCustom!==custom){
-            const filters=captureExpenseReportFilters();
-            renderReports(activeReport,nextCustom);
-            restoreExpenseReportFilters(filters);
-        }
+        activeReport=access.value;
     };
 
-    setupReportControls(custom,kind);
+    setupReportControls(kind);
 }
   function showInfo(){
     const aboutHtml = `
@@ -2287,14 +2721,13 @@ if(format==='pdf'){
         <p>You can attach up to three photos to an expense. The amount must be greater than zero, and the date and category fields are required before saving.</p>
         <h4>2. Reports</h4>
         <p>Use Abstract reports to review record counts and totals grouped by category or by day, week, month or year. Use Detailed reports to inspect individual expense entries, including date, category, amount, payment type, expense by, sensitivity and attached photos.</p>
-        <h4>3. Custom Search</h4>
-        <p>Filter records using date range, category, sub-category, amount range, payment type, expense by and search text. Vehicle Maintenance records can also be filtered by vehicle type and maintenance type. Reports can be downloaded in PDF, Word or Excel-compatible format.</p>
-        <h4>4. Sensitive Reports</h4>
+        <h4>3. Report Filters</h4>
+<p>Select Between to search expenses within a date range. You can also filter by category, sub-category, amount range, payment type, expense by and search text. Reports can be downloaded in PDF, Word or Excel-compatible format.</p>        <h4>4. Sensitive Reports</h4>
         <p>Mark an expense as Sensitive when appropriate. Normal Reports are intended to exclude sensitive entries. Sensitive Reports and All Reports require the Sensitive Pass Code.</p>
         <h4>5. Family data and privacy</h4>
         <p>Expense entries are associated with the currently selected family and the active login session. Check the selected family and the entered details before saving. Keep your login and Sensitive Pass Code private.</p>
-        <p style="margin-bottom:0"><strong>Tip:</strong> Review the date, amount and category before pressing Save. Use Reports or Custom Search to find saved entries later.</p>
-      </div>`;
+<p style="margin-bottom:0"><strong>Tip:</strong> Review the date, amount and category before pressing Save. Use Reports to find saved entries later.</p>
+</div>`;
     showPage(shell('About Expenses',aboutHtml));
     $('expenseModuleBack').onclick=goBack;
   }
