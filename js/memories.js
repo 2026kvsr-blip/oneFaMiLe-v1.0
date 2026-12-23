@@ -6067,8 +6067,14 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-period-controls{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);width:100%;min-width:0;align-items:end;gap:0}
       .memory-report-page .memory-period-controls.is-full{grid-template-columns:minmax(0,1fr);height:40px}.memory-report-page .memory-period-controls.is-full .memory-period-value{display:none}
       .memory-report-page #memRptPeriod{width:100%;height:40px;min-width:0;padding:0 4px!important;text-align:center;text-align-last:center;appearance:none;background-image:none!important;border-radius:8px 0 0 8px;border-right:0}
-      .memory-report-page .memory-period-controls.is-full #memRptPeriod{border-radius:8px;text-align:left;text-align-last:left;padding:0 10px!important}
-      .memory-report-page .memory-period-value{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:40px;z-index:5}
+.memory-report-page .memory-period-controls.is-full #memRptPeriod{
+    border-radius:8px;
+    border-right:1px solid #9bb9d4!important;
+    text-align:left;
+    text-align-last:left;
+    padding:0 10px!important;
+}
+.memory-report-page .memory-period-value{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:40px;z-index:5}
       .memory-report-page .memory-period-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:40px;min-width:0;margin:0;padding:0 3px;border:1px solid #9bb9d4;border-radius:0 8px 8px 0;background:#fff;color:#222;font:inherit;font-size:11px;line-height:1.1;white-space:normal;overflow:hidden;text-overflow:clip;cursor:pointer;box-sizing:border-box}
       .memory-report-page .memory-period-value input[type=number]{height:40px!important;text-align:center;border-radius:0 8px 8px 0!important;border-left:1px solid #9bb9d4!important}
       .memory-report-page .memory-period-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:100000;width:290px;max-width:calc(100vw - 32px);padding:10px;border:1px solid #9bb9d4;border-radius:9px;background:#fff;color:#222;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:14px;text-align:center;box-sizing:border-box}
@@ -6158,6 +6164,17 @@ function memoryReportsStyleOnce() {
       @media(max-width:600px){.memory-report-view .expense-report-actions{gap:6px!important}.memory-report-view #memoryDownloadBtn,.memory-report-view #memoryReportBack,.memory-report-view #memoryReportHome{font-size:12px!important;padding:7px 2px!important}}
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
+      .memory-report-page #memRptPeriodField {
+    grid-column: 1 / -1 !important;
+}
+
+.memory-report-page #memRptFromField {
+    grid-column: 1 !important;
+}
+
+.memory-report-page #memRptToField {
+    grid-column: 2 !important;
+}
     .memory-report-page .memory-custom-grid #memRptFromField {
     grid-row: 2 !important;
     grid-column: 1 !important;
@@ -6203,7 +6220,6 @@ function memoryReportsFilterPageNew(
                 <option value="normal" ${accessMode === 'normal' ? 'selected' : ''}>Normal Reports</option>
                 <option value="sensitive" ${accessMode === 'sensitive' ? 'selected' : ''}>Sensitive Reports</option>
                 <option value="all" ${accessMode === 'all' ? 'selected' : ''}>All Reports</option>
-                <option value="custom" ${accessMode === 'custom' ? 'selected' : ''}>Custom Search</option>
               </select>
             </div>
             <div class="expense-field">
@@ -6216,7 +6232,7 @@ function memoryReportsFilterPageNew(
                 <label class="expense-label memory-period-context" id="memRptPeriodContext">Today</label>
               </div>
               <div class="memory-period-controls" id="memRptPeriodControls">
-                <select id="memRptPeriod"><option>Today</option><option>This Week</option><option>This Month</option><option>This Year</option><option>All</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option></select>
+                <select id="memRptPeriod"><option>Today</option><option>This Week</option><option>This Month</option><option>This Year</option><option>All</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option><option>Between</option></select>
                 <div class="memory-period-value">
                   <button type="button" class="memory-period-trigger" id="memRptPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">${todayDate.toLocaleDateString('en-GB')}</button>
                   <input type="hidden" id="memRptPeriodDate" value="${todayISO}">
@@ -6227,15 +6243,15 @@ function memoryReportsFilterPageNew(
                 </div>
               </div>
             </div>
-            ${customSearch ? `
-              <div class="expense-field" id="memRptFromField">
+            <div class="expense-field" id="memRptFromField">
     <label class="expense-label" for="memRptFrom">From Date</label>
-    <input type="date" id="memRptFrom">
+    <input type="date" id="memRptFrom" disabled>
 </div>
+
 <div class="expense-field" id="memRptToField">
     <label class="expense-label" for="memRptTo">To Date</label>
-    <input type="date" id="memRptTo">
-</div>            ` : ''}
+    <input type="date" id="memRptTo" disabled>
+</div>
             <div class="expense-field"><label class="expense-label" for="memRptTitle">Title</label><input type="search" id="memRptTitle" placeholder="Search Title"></div>
             <div class="expense-field"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
@@ -6313,8 +6329,33 @@ if (customSearch) {
     let pickerMode = 'calendar';
     const closePicker = () => { periodPicker.hidden=true; periodDisplay.setAttribute('aria-expanded','false'); };
     const updatePeriodDisplay = () => {
-      const p=period.value; let text='',caption='';
-      if(p==='Date') { const v=$('memRptPeriodDate').value||todayISO; text=displayDate(v); const diff=Math.round((parseDate(v)-parseDate(todayISO))/86400000); caption=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':''; }
+const p=period.value; let text='',caption='';
+
+const isBetween = p === 'Between';
+
+const fromInput = $('memRptFrom');
+const toInput = $('memRptTo');
+
+[fromInput, toInput].forEach(input => {
+    if (!input) return;
+
+    input.disabled = !isBetween;
+
+    input.style.setProperty(
+        'background-color',
+        isBetween ? '#ffffff' : '#eaf4ff',
+        'important'
+    );
+
+    input.style.setProperty(
+        'opacity', '1', 'important'
+    );
+
+    if (!isBetween) {
+        input.value = '';
+    }
+});
+       if(p==='Date') { const v=$('memRptPeriodDate').value||todayISO; text=displayDate(v); const diff=Math.round((parseDate(v)-parseDate(todayISO))/86400000); caption=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':''; }
       else if(p==='Week') { const v=$('memRptPeriodWeek').value||todayISO; const start=monday(v),end=new Date(start);end.setDate(start.getDate()+6);text=`${displayDate(iso(start))} – ${displayDate(iso(end))}`;caption=iso(start)===iso(monday(todayISO))?'This Week':''; }
       else if(p==='Month') { const v=$('memRptPeriodMonth').value||todayISO.slice(0,7); const [y,m]=v.split('-').map(Number);text=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'});caption=v===todayISO.slice(0,7)?'This Month':''; }
       else if(p==='Year') { text=$('memRptPeriodYear').value||todayYear;caption=Number(text)===todayYear?'This Year':''; }
@@ -6679,9 +6720,27 @@ window.memoryReportVerifiedAccess = null;
       const token=sessionStorage.getItem('sessionToken')||'';
       if(!token){showMessage('Please login again.','warning',3000);return;}
       const from=$('memRptFrom')?.value||'',to=$('memRptTo')?.value||'';
-      if(customSearch&&from&&to&&from>to){showMessage('From Date cannot be later than To Date.','warning',3000);return;}
-      const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,
-                     periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:customSearch?from:'',toDate:customSearch?to:'',
+const isBetween = $('memRptPeriod').value === 'Between';
+
+if (isBetween && (!from || !to)) {
+    showMessage(
+        'Please select From Date and To Date.',
+        'warning',
+        3000
+    );
+    return;
+}
+
+if (isBetween && from > to) {
+    showMessage(
+        'From Date cannot be later than To Date.',
+        'warning',
+        3000
+    );
+    return;
+}
+       const filters={reportAccess:accessMode,reportType:type.value,periodDate:$('memRptPeriodDate').value,periodWeek:$('memRptPeriodWeek').value,
+                     periodMonth:$('memRptPeriodMonth').value,periodYear:$('memRptPeriodYear').value,fromDate:isBetween?from:'',toDate:isBetween?to:'',
                      title:$('memRptTitle').value.trim(),memoryType:$('memRptMemoryType').value,category:$('memRptCategory').value,place:$('memRptPlace').value.trim(),priority:$('memRptPriority').value,
 mediaTypes:['All'],
                      myGroups:$('memRptGroups').checked,favourites:$('memRptFavourites').checked,visibleTo:$('memRptVisibleTo').value,
@@ -6763,10 +6822,18 @@ const allRows = [
         const countFiles=v=>String(v||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).length;
         const dateObj=v=>{const a=v.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
         const weekStart=v=>{const d=dateObj(v);d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-        const periodKey=x=>{const d=dateOf(x);if(!d)return 'Undated';if(filters.customSearch)return d;switch(period.value){case 'Date':case 'Today':return d;case 'Week':case 'This Week':case 'Weekly':return weekStart(d);case 'Month':case 'This Month':case 'Monthly':return d.slice(0,7);case 'Year':case 'This Year':case 'Yearly':return d.slice(0,4);case 'Daily':return d;default:return 'All';}};
+        const periodKey=x=>{const d=dateOf(x);if(!d)return 'Undated';if(period.value === 'Between')return d;switch(period.value){case 'Date':case 'Today':return d;case 'Week':case 'This Week':case 'Weekly':return weekStart(d);case 'Month':case 'This Month':case 'Monthly':return d.slice(0,7);case 'Year':case 'This Year':case 'Yearly':return d.slice(0,4);case 'Daily':return d;default:return 'All';}};
         let rows=allRows.filter(x=>{
-          const d=dateOf(x); if(filters.customSearch){if(filters.fromDate&&(!d||d<filters.fromDate))return false;if(filters.toDate&&(!d||d>filters.toDate))return false;}
-          else if((period.value==='Date')&&d!==filters.periodDate)return false;
+const d = dateOf(x);
+
+if (period.value === 'Between') {
+    if (filters.fromDate && (!d || d < filters.fromDate))
+        return false;
+
+    if (filters.toDate && (!d || d > filters.toDate))
+        return false;
+}
+else if((period.value==='Date')&&d!==filters.periodDate)return false;
           else if(period.value==='Today'&&d!==todayISO)return false;
           else if((period.value==='Week')&&weekStart(d)!==weekStart(filters.periodWeek))return false;
           else if(period.value==='This Week'&&d&&weekStart(d)!==weekStart(todayISO))return false;
