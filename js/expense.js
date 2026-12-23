@@ -209,28 +209,60 @@ function status(message, type = '') {
     try { openMenu(); return; } catch (e) { console.warn('Expenses menu navigation failed', e); }
     try { const menuButton=$('expensesBtn'); if(menuButton) menuButton.click(); else if(typeof showHome==='function') showHome(); } catch (_) { if(typeof showHome==='function') showHome(); }
   }
-  function openMenu(){
-    const btn=$('expensesBtn'); if(!btn)return;
+ function openMenu(){
+
+    const btn=$('expensesBtn');
+    if(!btn)return;
+
+    cachedExpenses=[];
+    lastReportRows=[];
+    lastExpenseReportContext=null;
+
     if(typeof updateMenuIcon==='function')updateMenuIcon();
     if(typeof setActiveButton==='function')setActiveButton(btn);
-    const html=(typeof pageTitle==='function'?pageTitle('Expenses','images/colorbtns/Expenses1.png'):'<h2 class="page-title">Expenses</h2>')+`
-      <div class="grid-3x2">
-       <button class="grid-btn" id="expenseAddBtn"><img src="images/colorbtns/Add1.png" class="btn-icon"><span>Add Expense</span></button>
-       <button class="grid-btn" id="expenseReportsBtn"><img src="images/colorbtns/Reports1.png" class="btn-icon"><span>Reports</span></button>
-       <button class="grid-btn" id="expenseSensitiveBtn"><img src="images/colorbtns/SensitiveReports1.png" class="btn-icon"><span>Sensitive Reports</span></button>
-       <button class="grid-btn" id="expenseAllReportsBtn"><img src="images/colorbtns/AllReports1.png" class="btn-icon"><span>All Reports</span></button>
-       <button class="grid-btn" id="expenseCustomSearchBtn"><img src="images/colorbtns/CustomSearch1.png" class="btn-icon"><span>Custom Search</span></button>
-       <button class="grid-btn" id="expenseAboutBtn"><img src="images/colorbtns/About1.png" class="btn-icon"><span>About</span></button>
-      </div><div align="center"><button class="back-btn" id="expenseHomeBack">← Back</button></div>`;
+
+    const html=(
+        typeof pageTitle==='function'
+        ?pageTitle('Expenses','images/colorbtns/Expenses1.png')
+        :'<h2 class="page-title">Expenses</h2>'
+    )+`
+        <div class="grid-3x2">
+
+            <button class="grid-btn" id="expenseAddBtn">
+                <img src="images/colorbtns/Add1.png" class="btn-icon">
+                <span>Add Expense</span>
+            </button>
+
+            <button class="grid-btn" id="expenseReportsBtn">
+                <img src="images/colorbtns/Reports1.png" class="btn-icon">
+                <span>Reports</span>
+            </button>
+
+            <button class="grid-btn" id="expenseAboutBtn">
+                <img src="images/colorbtns/About1.png" class="btn-icon">
+                <span>About</span>
+            </button>
+
+        </div>
+
+        <div align="center">
+            <button class="back-btn" id="expenseHomeBack">
+                ← Back
+            </button>
+        </div>`;
+
     showPage(html);
+
     $('expenseAddBtn').onclick=()=>renderForm();
+
     $('expenseReportsBtn').onclick=()=>renderReports('normal');
-    $('expenseSensitiveBtn').onclick=()=>renderSensitiveGate('sensitive');
-    $('expenseAllReportsBtn').onclick=()=>renderSensitiveGate('all');
-    $('expenseCustomSearchBtn').onclick=()=>renderCustomSearch();
+
     $('expenseAboutBtn').onclick=()=>showInfo();
-    $('expenseHomeBack').onclick=()=>{if(typeof showHome==='function')showHome()};
-  }
+
+    $('expenseHomeBack').onclick=()=>{
+        if(typeof showHome==='function')showHome();
+    };
+}
   async function loadMembers(){
     const f=family(); if(!f.familyId||!token())return;
     try{const res=await request('getFamilyMembers');if(res&&res.status==='success')members=(res.members||[]).map(m=>String(m.name||'').trim()).filter(Boolean)}catch(e){console.warn('Expense members load failed',e)}
@@ -512,12 +544,74 @@ finally {
 }    };
     $('expenseResetBtn').onclick=()=>setTimeout(()=>{ selectedExpensePhotos=[null,null,null];updateExpensePhotoSlots();$('exDate').value=dateToday();$('exSpentBySearch').value='';$('exSpentBySearch').disabled=true;$('exAmount').value='';$('exAmount').disabled=true;setPhotoSelectionEnabled(false);vehicleFields.classList.add('hidden');$('exNormalDescription').classList.remove('hidden');sub.innerHTML=selectOptions([],'Select Subcategory');subRow.classList.remove('hidden');sub.required=true;syncEntrySequence();status('');},0);
   }
-  function renderSensitiveGate(kind){
-    activeReport=kind;
+function renderSensitiveGate(kind,filters){
+  activeReport=kind;
     const label=kind==='sensitive'?'Sensitive Reports':'All Reports';
     const inner=`<div class="expense-panel">${field('Pass Code','<input id="exReportPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter Pass Code">','exReportPass')}<div id="expenseStatus" class="expense-status" role="status"></div><div class="expense-actions" style="display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;flex-wrap:nowrap!important;width:100%!important;box-sizing:border-box!important;margin-top:18px!important"><button type="button" id="exVerifyPass" class="expense-primary" style="flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important">Verify</button><button type="button" id="expenseModuleBack" class="expense-secondary" style="flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;background:transparent!important;background-color:transparent!important;color:#2477c8!important;border:1.5px solid #2477c8!important;box-shadow:none!important">← Back</button></div></div>`;
-    showPage(shell(label,inner,true));$('expenseModuleBack').onclick=goBack;
-    $('exVerifyPass').onclick=async()=>{const pass=$('exReportPass').value.trim();if(!pass){status('Enter Pass Code.','error');return}const btn=$('exVerifyPass');btn.disabled=true;try{const res=await request('getExpenses',{reportAccess:kind,passCode:pass});if(res.status!=='success')throw new Error(res.message||'Verification failed.');cachedExpenses=res.expenses||[];renderReports(kind, cachedExpenses)}catch(err){status(err.message,'error');btn.disabled=false}};
+   showPage(shell(label,inner,true));
+
+$('expenseModuleBack').onclick=()=>{
+    renderReports(kind);
+    restoreExpenseReportFilters(filters);
+};
+
+$('exVerifyPass').onclick=async()=>{
+
+    const input=$('exReportPass');
+    const pass=input.value.trim();
+
+    if(!pass){
+        status('Enter Pass Code.','error');
+        return;
+    }
+
+    const btn=$('exVerifyPass');
+    const back=$('expenseModuleBack');
+    const session=token();
+    const familyId=String(family()?.familyId||'');
+
+    const isCurrent=()=>
+        $('exVerifyPass')===btn &&
+        token()===session &&
+        String(family()?.familyId||'')===familyId;
+
+    btn.disabled=true;
+    back.disabled=true;
+    input.disabled=true;
+
+    status('Verifying…');
+
+    try{
+
+        const res=await request('getExpenses',{
+            reportAccess:kind,
+            passCode:pass
+        });
+
+        if(!isCurrent())return;
+
+        if(res.status!=='success'){
+            throw new Error(res.message||'Verification failed.');
+        }
+
+        renderReports(kind);
+        restoreExpenseReportFilters(filters);
+
+        showExpenseReportRows(res.expenses||[],kind,false);
+
+    }catch(err){
+
+        if(isCurrent())status(err.message,'error');
+
+    }finally{
+
+        if(isCurrent()){
+            btn.disabled=false;
+            back.disabled=false;
+            input.disabled=false;
+        }
+    }
+};
   }
   function reportControls(custom=false){
     const types=['Abstract','Detailed'];
@@ -559,8 +653,27 @@ finally {
 .expense-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}
 .expense-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}
 @media(max-width:600px){.expense-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.expense-calendar-day{height:34px}}
-</style><div class="expense-panel"><div class="expense-filter-grid ${custom?'expense-custom-filter-grid':''}">
-      <div class="expense-field expense-report-inline"><label class="expense-label" for="exReportType"><span class="expense-label-text">Report Type</span></label><select id="exReportType">${reportChoiceOptions(types,'Abstract')}</select></div>
+</style>
+
+<div class="expense-panel">
+
+    <div class="expense-field expense-report-inline"
+         style="margin-bottom:12px">
+
+        <label class="expense-label" for="exReportAccess">
+            Report Category
+        </label>
+
+        <select id="exReportAccess">
+            <option value="normal">Normal Reports</option>
+            <option value="sensitive">Sensitive Reports</option>
+            <option value="all">All Reports</option>
+            <option value="custom">Custom Search</option>
+        </select>
+
+    </div>
+
+    <div class="expense-filter-grid ${custom?'expense-custom-filter-grid':''}">      <div class="expense-field expense-report-inline"><label class="expense-label" for="exReportType"><span class="expense-label-text">Report Type</span></label><select id="exReportType">${reportChoiceOptions(types,'Abstract')}</select></div>
       <div class="expense-field expense-report-inline"><div class="expense-period-label-row"><label class="expense-label" for="exReportPeriod"><span class="expense-label-text">Report Period</span></label><label class="expense-label expense-period-context-label" id="exPeriodContextLabel" for="exPeriodDisplay">Today</label></div><div class="expense-period-controls" id="expensePeriodControls"><select id="exReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="expense-period-value" id="expensePeriodValue"><button type="button" class="expense-period-trigger" id="exPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">${dateToday().slice(8,10)}-${dateToday().slice(5,7)}-${dateToday().slice(0,4)}</button><input id="exPeriodDate" type="hidden" value="${dateToday()}" aria-label="Selected report date"><input id="exPeriodWeek" type="hidden" value="${dateToday()}" aria-label="Selected report week date"><input id="exPeriodMonth" type="hidden" value="${dateToday().slice(0,7)}" aria-label="Selected report month"><input id="exPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="expense-period-picker" id="exPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
       <div class="expense-field"><label class="expense-label" for="exFilterCategory"><span class="expense-label-text">Category</span></label><select id="exFilterCategory">${selectOptions(Object.keys(CATEGORIES),'All')}</select></div>
       <div class="expense-field"><label class="expense-label" for="exFilterSub"><span class="expense-label-text">Sub-Category</span></label><select id="exFilterSub">${selectOptions([],'All')}</select></div>
@@ -577,25 +690,44 @@ finally {
       </div><div class="expense-actions expense-report-actions"><button type="button" id="exRunReport" class="expense-primary">Show Report</button><button type="button" id="expenseReportBack" class="expense-secondary">← Back</button></div><div id="expenseStatus" class="expense-status" role="status"></div></div><div id="exReportOutput"></div>`;
   }
   function updateExpenseByOptions(rows){
+
     const list=$('exSearchMembers');
+
     if(!list)return;
-    const names=[...new Set((rows||[]).map(r=>String(r.spentBy||'').trim()).filter(Boolean))]
-      .sort((a,b)=>a.localeCompare(b));
-    list.innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join('');
-    const input=$('exFilterSpentBy');
-    if(input && input.value && !names.some(n=>n.toLowerCase()===input.value.trim().toLowerCase())) input.value='';
-  }
-  function setupReportControls(custom,kind){
+
+    const names=[...new Set(
+        (rows||[])
+        .map(r=>String(r.spentBy||'').trim())
+        .filter(Boolean)
+    )].sort((a,b)=>a.localeCompare(b));
+
+    list.innerHTML=names.map(n=>
+        `<option value="${esc(n)}"></option>`
+    ).join('');
+}
+
+function setupReportControls(custom,kind){
+
     if(custom){
-      updateExpenseByOptions(cachedExpenses);
-      if(!cachedExpenses.length){
-        request('getExpenses',{reportAccess:kind}).then(res=>{
-          if(res && res.status==='success'){
-            cachedExpenses=res.expenses||[];
-            updateExpenseByOptions(cachedExpenses);
-          }
+
+        const list=$('exSearchMembers');
+        const session=token();
+        const familyId=String(family()?.familyId||'');
+
+        request('getExpenses',{reportAccess:'normal'})
+        .then(res=>{
+
+            if(
+                $('exSearchMembers')===list &&
+                token()===session &&
+                String(family()?.familyId||'')===familyId &&
+                res &&
+                res.status==='success'
+            ){
+                updateExpenseByOptions(res.expenses||[]);
+            }
+
         }).catch(()=>{});
-      }
     }
     const period=$('exReportPeriod');
     const typeSelect=$('exReportType');
@@ -842,14 +974,81 @@ finally {
     }
     const syncCategoryFilters=()=>{const c=$('exFilterCategory').value;const vehicle=c==='Vehicle Maintenance';const relatedItems=!c?[]:(vehicle?VEHICLE_TYPES:(CATEGORIES[c]||[]));$('exFilterSub').innerHTML=selectOptions(relatedItems,'All');$('exFilterSub').value='';if(custom){$('exVehicleTypeWrap').classList.toggle('hidden',!vehicle);$('exMtcTypeWrap').classList.toggle('hidden',!vehicle);if(!vehicle){$('exFilterVehicleType').value='';$('exFilterMtcType').value='';}}};
     $('exFilterCategory').onchange=syncCategoryFilters;syncCategoryFilters();
-    $('exRunReport').onclick=async()=>{
-      let rows=cachedExpenses;
-      let access=kind;
-      if(!rows.length){$('exRunReport').disabled=true;status('Loading expenses…');try{const fields={reportAccess:access};const res=await request('getExpenses',fields);if(res.status!=='success')throw new Error(res.message||'Unable to load expenses');rows=res.expenses||[];cachedExpenses=rows;if(custom)updateExpenseByOptions(rows)}catch(e){status(e.message,'error');$('exRunReport').disabled=false;return}finally{$('exRunReport').disabled=false}}
-      const filtered=filterRows(rows,custom,kind);lastReportRows=filtered.slice();const filters=captureExpenseReportFilters();renderResults(filtered,$('exReportType').value||'Abstract');openExpenseReportPage(kind,custom,filters,filtered,$('exReportType').value||'Abstract');
-    };
-    $('exReportType').value='Abstract';syncPeriodOptions();period.value='Date';resetPeriodSelectionToCurrent();syncPeriodPickers();toggle();
-  }
+   $('exRunReport').onclick=async()=>{
+
+    const selected=$('exReportAccess').value;
+    const access=selected==='custom'?'normal':selected;
+
+    if(access==='sensitive'||access==='all'){
+        renderSensitiveGate(access,captureExpenseReportFilters());
+        return;
+    }
+
+    const btn=$('exRunReport');
+    const accessSelect=$('exReportAccess');
+    const session=token();
+    const familyId=String(family()?.familyId||'');
+
+    const isCurrent=()=>
+        $('exRunReport')===btn &&
+        token()===session &&
+        String(family()?.familyId||'')===familyId;
+
+    btn.disabled=true;
+    accessSelect.disabled=true;
+
+    status('Loading expenses…');
+
+    try{
+        const res=await request('getExpenses',{
+            reportAccess:'normal'
+        });
+
+        if(!isCurrent())return;
+
+        if(res.status!=='success'){
+            throw new Error(res.message||'Unable to load expenses');
+        }
+
+        showExpenseReportRows(res.expenses||[],'normal',custom);
+
+    }catch(e){
+
+        if(isCurrent())status(e.message,'error');
+
+    }finally{
+
+        if(isCurrent()){
+            btn.disabled=false;
+            accessSelect.disabled=false;
+        }
+    }
+};
+
+period.addEventListener('expense-restore',syncPeriodPickers);
+
+$('exReportType').value='Abstract';
+syncPeriodOptions();
+period.value='Date';
+resetPeriodSelectionToCurrent();
+syncPeriodPickers();
+toggle();
+
+}
+
+function showExpenseReportRows(rows,kind,custom){
+
+    cachedExpenses=rows;
+
+    const filtered=filterRows(rows,custom,kind);
+    lastReportRows=filtered.slice();
+
+    const filters=captureExpenseReportFilters();
+    const type=$('exReportType').value||'Abstract';
+
+    renderResults(filtered,type);
+    openExpenseReportPage(kind,custom,filters,filtered,type);
+}
   function filterRows(rows,custom,kind){
     const p=$('exReportPeriod').value;const type=$('exReportType').value;let from='',to='';const now=new Date();
     if(custom){from=$('exFromDate').value;to=$('exToDate').value}
@@ -1144,6 +1343,7 @@ finally {
     $('exReportType')?.dispatchEvent(new Event('change'));
     if(values.exReportPeriod!==undefined&&$('exReportPeriod'))$('exReportPeriod').value=values.exReportPeriod;
     ['exPeriodDate','exPeriodWeek','exPeriodMonth','exPeriodYear'].forEach(id=>{if(values[id]!==undefined&&$(id))$(id).value=values[id]});
+    $('exReportPeriod')?.dispatchEvent(new Event('expense-restore'));
     if($('exShowColumnsWrap')){const detailed=$('exReportType')?.value==='Detailed';$('exShowColumnsWrap').classList.toggle('hidden',!detailed);$('exShowColumnsWrap').style.setProperty('display',detailed?'flex':'none','important');}
   }
  
@@ -1467,7 +1667,7 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
     }));
     $('expenseReportBack').onclick=()=>{
       const ctx=lastExpenseReportContext;
-      renderReports(ctx?.kind||kind,cachedExpenses,ctx?.custom||custom);
+renderReports(ctx?.kind||kind,ctx?.custom||custom);
       restoreExpenseReportFilters(ctx?.filters||filters);
       if(ctx?.rows)lastReportRows=ctx.rows.slice();
     };
@@ -1484,14 +1684,41 @@ function expenseReportPageTitle(kind,custom,type,period='All',filters=null){
     const blob=new Blob([html],{type:mime+';charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='oneFaMiLe_Expense_Report.'+extension;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
-  function renderReports(kind='normal',prefetched=null,custom=false){
-    activeReport=kind;if(prefetched)cachedExpenses=prefetched;const title=kind==='sensitive'?'Sensitive Expenses - Report':kind==='all'?'All Expenses - Report':custom?'Expenses — Custom Search':'Expenses - Report';
-    showPage(shell(title,reportControls(!!custom),true));const reportTitle=document.querySelector('.expense-title');if(reportTitle)reportTitle.id='expenseReportTitle';setupReportControls(!!custom,kind);
-  }
-  function renderCustomSearch(){
-    activeReport='normal';cachedExpenses=[];
-    showPage(shell('Expenses — Custom Search',reportControls(true),true));const reportTitle=document.querySelector('.expense-title');if(reportTitle)reportTitle.id='expenseReportTitle';setupReportControls(true,'normal');
-  }
+  function renderReports(kind='normal',custom=false){
+    activeReport=kind;
+    cachedExpenses=[];
+    lastReportRows=[];
+    lastExpenseReportContext=null;
+
+    showPage(shell(
+        custom?'Expenses — Custom Search':'Expenses - Report',
+        reportControls(custom),
+        true
+    ));
+
+    const reportTitle=document.querySelector('.expense-title');
+
+    if(reportTitle)reportTitle.id='expenseReportTitle';
+
+    const access=$('exReportAccess');
+
+    access.value=custom?'custom':kind;
+
+    access.onchange=()=>{
+        const selected=access.value;
+        const nextCustom=selected==='custom';
+
+        activeReport=nextCustom?'normal':selected;
+
+        if(nextCustom!==custom){
+            const filters=captureExpenseReportFilters();
+            renderReports(activeReport,nextCustom);
+            restoreExpenseReportFilters(filters);
+        }
+    };
+
+    setupReportControls(custom,kind);
+}
   function showInfo(){
     const aboutHtml = `
       <div class="expense-panel">
