@@ -6545,7 +6545,22 @@ mediaChecks.forEach(cb => {
       const previous=period.value;
       period.innerHTML=choices.map(v=>`<option value="${v}">${v}</option>`).join('');
       period.value=choices.includes(previous)?previous:(type.value==='Abstract'?'Today':'Date');
-      columnsField.hidden=type.value!=='Detailed';
+columnsField.hidden = false;
+
+const columnsSelect = $('memRptColumns');
+const isDetailed = type.value === 'Detailed';
+
+columnsSelect.disabled = !isDetailed;
+
+columnsSelect.style.setProperty(
+    'background-color',
+    isDetailed ? '#ffffff' : '#eaf4ff',
+    'important'
+);
+
+columnsSelect.style.setProperty(
+    'opacity', '1', 'important'
+);
       updatePeriodDisplay();
     };
     type.onchange=updateReportPeriods;
