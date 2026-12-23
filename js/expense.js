@@ -1673,12 +1673,262 @@ renderReports(ctx?.kind||kind,ctx?.custom||custom);
     };
   }
 
-  function exportExpenseReport(format){
-    const output=$('exReportOutput');
+async function exportExpenseReport(format){
+  const output=$('exReportOutput');
     if(!output || !output.innerHTML.trim()){status('மుందుగా Show Report నొక్కండి.','error');return;}
     const title=$('expenseReportTitle')?.textContent||'oneFaMiLe Expense Report';
     const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px;text-align:left}.expense-summary{display:flex;gap:16px;margin-bottom:16px}.expense-summary-card{border:1px solid #aaa;padding:10px}</style></head><body><h2>${esc(title)}</h2>${output.innerHTML}</body></html>`;
-    if(format==='pdf'){const w=window.open('','_blank');if(!w){status('Popup blocked. Please allow popups to save PDF.','error');return;}w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),300);return;}
+if(format==='pdf'){
+
+    const btn=$('exDownloadBtn');
+    if(btn?.disabled)return;
+
+    const oldText=btn?.textContent||'Download ▾';
+    const session=token();
+    const familyId=String(family()?.familyId||'');
+
+    const current=()=>
+        $('exReportOutput')===output &&
+        token()===session &&
+        String(family()?.familyId||'')===familyId;
+
+    if(btn){
+        btn.disabled=true;
+        btn.textContent='Downloading...';
+    }
+
+    try{
+
+        const loadPdfScript=src=>new Promise((resolve,reject)=>{
+
+            const script=document.createElement('script');
+
+            script.src=src;
+            script.onload=resolve;
+
+            script.onerror=()=>{
+                script.remove();
+                reject(new Error('PDF library loading failed.'));
+            };
+
+            document.head.appendChild(script);
+        });
+
+        if(!window.jspdf?.jsPDF){
+
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'
+            );
+        }
+
+        const {jsPDF}=window.jspdf;
+
+        if(typeof jsPDF.API.autoTable!=='function'){
+
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js'
+            );
+        }
+
+        if(!current())return;
+
+        const pdfText=value=>String(value||'')
+            .replace(/₹/g,'Rs. ')
+            .replace(/[—–↳]/g,'-');
+
+        const doc=new jsPDF({
+            orientation:'landscape',
+            unit:'mm',
+            format:'a4'
+        });
+
+        const width=doc.internal.pageSize.getWidth();
+        const height=doc.internal.pageSize.getHeight();
+        const margin=8;
+
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(15);
+        doc.setTextColor(45,82,116);
+
+        doc.text(
+            pdfText(title),
+            width/2,
+            13,
+            {align:'center'}
+        );
+
+        const summary=Array.from(
+            output.querySelectorAll('.expense-summary-card')
+        ).map(card=>pdfText(
+            (card.querySelector('small')?.textContent||'')+
+            ' '+
+            (card.querySelector('strong')?.textContent||'')
+        )).join('    |    ');
+
+        doc.setFontSize(10);
+
+        doc.text(summary,width/2,20,{
+            align:'center'
+        });
+
+        let y=26;
+
+        const tables=Array.from(
+            output.querySelectorAll('table')
+        );
+
+        if(!tables.length){
+            throw new Error('No report tables found.');
+        }
+
+        tables.forEach(original=>{
+
+            const table=original.cloneNode(true);
+
+            table.querySelectorAll(
+                'tr[hidden],.expense-abstract-toggle'
+            ).forEach(el=>el.remove());
+
+            if(table.querySelector('thead .expense-edit-cell')){
+
+                Array.from(table.rows).forEach(row=>{
+
+                    const edit=row.querySelector('.expense-edit-cell');
+
+                    if(edit){
+                        edit.remove();
+                    }else{
+
+                        const last=row.cells[row.cells.length-1];
+
+                        if(last?.colSpan>1){
+                            last.colSpan--;
+                        }else if(
+                            last &&
+                            row.classList.contains('expense-report-total') &&
+                            !last.textContent.trim()
+                        ){
+                            last.remove();
+                        }
+                    }
+                });
+            }
+
+            table.querySelectorAll('td,th').forEach(cell=>{
+
+                const photos=cell.querySelectorAll('[data-expense-photo]');
+
+                if(photos.length){
+
+                    cell.textContent=Array.from(
+                        photos,(_,i)=>'Photo '+(i+1)
+                    ).join(', ');
+                }
+
+                cell.textContent=pdfText(cell.textContent.trim());
+            });
+
+            if(y>height-35){
+                doc.addPage();
+                y=12;
+            }
+
+            doc.autoTable({
+
+                html:table,
+                includeHiddenHtml:true,
+
+                startY:y,
+                theme:'grid',
+
+                tableWidth:width-margin*2,
+
+                margin:{
+                    top:10,
+                    bottom:10,
+                    left:margin,
+                    right:margin
+                },
+
+                showHead:'everyPage',
+                rowPageBreak:'avoid',
+
+                styles:{
+                    font:'helvetica',
+                    fontSize:7,
+                    cellPadding:1.5,
+                    overflow:'linebreak',
+                    valign:'middle',
+                    textColor:[30,30,30],
+                    lineColor:[150,150,150],
+                    lineWidth:0.15
+                },
+
+                headStyles:{
+                    fillColor:[229,240,251],
+                    textColor:[30,30,30],
+                    fontStyle:'bold',
+                    halign:'center'
+                },
+
+                didParseCell(data){
+
+                    const row=data.cell.raw?.parentElement;
+
+                    if(
+                        row?.classList.contains('expense-report-subheading') ||
+                        row?.classList.contains('expense-report-total')
+                    ){
+                        data.cell.styles.fontStyle='bold';
+                        data.cell.styles.fillColor=[229,240,251];
+                    }
+                }
+            });
+
+            y=doc.lastAutoTable.finalY+8;
+        });
+
+        const pages=doc.getNumberOfPages();
+
+        for(let page=1;page<=pages;page++){
+
+            doc.setPage(page);
+            doc.setFont('helvetica','normal');
+            doc.setFontSize(8);
+            doc.setTextColor(100);
+
+            doc.text(
+                page+' / '+pages,
+                width/2,
+                height-4,
+                {align:'center'}
+            );
+        }
+
+        if(current()){
+            doc.save('oneFaMiLe_Expense_Report.pdf');
+        }
+
+    }catch(err){
+
+        if(current()){
+            showMessage(
+                err.message||'PDF download failed.',
+                'error',
+                3000
+            );
+        }
+
+    }finally{
+
+        if(btn?.isConnected){
+            btn.disabled=false;
+            btn.textContent=oldText;
+        }
+    }
+
+    return;
+} 
     const mime=format==='word'?'application/msword':'application/vnd.ms-excel';
     const extension=format==='word'?'doc':'xls';
     const blob=new Blob([html],{type:mime+';charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='oneFaMiLe_Expense_Report.'+extension;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
