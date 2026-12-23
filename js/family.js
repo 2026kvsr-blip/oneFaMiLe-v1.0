@@ -453,6 +453,61 @@ function clearOldFamilyCacheForCurrentUser(){
     }
 
 }
+function familyPageTitleText(label, selectedName) {
+
+    let rawName = selectedName;
+
+    if (rawName === undefined) {
+
+        const family = JSON.parse(
+            localStorage.getItem("currentFamily") || "null"
+        );
+
+        const user = JSON.parse(
+            sessionStorage.getItem("user") || "null"
+        );
+
+        const userId = String(
+            user?.userId || ""
+        ).trim();
+
+        const isOwner =
+            !!sessionStorage.getItem("sessionToken") &&
+            !!family?.familyId &&
+            !!userId &&
+            String(family.ownerUserId || "").trim() === userId;
+
+        rawName = isOwner ? family.familyName : "";
+    }
+
+    const name = String(rawName || "")
+        .trim()
+        .replace(/\s+Family$/i, "");
+
+    const familyLabel = name ? name + " Family" : "";
+
+    if (label === "About") {
+
+        return familyLabel
+            ? "About " + familyLabel + " App"
+            : "About Family App";
+    }
+
+    return familyLabel
+        ? familyLabel + " - " + label
+        : label;
+}
+
+
+function familyPageTitleHTML(label, selectedName) {
+
+    return familyPageTitleText(label, selectedName)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 /* =====================================
    FIND THE FAMILY PAGE TITLE ICON ONLY
    Excludes bottom navigation buttons so their labels never change.
@@ -6419,8 +6474,8 @@ if(familyAboutBtn){
                 class="family-about-title-icon">
 
             <h2>
-                About Family App
-            </h2>
+${familyPageTitleHTML("About")}
+</h2>
 
         </div>
 
@@ -6537,8 +6592,10 @@ function openRelationsPage(publicMembers = null, publicFamilyTitle = ""){
     `
     +
     pageTitle(
-        publicFamilyTitle ? `${publicFamilyTitle} - Relations` : "Relations",
-        "images/colorbtns/Relations1.png"
+familyPageTitleHTML(
+    "Relations",
+    publicFamilyTitle || undefined
+),        "images/colorbtns/Relations1.png"
     )
     +
     `
@@ -12001,9 +12058,12 @@ window.openSearchEditMemberPage =
             showPage(
 
                 pageTitle(
-                    (JSON.parse(sessionStorage.getItem("publicFamilyEditTarget") || "null")?.familyName || "")
-                        ? (JSON.parse(sessionStorage.getItem("publicFamilyEditTarget") || "null").familyName + " - Edit Member")
-                        : "Update Member",
+                   familyPageTitleHTML(
+    "Update Member",
+    JSON.parse(
+        sessionStorage.getItem("publicFamilyEditTarget") || "null"
+    )?.familyName || undefined
+),
                     "images/colorbtns/CustomSearch1.png"
                 )
 
@@ -14473,7 +14533,53 @@ const editMember =
             "editMember"
         ) || "null"
     );
+const savedMemberMaritalStatus = String(
+    editMember?.maritalStatus || ""
+).trim().toLowerCase();
 
+let savedMemberDob = "";
+
+
+function hasUnchangedMarriage(dobValue) {
+
+    return savedMemberMaritalStatus === "yes" &&
+        savedMemberDob !== "" &&
+        String(dobValue || "") === savedMemberDob;
+}
+
+
+function updateUnder18MarriageConfirmation(dobValue) {
+
+    hideMarriageConfirmation();
+
+    if (hasUnchangedMarriage(dobValue)) {
+
+        showPartner();
+
+        if (marriageDateGroup) {
+            marriageDateGroup.style.display = "flex";
+        }
+
+        return;
+    }
+
+    hidePartner();
+
+    if (marriageConfirmation) {
+        marriageConfirmation.style.display = "flex";
+    }
+}
+
+
+if (!editMember && memberLifeStatus) {
+
+    memberLifeStatus.value = "Living";
+
+    memberLifeStatus.dispatchEvent(
+        new Event("change", { bubbles: true })
+    );
+
+}
 const isRestrictedPersonalEdit = Boolean(
     editMember &&
     publicEditTargetForTitle &&
@@ -14534,10 +14640,12 @@ if(existingPhoto){
 
     if(pageHeading){
 
-        const publicEditTargetForHeading = JSON.parse(sessionStorage.getItem("publicFamilyEditTarget") || "null");
-        pageHeading.textContent = publicEditTargetForHeading
-            ? (String(publicEditTargetForHeading.familyName || "Unnamed Family").trim().replace(/\s+Family$/i, "") + " Family - Edit Member")
-            : "Update Member";
+        pageHeading.textContent = familyPageTitleText(
+    "Update Member",
+    publicEditTargetForTitle
+        ? publicEditTargetForTitle.familyName || ""
+        : undefined
+);
 
     }
 
@@ -14668,7 +14776,7 @@ if(editDobField){
 
     editDobField.value =
         dobValue;
-
+savedMemberDob = editDobField.value;
 
     console.log(
         "EDIT DOB:",
@@ -15777,21 +15885,9 @@ if(memberDob){
                    ask confirmation again
                 */
 
-                if(
-                    marriedYes &&
-                    marriedYes.checked
-                ){
-
-                    hidePartner();
-
-                    if(marriageConfirmation){
-
-                        marriageConfirmation.style.display =
-                            "flex";
-
-                    }
-
-                }
+               if (marriedYes && marriedYes.checked) {
+    updateUnder18MarriageConfirmation(this.value);
+}
 
             }
 
@@ -15845,19 +15941,10 @@ if(marriedYes){
 
             /* Under 18 */
 
-            if(age < 18){
-
-                if(marriageConfirmation){
-
-                    marriageConfirmation.style.display =
-                        "flex";
-
-                }
-
-                return;
-
-            }
-
+            if (age < 18) {
+    updateUnder18MarriageConfirmation(memberDob.value);
+    return;
+}
 
             /* 18 or above */
 
@@ -19361,36 +19448,27 @@ if(!maritalField){
    CONFIRMATION REQUIRED
    ================================= */
 
-if(
+if (
     age < 18 &&
-    maritalStatus.toLowerCase() === "yes"
-){
+    maritalStatus.toLowerCase() === "yes" &&
+    !hasUnchangedMarriage(dob)
+) {
+    if (!confirmMarriageYes?.checked) {
 
-    const confirmationSelected =
-        (
-            confirmMarriageYes &&
-            confirmMarriageYes.checked
-        ) ||
-        (
-            confirmMarriageNo &&
-            confirmMarriageNo.checked
-        );
-
-
-    if(!confirmationSelected){
+        if (marriageConfirmation) {
+            marriageConfirmation.style.display = "flex";
+        }
 
         showMessage(
-            'Please Confirm marital status?',
+            "Please Confirm marital status?",
             "warning",
             3000
         );
 
         return;
-
     }
-
-}
-   /* ================================
+}  
+    /* ================================
        RELATIONS
        ================================ */
 
@@ -22913,7 +22991,7 @@ const familyName = rawFamilyName
 </style>
     `
     + pageTitle(
-        familyName ? familyName + " - Family Tree" : "Family Tree",
+familyPageTitleHTML("Tree View", rawFamilyName),
         "images/colorbtns/Family1.png"
     )
     + `
