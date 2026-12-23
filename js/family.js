@@ -6645,6 +6645,7 @@ familyPageTitleHTML(
             <span
                 id="relationsSortAZ"
                 class="partner-sort-arrow"
+                             style="display:none;"
                 title="Alphabetical Order">
                 A↕Z
             </span>
@@ -6652,6 +6653,7 @@ familyPageTitleHTML(
             <span
                 id="relationsSortID"
                 class="partner-sort-arrow"
+                style="display:none;"
                 title="ID Number Order">
                 1↕9
             </span>
@@ -7607,7 +7609,24 @@ if(relationsMemberCount){
         matchingMembers.length;
 
 }
+relationsMemberSearch
+    .closest(".partner-search-input-wrap")
+    ?.classList.remove("relations-name-selected");
 
+[relationsSortAZ, relationsSortID].forEach(btn => {
+
+    if (btn) {
+        btn.style.display =
+            matchingMembers.length > 0
+                ? "inline-flex"
+                : "none";
+    }
+
+});
+
+if (relationsMemberCount) {
+    relationsMemberCount.style.display = "inline-flex";
+}
         /* =================================
    RELATIONS MEMBERS SORTING
    ================================= */
@@ -20708,7 +20727,196 @@ if(memberBackBtn){
 
 };
     
-    
+    // ENABLE UPDATE ONLY WHEN MEMBER DATA CHANGES
+
+if (editMember) {
+
+    function readEditableMemberState() {
+
+        const value = id => String(
+            document.getElementById(id)?.value || ""
+        ).trim();
+
+        const maritalStatus = String(
+            document.querySelector(
+                'input[name="memberMaritalStatus"]:checked'
+            )?.value || ""
+        ).trim().toLowerCase();
+
+        const lifeStatus = value("memberLifeStatus");
+
+        const state = [
+            value("memberName"),
+            value("memberGender"),
+            maritalStatus,
+            value("memberFather"),
+            value("memberMother"),
+            value("memberPartner")
+        ];
+
+        if (!isRestrictedPersonalEdit) {
+
+            state.push(
+                value("memberDob"),
+
+                maritalStatus === "yes"
+                    ? value("memberMarriageDate") : "",
+
+                lifeStatus,
+                value("memberNativePlace"),
+                value("memberOccupation"),
+                value("memberQualification"),
+                value("memberBloodGroup"),
+
+                lifeStatus.toLowerCase() === "deceased"
+                    ? "" : value("memberMobileNumber"),
+
+                value("memberCurrentPlace"),
+
+                lifeStatus.toLowerCase() === "deceased"
+                    ? value("memberDeceasedDate") : "",
+
+                value("memberAboutMe"),
+
+                !!document.getElementById(
+                    "memberPhoto"
+                )?.files?.length
+            );
+        }
+
+        return JSON.stringify(state);
+    }
+
+
+    const originalMemberState =
+        readEditableMemberState();
+
+    const originalUpdateHandler =
+        saveMemberBtn.onclick;
+
+    let memberUpdateRunning = false;
+
+
+    function hasMemberChanges() {
+
+        return readEditableMemberState() !==
+            originalMemberState;
+    }
+
+
+    function refreshMemberUpdateButton() {
+
+        const enabled =
+            !memberUpdateRunning && hasMemberChanges();
+
+        saveMemberBtn.disabled = !enabled;
+
+        saveMemberBtn.style.opacity =
+            enabled ? "" : "0.5";
+
+        saveMemberBtn.style.cursor =
+            enabled ? "" : "not-allowed";
+    }
+
+
+    const trackedEvents = [
+        "input",
+        "change",
+        "click"
+    ];
+
+
+    function handleMemberFormEvent() {
+
+        if (!saveMemberBtn.isConnected) {
+
+            trackedEvents.forEach(type => {
+
+                document.removeEventListener(
+                    type,
+                    handleMemberFormEvent,
+                    true
+                );
+
+            });
+
+            return;
+        }
+
+        // Read after dropdown click handlers finish.
+
+        setTimeout(() => {
+
+            if (saveMemberBtn.isConnected) {
+
+                refreshMemberUpdateButton();
+
+            }
+
+        }, 0);
+    }
+
+
+    trackedEvents.forEach(type => {
+
+        document.addEventListener(
+            type,
+            handleMemberFormEvent,
+            true
+        );
+
+    });
+
+
+    saveMemberBtn.onclick = async function(event) {
+
+        if (
+            memberUpdateRunning ||
+            !hasMemberChanges()
+        ) {
+            refreshMemberUpdateButton();
+            return;
+        }
+
+        memberUpdateRunning = true;
+
+        refreshMemberUpdateButton();
+
+        try {
+
+            await originalUpdateHandler.call(this, event);
+
+        } catch (error) {
+
+            console.error(
+                "Member update failed:",
+                error
+            );
+
+            saveMemberBtn.textContent = "Update";
+
+            showMessage(
+                "Unable to update Member.",
+                "error",
+                3000
+            );
+
+        } finally {
+
+            memberUpdateRunning = false;
+
+            if (saveMemberBtn.isConnected) {
+
+                refreshMemberUpdateButton();
+
+            }
+        }
+    };
+
+
+    refreshMemberUpdateButton();
+
+}
    /* =============================
        ADD ALL 3 BUTTONS
        ============================= */
@@ -23035,6 +23243,7 @@ familyPageTitleHTML("Tree View", rawFamilyName),
             <span
                 id="familyTreeSortAZ"
                 class="partner-sort-arrow"
+                  style="display:none;"
                 title="Alphabetical Order">
                 A↕Z
             </span>
@@ -23042,6 +23251,7 @@ familyPageTitleHTML("Tree View", rawFamilyName),
             <span
                 id="familyTreeSortID"
                 class="partner-sort-arrow"
+                style="display:none;"
                 title="ID Number Order">
                 1↕9
             </span>
@@ -23485,7 +23695,24 @@ if(familyTreeMemberCount){
 
 }
 
+familyTreeSearchInput
+    .closest(".partner-search-input-wrap")
+    ?.classList.remove("family-tree-name-selected");
 
+[familyTreeSortAZ, familyTreeSortID].forEach(btn => {
+
+    if (btn) {
+        btn.style.display =
+            matchingMembers.length > 0
+                ? "inline-flex"
+                : "none";
+    }
+
+});
+
+if (familyTreeMemberCount) {
+    familyTreeMemberCount.style.display = "inline-flex";
+}
     /* =====================================
        NO MATCH
        ===================================== */
