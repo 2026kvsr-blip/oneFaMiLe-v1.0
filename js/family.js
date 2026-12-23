@@ -487,11 +487,8 @@ function familyPageTitleText(label, selectedName) {
     const familyLabel = name ? name + " Family" : "";
 
     if (label === "About") {
-
-        return familyLabel
-            ? "About " + familyLabel + " App"
-            : "About Family App";
-    }
+    return "About oneFaMiLe - Family app";
+}
 
     return familyLabel
         ? familyLabel + " - " + label
