@@ -991,10 +991,10 @@ function reportControls(){
 .expense-page .expense-unified-filter-grid #exFromDate:disabled,
 .expense-page .expense-unified-filter-grid #exToDate:disabled,
 .expense-page .expense-unified-filter-grid #exShowColumns:disabled{
-    background:#eef0f3 !important;
-    border-color:#c4cbd4 !important;
-    color:#88929c !important;
-    -webkit-text-fill-color:#88929c !important;
+    background:#eef7ff !important;
+    border-color:#c4d4ff !important;
+    color:#61778b !important;
+    -webkit-text-fill-color:#61778b !important;
     opacity:1 !important;
     cursor:not-allowed;
 }
@@ -2706,9 +2706,8 @@ if(format==='pdf'){
 
     access.onchange=()=>{
 
-        activeReport=access.value;
-    };
-
+    renderReports(access.value);
+};
     setupReportControls(kind);
 }
   function showInfo(){
