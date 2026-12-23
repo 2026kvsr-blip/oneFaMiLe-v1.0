@@ -6196,6 +6196,17 @@ function memoryReportsStyleOnce() {
     grid-column: 2 !important;
     min-width: 0 !important;
 }
+.memory-report-page #memRptPlaceField {
+    grid-row: 5 !important;
+    grid-column: 1 !important;
+    min-width: 0 !important;
+}
+
+.memory-report-page #memRptPriorityField {
+    grid-row: 5 !important;
+    grid-column: 2 !important;
+    min-width: 0 !important;
+}
     .memory-report-page .memory-custom-grid #memRptFromField {
     grid-row: 2 !important;
     grid-column: 1 !important;
@@ -6276,8 +6287,8 @@ function memoryReportsFilterPageNew(
             <div class="expense-field" id="memRptTitleField"><label class="expense-label" for="memRptTitle">Title</label><input type="search" id="memRptTitle" placeholder="Search Title"></div>
             <div class="expense-field" id="memRptMemoryTypeField"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
             <div class="expense-field" id="memRptCategoryField"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
-            <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
-            <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
+            <div class="expense-field" id="memRptPlaceField"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
+            <div class="expense-field" id="memRptPriorityField"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
             <div class="expense-field" id="memRptDescriptionField"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Enter any part of Description"></div>
            
 
