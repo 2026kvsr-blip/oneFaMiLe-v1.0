@@ -6496,9 +6496,9 @@ mediaChecks.forEach(cb => {
     });
 });
    const updateReportPeriods=()=>{
-      const choices=type.value==='Abstract'
-        ? ['Today','This Week','This Month','This Year','All','Daily','Weekly','Monthly','Yearly']
-        : ['Date','Week','Month','Year','All'];
+     const choices=type.value==='Abstract'
+    ? ['Today','This Week','This Month','This Year','All','Daily','Weekly','Monthly','Yearly','Between']
+    : ['Date','Week','Month','Year','All','Between'];
       const previous=period.value;
       period.innerHTML=choices.map(v=>`<option value="${v}">${v}</option>`).join('');
       period.value=choices.includes(previous)?previous:(type.value==='Abstract'?'Today':'Date');
@@ -7113,10 +7113,10 @@ const createdByCell = createdByText.toLowerCase() === 'my self'
 const dateLabel = fmtDate(memoryDate);
 let periodText = '';
 
-if (filters.customSearch) {
+if (period.value === 'Between') {
     periodText = filters.fromDate && filters.toDate
-        ? `Custom - ${fmtDate(filters.fromDate)} to ${fmtDate(filters.toDate)}`
-        : `Custom - ${dateLabel}`;
+        ? `Between - ${fmtDate(filters.fromDate)} to ${fmtDate(filters.toDate)}`
+        : `Between - ${dateLabel}`;
 } else {
     switch (period.value) {
         case 'Date':
@@ -7342,8 +7342,8 @@ if (period.value === 'Month') {
 } else if (period.value === 'Week') {
     periodLabel = weekRangeLabel(filters.periodWeek).replace('Week - ', '');
 }
-if (filters.customSearch) {
-    const from = filters.fromDate;
+if (period.value === 'Between') {
+   const from = filters.fromDate;
     const to = filters.toDate;
 
     if (from && to) {
