@@ -107,7 +107,21 @@ async function compressExpensePhoto(file){
 
 function status(message, type = '') {
   const el = $('expenseStatus');
+if(type==='error'){
 
+    if(el){
+        el.textContent='';
+        el.className='expense-status';
+    }
+
+    showMessage(
+        message||'Something went wrong.',
+        'error',
+        3000
+    );
+
+    return;
+}
   // విజయ సందేశం ప్రత్యేక Popup‌గా చూపించాలి
   if (type === 'success') {
     if (el) {
@@ -480,8 +494,18 @@ formControls.forEach(control => {
 });
 
 // Save Button text మార్చాలి
-btn.textContent = 'Saving…';
+btn.textContent = editRecord ? 'Updating…' : 'Saving…';
       try {
+        const saveSession=token();
+
+const saveFamilyId=String(
+    family()?.familyId||''
+);
+
+const isCurrentSave=()=>
+    $('expenseForm')===form &&
+    token()===saveSession &&
+    String(family()?.familyId||'')===saveFamilyId;
   const photoFiles = selectedExpensePhotos.slice();
 
   const payload = {
@@ -503,8 +527,54 @@ btn.textContent = 'Saving…';
       photoFiles[i] ? await compressExpensePhoto(photoFiles[i]) : '';
   }
 
-  if(editRecord)payload.expenseId=String(editRecord.expenseId||'');
-  const res = await request(editRecord?'updateExpense':'saveExpense', payload);
+  if(!isCurrentSave())return;
+
+let res;
+
+if(editRecord){
+
+    payload.expenseId=String(editRecord.expenseId||'');
+
+    const existingSensitive=String(
+        editRecord.sensitive||''
+    ).trim().toLowerCase();
+
+    if(existingSensitive!=='no'){
+
+        res=await requestSensitiveExpenseUpdate(
+            payload,
+            form,
+            saveSession,
+            saveFamilyId
+        );
+
+    }else{
+
+        res=await request('updateExpense',payload);
+
+        if(
+            isCurrentSave() &&
+            res.status!=='success' &&
+            String(res.message||'').includes(
+                'Sensitive Pass Code is required to update this expense'
+            )
+        ){
+
+            res=await requestSensitiveExpenseUpdate(
+                payload,
+                form,
+                saveSession,
+                saveFamilyId
+            );
+        }
+    }
+
+}else{
+
+    res=await request('saveExpense',payload);
+}
+
+if(!res||!isCurrentSave())return;
 
   if (res.status !== 'success') {
     throw new Error(res.message || 'Could not save expense.');
@@ -544,6 +614,244 @@ finally {
 }    };
     $('expenseResetBtn').onclick=()=>setTimeout(()=>{ selectedExpensePhotos=[null,null,null];updateExpensePhotoSlots();$('exDate').value=dateToday();$('exSpentBySearch').value='';$('exSpentBySearch').disabled=true;$('exAmount').value='';$('exAmount').disabled=true;setPhotoSelectionEnabled(false);vehicleFields.classList.add('hidden');$('exNormalDescription').classList.remove('hidden');sub.innerHTML=selectOptions([],'Select Subcategory');subRow.classList.remove('hidden');sub.required=true;syncEntrySequence();status('');},0);
   }
+  function requestSensitiveExpenseUpdate(payload,form,session,familyId){
+
+    return new Promise((resolve,reject)=>{
+
+        const overlay=document.createElement('div');
+
+        overlay.id='expenseUpdatePassPopup';
+
+        overlay.style.cssText=`
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:15px;
+            box-sizing:border-box;
+            z-index:90000;
+        `;
+
+        overlay.innerHTML=`
+            <div role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="expenseUpdatePassTitle"
+                 style="
+                    width:100%;
+                    max-width:350px;
+                    background:#e9f6ff;
+                    border:1px solid #c4d4ff;
+                    border-radius:16px;
+                    padding:22px;
+                    box-sizing:border-box;
+                    text-align:center;
+                 ">
+
+                <h3 id="expenseUpdatePassTitle"
+                    style="color:#2A6EB0;margin:0 0 18px;">
+                    Sensitive Expense Update
+                </h3>
+
+                <input type="password"
+                       id="expenseUpdatePassInput"
+                       inputmode="numeric"
+                       maxlength="6"
+                       autocomplete="off"
+                       placeholder="Enter Pass Code"
+                       aria-label="Sensitive Pass Code"
+                       style="
+                            width:100%;
+                            height:42px;
+                            box-sizing:border-box;
+                            border:1px solid #a8bfd8;
+                            border-radius:8px;
+                            padding:10px;
+                            font-size:16px;
+                       ">
+
+                <div style="
+                    display:flex;
+                    gap:10px;
+                    margin-top:18px;
+                ">
+
+                    <button type="button"
+                            id="expenseUpdateVerifyBtn"
+                            style="
+                                flex:1;
+                                height:40px;
+                                background:#4A9FE8;
+                                color:white;
+                                border:0;
+                                border-radius:8px;
+                            ">
+                        Verify
+                    </button>
+
+                    <button type="button"
+                            id="expenseUpdateBackBtn"
+                            style="
+                                flex:1;
+                                height:40px;
+                                background:transparent;
+                                color:#2A6EB0;
+                                border:1px solid #2A6EB0;
+                                border-radius:8px;
+                            ">
+                        ← Back
+                    </button>
+
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        const input=$('expenseUpdatePassInput');
+        const verify=$('expenseUpdateVerifyBtn');
+        const back=$('expenseUpdateBackBtn');
+
+        let busy=false;
+        let settled=false;
+
+        const isCurrent=()=>
+            $('expenseForm')===form &&
+            token()===session &&
+            String(family()?.familyId||'')===familyId;
+
+        const finish=(result,error)=>{
+
+            if(settled)return;
+
+            settled=true;
+            observer.disconnect();
+
+            input.value='';
+            overlay.remove();
+
+            if(error)reject(error);
+            else resolve(result);
+        };
+
+        const observer=new MutationObserver(()=>{
+
+            if(!isCurrent()){
+                finish(null);
+            }
+        });
+
+        observer.observe(document.body,{
+            childList:true,
+            subtree:true
+        });
+
+        back.onclick=()=>{
+
+            if(!busy)finish(null);
+        };
+
+        verify.onclick=async()=>{
+
+            if(busy||settled)return;
+
+            if(!isCurrent()){
+                finish(null);
+                return;
+            }
+
+            const pass=input.value.trim();
+
+            if(!/^\d{6}$/.test(pass)){
+
+                showMessage(
+                    'Enter a valid 6-digit Pass Code.',
+                    'warning',
+                    3000
+                );
+
+                input.focus();
+                return;
+            }
+
+            busy=true;
+
+            verify.disabled=true;
+            back.disabled=true;
+            input.disabled=true;
+
+            verify.textContent='Verifying...';
+
+            try{
+
+                const res=await request('updateExpense',{
+                    ...payload,
+                    passCode:pass
+                });
+
+                if(!isCurrent()){
+                    finish(null);
+                    return;
+                }
+
+                if(
+                    res.status!=='success' &&
+                    String(res.message||'').includes(
+                        'Sensitive Pass Code is required to update this expense'
+                    )
+                ){
+
+                    input.value='';
+
+                    showMessage(
+                        'Incorrect Sensitive Pass Code.',
+                        'error',
+                        3000
+                    );
+
+                    return;
+                }
+
+                finish(res);
+
+            }catch(err){
+
+                finish(null,err);
+
+            }finally{
+
+                if(!settled){
+
+                    busy=false;
+
+                    verify.disabled=false;
+                    back.disabled=false;
+                    input.disabled=false;
+
+                    verify.textContent='Verify';
+
+                    input.focus();
+                }
+            }
+        };
+
+        overlay.addEventListener('keydown',event=>{
+
+            if(event.key==='Enter'){
+
+                event.preventDefault();
+                verify.click();
+
+            }else if(event.key==='Escape'&&!busy){
+
+                finish(null);
+            }
+        });
+
+        input.focus();
+    });
+}
 function renderSensitiveGate(kind,filters){
   activeReport=kind;
     const label=kind==='sensitive'?'Sensitive Reports':'All Reports';
