@@ -6165,15 +6165,36 @@ function memoryReportsStyleOnce() {
       .memory-report-page #memRptMediaField{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-bottom-row{grid-row:auto!important;margin-top:6px!important}.memory-report-page .memory-report-status{margin-top:12px;color:#245b91;text-align:center;font-size:13px}
       .memory-report-page .memory-custom-grid{row-gap:6px!important}
       .memory-report-page #memRptPeriodField {
-    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    grid-column: 2 !important;
+    min-width: 0 !important;
 }
-
-.memory-report-page #memRptFromField {
+.memory-report-page #memRptCategoryField {
+    grid-row: 2 !important;
     grid-column: 1 !important;
+    min-width: 0 !important;
+}
+.memory-report-page #memRptFromField {
+    grid-row: 3 !important;
+    grid-column: 1 !important;
+    min-width: 0 !important;
 }
 
 .memory-report-page #memRptToField {
+    grid-row: 3 !important;
     grid-column: 2 !important;
+    min-width: 0 !important;
+}
+.memory-report-page #memRptTitleField {
+    grid-row: 4 !important;
+    grid-column: 1 !important;
+    min-width: 0 !important;
+}
+
+.memory-report-page #memRptMemoryTypeField {
+    grid-row: 4 !important;
+    grid-column: 2 !important;
+    min-width: 0 !important;
 }
     .memory-report-page .memory-custom-grid #memRptFromField {
     grid-row: 2 !important;
@@ -6252,9 +6273,9 @@ function memoryReportsFilterPageNew(
     <label class="expense-label" for="memRptTo">To Date</label>
     <input type="date" id="memRptTo" disabled>
 </div>
-            <div class="expense-field"><label class="expense-label" for="memRptTitle">Title</label><input type="search" id="memRptTitle" placeholder="Search Title"></div>
-            <div class="expense-field"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
-            <div class="expense-field"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
+            <div class="expense-field" id="memRptTitleField"><label class="expense-label" for="memRptTitle">Title</label><input type="search" id="memRptTitle" placeholder="Search Title"></div>
+            <div class="expense-field" id="memRptMemoryTypeField"><label class="expense-label" for="memRptMemoryType">Memory Type</label><select id="memRptMemoryType"><option value="">All</option><option>Text</option><option>Photo</option><option>Video</option><option>Voice</option><option>Mixed</option></select></div>
+            <div class="expense-field" id="memRptCategoryField"><label class="expense-label" for="memRptCategory">Category</label><select id="memRptCategory"><option value="">All</option><option>Family</option><option>Childhood</option><option>Birthdays</option><option>Festivals</option><option>Functions</option><option>Education</option><option>Trips</option><option>Achievements</option><option>Others</option></select></div>
             <div class="expense-field"><label class="expense-label" for="memRptPlace">Memory Place</label><input type="search" id="memRptPlace" placeholder="Search Memory Place"></div>
             <div class="expense-field"><label class="expense-label" for="memRptPriority">Priority</label><select id="memRptPriority"><option value="">All Priorities</option><option>High</option><option>Normal</option><option>Low</option></select></div>
             <div class="expense-field" id="memRptDescriptionField"><label class="expense-label" for="memRptDescription">Description</label><input type="search" id="memRptDescription" placeholder="Enter any part of Description"></div>
