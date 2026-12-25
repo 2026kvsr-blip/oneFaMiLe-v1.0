@@ -6191,6 +6191,21 @@ function memoryReportsStyleOnce() {
     grid-column: 2 !important;
     min-width: 0 !important;
 }
+.memory-report-page #memRptFrom,
+.memory-report-page #memRptTo {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 6px 9px !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
 .memory-report-page #memRptTitleField {
     grid-row: 4 !important;
     grid-column: 1 !important;
