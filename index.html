@@ -14,8 +14,7 @@
   
   <head>
      
- 
-    <meta charset="UTF-8">
+     <meta charset="UTF-8">
 
        <meta
 name="viewport"
@@ -73,11 +72,21 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css"
 
     </div>
 
-    <div id="appTitle" class="app-title">
+   <div id="appTitle" class="app-title">
 
-        oneFaMiLe
+    <span id="headerProfileName"
+          style="display:none;
+                 font-size:9px;
+                 font-weight:400;
+                 line-height:10px;
+                 text-align:center;
+                 margin:0;
+                 padding:0;">
+    </span>
 
-    </div>
+    <span id="headerBrandName">oneFaMiLe</span>
+
+</div>
 
 </header>
        <!-- SIDE MENU -->
@@ -101,7 +110,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css"
 <button id="profileMenuBtn">👤 My Profile</button>
 
 <button id="settingsMenuBtn">⚙️ Settings</button>
-
+<button id="trustedMembersMenuBtn">👥 Trusted Members</button>
 <button id="aboutMenuBtn">ℹ️ About</button>
 
 <button id="logoutMenuBtn">🚪 Logout</button>
