@@ -652,7 +652,16 @@ previousControlStates.forEach(item => {
       }
     };    $('activityResetBtn').onclick=()=>setTimeout(resetForm,0);
   }
-  function sensitiveGate(kind,onVerified=null){styleOnce();const label=kind==='sensitive'?'Sensitive Activities - Report':'All Activities - Report';const inner=`<div class="expense-panel"><div class="expense-field"><label class="expense-label" for="activityPassCode">Pass Code</label><input id="activityPassCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter Pass Code"></div><div id="activityStatus" class="expense-status" role="status"></div><div class="expense-actions" style="display:flex;align-items:center;justify-content:center;align-items:center;gap:16px;margin-top:32px;flex-wrap:nowrap;width:100%"><button type="button" id="activityVerifyPass" class="expense-primary" style="margin:0">Verify</button><button type="button" id="activityModuleBack" class="expense-secondary" style="margin:0">← Back</button></div></div>`;page(shell(label,inner,true));bindBack();$('activityVerifyPass').onclick=async()=>{const pass=$('activityPassCode').value.trim();if(!pass){status('Enter Pass Code.','error');return}const btn=$('activityVerifyPass');btn.disabled=true;status('Verifying…');try{const res=await request('getActivities',{includeSensitive:'true',passCode:pass});if(res.status!=='success')throw new Error(res.message||'Pass Code verification failed.');cached=res.activities||[];activeAccess=kind;if (typeof onVerified === 'function') {
+  function sensitiveGate(kind,onVerified=null){styleOnce();const label=kind==='sensitive'?'Sensitive Activities - Report':'All Activities - Report';const inner=`<div class="expense-panel"><div class="expense-field"><label class="expense-label" for="activityPassCode">Pass Code</label><input id="activityPassCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter Pass Code"></div><div id="activityStatus" class="expense-status" role="status"></div><div class="expense-actions" style="display:flex;align-items:center;justify-content:center;align-items:center;gap:16px;margin-top:32px;flex-wrap:nowrap;width:100%"><button type="button" id="activityVerifyPass" class="expense-primary" style="margin:0">Verify</button><button type="button" id="activityModuleBack" class="expense-secondary" style="margin:0">← Back</button></div></div>`;
+page(shell(label,inner,true));
+bindBack();
+
+if (typeof onVerified === 'function') {
+    $('activityModuleBack').onclick = () => {
+        renderReports(kind, false);
+    };
+}
+                                               $('activityVerifyPass').onclick=async()=>{const pass=$('activityPassCode').value.trim();if(!pass){status('Enter Pass Code.','error');return}const btn=$('activityVerifyPass');btn.disabled=true;status('Verifying…');try{const res=await request('getActivities',{includeSensitive:'true',passCode:pass});if(res.status!=='success')throw new Error(res.message||'Pass Code verification failed.');cached=res.activities||[];activeAccess=kind;if (typeof onVerified === 'function') {
     onVerified(cached);
 } else {
     renderReports(kind,false,cached);
@@ -740,10 +749,10 @@ categoryType.addEventListener('change', () => {
     reportSettings = null;
     dateAscending = true;
 
-    if (selected === 'sensitive' || selected === 'all') {
-        sensitiveGate(selected);
-        return;
-    }
+   if (selected === 'sensitive' || selected === 'all') {
+    renderReports(selected, false);
+    return;
+}
 
     if (selected === 'custom') {
         renderReports('normal', true);
@@ -1164,6 +1173,24 @@ sensitive:$('actFilterSensitive')?.value||'',
 dynamicValue:$('actReportDynamicValue')?.value||'',
 contact:$('actReportContact')?.value||'',
 followup:$('actReportFollowup')?.value||''        };
+      if (kind === 'sensitive' || kind === 'all') {
+    sensitiveGate(kind, verifiedRows => {
+
+        renderReports(kind, false, verifiedRows);
+
+        const filtered = filterRows(verifiedRows, false, kind);
+        lastRows = filtered.slice();
+
+        renderReportPage(
+            filtered,
+            $('actReportType').value,
+            kind,
+            false,
+            $('actReportPeriod').value
+        );
+    });
+    return;
+}
       run.disabled=true;status('Loading activities…');
       try{
         let rows=cached;
