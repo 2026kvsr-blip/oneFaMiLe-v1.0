@@ -1266,12 +1266,7 @@ followup:$('actReportFollowup')?.value||''        };
       try{
         let rows=cached;
         if(!rows.length){
-          const fields={};
-          if(kind==='sensitive'||kind==='all'){
-            fields.includeSensitive='true';
-            const pass=$('activityPassCode')?.value?.trim();if(pass)fields.passCode=pass;
-          }
-          const res=await request('getActivities',fields);
+         const res=await request('getActivities');
           if(res.status!=='success')throw new Error(res.message||'Unable to load activities.');
           rows=res.activities||[];cached=rows;
         }
@@ -1335,6 +1330,16 @@ syncShowColumnsVisibility();    }
       if(!/^\d{4}$/.test(String(year))||Number(year)<1900||Number(year)>2100)year=String(new Date().getFullYear());
       return {from:`${year}-01-01`,to:`${year}-12-31`,label:`Year : ${year}`};
     }
+  if(period==='Between'){
+    const from=readValue('from','actFromDate','');
+    const to=readValue('to','actToDate','');
+
+    return {
+        from,
+        to,
+        label:`Between : ${showDate(from)} to ${showDate(to)}`
+    };
+}
     return {from:'',to:'',label:period==='All'?'All Records':String(period||'All')};
   }
   function reportTitlePeriodSuffix(period){
@@ -1480,8 +1485,12 @@ syncShowColumnsVisibility();    }
       return `on ${selectedYear}`;
     }
 
-    return '- All Records';
-  }
+if(period === 'Between'){
+    const {from, to} = reportPeriodDetails(period);
+    return `- ${fullDate(from)} to ${fullDate(to)}`;
+}
+
+return '- All Records';  }
 
 
   function reportPageTitle(type,kind,custom,period='All'){
@@ -1704,24 +1713,12 @@ syncShowColumnsVisibility();    }
       }
     </style>`:'';
     const inner=`${detailedReportStyles}<div class="expense-panel"><div id="actReportOutput"></div><div class="expense-report-actions"><div class="expense-download-wrap"><button type="button" id="activityDownloadBtn" class="expense-secondary">Download ▾</button><div id="activityDownloadMenu" class="expense-download-menu hidden"><button type="button" data-export="pdf">PDF</button><button type="button" data-export="word">Word</button><button type="button" data-export="excel">Excel</button></div></div><button type="button" id="activityReportDateSort" class="expense-date-sort">${dateAscending?'↑ Date Ascending':'↓ Date Descending'}</button><button type="button" id="activityReportBack" class="expense-secondary">← Back</button></div></div>`;
-    page(shell(label,inner,true));const reportPage=document.querySelector('.activity-page');if(reportPage){reportPage.classList.add('activity-report-view');if(type==='Detailed')reportPage.classList.add('activity-report-detailed');else reportPage.classList.add('activity-report-abstract');}renderReportResults(rows,type,selectedPeriod);const reportSort=$('activityReportDateSort');if(reportSort)reportSort.onclick=()=>{dateAscending=!dateAscending;reportSort.textContent=dateAscending?'↑ Date Ascending':'↓ Date Descending';reportSort.setAttribute('aria-label',dateAscending?'Sort date ascending':'Sort date descending');reportSort.title=dateAscending?'Sort date ascending':'Sort date descending';renderReportResults(lastRows,type,selectedPeriod)};const dl=$('activityDownloadBtn'),menu=$('activityDownloadMenu');if(dl&&menu){installActivityDownloadMenuDismiss();dl.onclick=()=>menu.classList.toggle('hidden');menu.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{menu.classList.add('hidden');exportReport(b.dataset.export)});}const back=$('activityReportBack');if(back)back.onclick=()=>renderReports(kind,custom,cached);
+    page(shell(label,inner,true));const reportPage=document.querySelector('.activity-page');if(reportPage){reportPage.classList.add('activity-report-view');if(type==='Detailed')reportPage.classList.add('activity-report-detailed');else reportPage.classList.add('activity-report-abstract');}renderReportResults(rows,type,selectedPeriod);const reportSort=$('activityReportDateSort');if(reportSort)reportSort.onclick=()=>{dateAscending=!dateAscending;reportSort.textContent=dateAscending?'↑ Date Ascending':'↓ Date Descending';reportSort.setAttribute('aria-label',dateAscending?'Sort date ascending':'Sort date descending');reportSort.title=dateAscending?'Sort date ascending':'Sort date descending';renderReportResults(lastRows,type,selectedPeriod)};const dl=$('activityDownloadBtn'),menu=$('activityDownloadMenu');if(dl&&menu){installActivityDownloadMenuDismiss();dl.onclick=()=>menu.classList.toggle('hidden');menu.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{menu.classList.add('hidden');exportReport(b.dataset.export)});}
+const back=$('activityReportBack');if(back)back.onclick=()=>renderReports(kind,custom);
   }
   function filterRows(rows,custom,kind){
-const isBetween = $('actReportPeriod')?.value === 'Between';
-
-let from = isBetween
-    ? ($('actFromDate')?.value || '')
-    : '';
-
-let to = isBetween
-    ? ($('actToDate')?.value || '')
-    : '';
-    const p=$('actReportPeriod').value;
-  
-if (!isBetween) {
-  const periodRange=reportPeriodDetails(p,null);
-      from=periodRange.from;to=periodRange.to;
-    }
+const p = $('actReportPeriod').value;
+const {from, to} = reportPeriodDetails(p, null);
     const start=from?new Date(from+'T00:00:00').getTime():null;
     const end=to?new Date(to+'T23:59:59').getTime():null;
     const at=$('actFilterActivityType')?.value||'',c=$('actFilterCategory').value,s=$('actFilterSub').value,st=$('actFilterStatus').value,pr=$('actFilterPriority').value;
