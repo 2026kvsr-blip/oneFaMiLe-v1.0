@@ -153,6 +153,31 @@
     background: #eaf4ff !important;
     opacity: 1 !important;
 }
+.activity-page #actReportContactField {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+}
+
+.activity-page #actReportFollowupField {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+}
+
+.activity-page #actReportDynamicField {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+}
+
+.activity-page #actShowColumnsField {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+}
+
+.activity-page #actShowColumns:disabled,
+.activity-page #actReportDynamicValue:disabled {
+    background: #eaf4ff !important;
+    opacity: 1 !important;
+}
     .activity-page .expense-filter-grid>.expense-field input[type="time"]{-webkit-appearance:none;appearance:none;height:40px!important;min-height:40px!important;max-height:40px!important;line-height:22px;box-sizing:border-box;padding:8px 10px}
 
     .activity-page .expense-report-inline{display:flex;flex-direction:column;gap:5px}.activity-page .expense-report-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;margin:12px 0}
@@ -639,7 +664,7 @@ previousControlStates.forEach(item => {
     </select>
 </div>
     <div class="expense-field expense-report-inline"><label class="expense-label" for="actReportType">Report Type</label><select id="actReportType">${reportChoiceOptions(['Abstract','Detailed'],'Abstract')}</select></div>
-       <div class="expense-field"><label class="expense-label" for="actFilterActivityType">Activity Type</label><select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG).filter(x=>x!=='Reminder'),'All',true)}</select></div>
+       <div class="expense-field"><label class="expense-label" for="actFilterActivityType">Activity Type</label><select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG),'All',true)}</select></div>
 
     <div class="expense-field expense-report-inline"><div class="activity-period-label-row">
     <label class="expense-label" for="actReportPeriod">Report Period</label><label class="expense-label activity-period-context-label" id="actPeriodContextLabel" for="actPeriodDisplay">Today</label></div><div class="activity-period-controls" id="activityPeriodControls"><select id="actReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="activity-period-value" id="activityPeriodValue"><button type="button" class="activity-period-trigger" id="actPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">01-11-2026</button><input id="actPeriodDate" type="hidden" value="${today()}" aria-label="Selected report date"><input id="actPeriodWeek" type="hidden" value="${today()}" aria-label="Selected report week date"><input id="actPeriodMonth" type="hidden" value="${today().slice(0,7)}" aria-label="Selected report month"><input id="actPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="activity-period-picker" id="actPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
@@ -676,12 +701,47 @@ previousControlStates.forEach(item => {
 </div>
     <div class="expense-field activity-date-sort-field">
     <label class="expense-label" for="actDateSortBtn">Date order</label><button type="button" id="actDateSortBtn" class="expense-date-sort" aria-label="Sort date ascending" title="Sort date ascending">↑ Date Ascending</button></div>
-    <div class="expense-field hidden" id="actShowColumnsField"><label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
+    <div class="expense-field" id="actReportContactField" hidden>
+    <label class="expense-label" for="actReportContact">Contact Person</label>
+    <input id="actReportContact" type="text" placeholder="Any">
+</div>
+
+<div class="expense-field" id="actReportFollowupField" hidden>
+    <label class="expense-label" for="actReportFollowup">Followup Date</label>
+    <input id="actReportFollowup" type="date">
+</div>
+
+<div class="expense-field" id="actReportDynamicField">
+    <label class="expense-label" id="actReportDynamicLabel" for="actReportDynamicValue">Assigned To</label>
+    <input id="actReportDynamicValue" type="text" placeholder="Any">
+</div>
+    <div class="expense-field hidden" id="actShowColumnsField">
+    <label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
 ${custom?`
 <div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div><div class="expense-field"><label class="expense-label" for="actAssignedTo">Assigned To</label><input id="actAssignedTo" placeholder="Any member/person"></div><div class="expense-field"><label class="expense-label" for="actPersonDoctorOffice">Contact Person</label><input id="actPersonDoctorOffice" placeholder="Any person / doctor / office"></div>`:''}
     </div><div class="expense-report-actions"><button type="button" id="actRunReport" class="expense-primary">Show Report</button><button type="button" id="activityReportBack" class="expense-secondary">← Back</button></div><div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
   function renderReports(kind='normal',custom=false,prefetched=null){styleOnce();activeAccess=kind;cached=prefetched||[];const label=kind==='sensitive'?'Sensitive Activities Reports':kind==='all'?'All Activities Reports':custom?'Activities — Custom Search':'Activities Reports';page(shell(label,reportControls(custom),true));bindBack();setupReportControls(kind,custom);}
   function setupReportControls(kind,custom){
+    const categoryType = $('actReportCategoryType');
+
+categoryType.value = custom ? 'custom' : kind;
+
+categoryType.addEventListener('change', () => {
+
+    const selected = categoryType.value;
+
+    if (selected === 'sensitive' || selected === 'all') {
+        sensitiveGate(selected);
+        return;
+    }
+
+    if (selected === 'custom') {
+        renderReports('normal', true);
+        return;
+    }
+
+    renderReports('normal', false);
+});
     const type=$('actReportType'),period=$('actReportPeriod'),cat=$('actFilterCategory'),sub=$('actFilterSub'),run=$('actRunReport');
     const abstractPeriods=[
     'Date','Week','Month','Year','All',
@@ -974,6 +1034,58 @@ const syncShowColumnsVisibility = () => {
 
     columns.style.setProperty('opacity', '1', 'important');
 };
+    const syncActivityReportFields = () => {
+    const activityType =
+        $('actFilterActivityType').value;
+    const label = $('actReportDynamicLabel');
+    const input = $('actReportDynamicValue');
+    const contactField = $('actReportContactField');
+    const followupField = $('actReportFollowupField');
+    const isAppointment =
+        activityType === 'Appointment';
+    const isVenue =
+        activityType === 'Event' ||
+        activityType === 'Meeting';
+
+    const isAssigned =
+        activityType === 'Task' ||
+        activityType === 'Daily Activity';
+
+    contactField.hidden = !isAppointment;
+    followupField.hidden = !isAppointment;
+
+    label.textContent = isAppointment
+        ? 'Location'
+        : isVenue
+            ? 'Venue'
+            : 'Assigned To';
+
+    input.disabled =
+        !(isAppointment || isVenue || isAssigned);
+
+    input.value = '';
+
+    input.style.setProperty(
+        'background-color',
+        input.disabled ? '#eaf4ff' : '#ffffff',
+        'important'
+    );
+
+    input.style.setProperty(
+        'opacity', '1', 'important'
+    );
+
+    if (!isAppointment) {
+        $('actReportContact').value = '';
+        $('actReportFollowup').value = '';
+    }
+};
+    $('actFilterActivityType').addEventListener(
+    'change',
+    syncActivityReportFields
+);
+
+syncActivityReportFields();
     type.onchange=()=>{
       syncPeriodOptions();
       resetPeriodSelectionToCurrent();
@@ -1487,6 +1599,22 @@ if (!isBetween) {
     const start=from?new Date(from+'T00:00:00').getTime():null;
     const end=to?new Date(to+'T23:59:59').getTime():null;
     const at=$('actFilterActivityType')?.value||'',c=$('actFilterCategory').value,s=$('actFilterSub').value,st=$('actFilterStatus').value,pr=$('actFilterPriority').value;
+    const reminderFilter =
+    $('actFilterReminder')?.value || '';
+
+const sensitiveFilter =
+    $('actFilterSensitive')?.value || '';
+
+const dynamicFilter =
+    ($('actReportDynamicValue')?.value || '')
+    .trim().toLowerCase();
+
+const contactFilter =
+    ($('actReportContact')?.value || '')
+    .trim().toLowerCase();
+
+const followupFilter =
+    $('actReportFollowup')?.value || '';
     const q=custom?($('actSearchText')?.value||'').trim().toLowerCase():'';
     const assigned=custom?($('actAssignedTo')?.value||'').trim().toLowerCase():'';
     const personDoctorOffice=custom?($('actPersonDoctorOffice')?.value||'').trim().toLowerCase():'';
