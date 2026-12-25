@@ -1149,6 +1149,21 @@ syncActivityReportFields();
         return;
     }
 }
+       reportSettings={
+          type:type.value,period:period.value,activityType:$('actFilterActivityType')?.value||'',category:cat.value,subCategory:sub.value,
+          status:$('actFilterStatus').value,priority:$('actFilterPriority').value,
+          showColumns:$('actShowColumns')?.value||'limited',dateAscending,
+          from:$('actFromDate')?.value||'',to:$('actToDate')?.value||'',
+          periodDate:$('actPeriodDate')?.value||today(),
+          periodWeek:$('actPeriodWeek')?.value||today(),
+          periodMonth:$('actPeriodMonth')?.value||today().slice(0,7),
+          periodYear:$('actPeriodYear')?.value||String(new Date().getFullYear()),
+search:$('actSearchText')?.value||'',
+reminder:$('actFilterReminder')?.value||'',
+sensitive:$('actFilterSensitive')?.value||'',
+dynamicValue:$('actReportDynamicValue')?.value||'',
+contact:$('actReportContact')?.value||'',
+followup:$('actReportFollowup')?.value||''        };
       run.disabled=true;status('Loading activities…');
       try{
         let rows=cached;
@@ -1163,17 +1178,7 @@ syncActivityReportFields();
           rows=res.activities||[];cached=rows;
         }
         const filtered=filterRows(rows,custom,kind);lastRows=filtered.slice();
-        reportSettings={
-          type:type.value,period:period.value,activityType:$('actFilterActivityType')?.value||'',category:cat.value,subCategory:sub.value,
-          status:$('actFilterStatus').value,priority:$('actFilterPriority').value,
-          showColumns:$('actShowColumns')?.value||'limited',dateAscending,
-          from:$('actFromDate')?.value||'',to:$('actToDate')?.value||'',
-          periodDate:$('actPeriodDate')?.value||today(),
-          periodWeek:$('actPeriodWeek')?.value||today(),
-          periodMonth:$('actPeriodMonth')?.value||today().slice(0,7),
-          periodYear:$('actPeriodYear')?.value||String(new Date().getFullYear()),
-          search:$('actSearchText')?.value||''
-        };
+       
         renderReportPage(filtered,type.value,kind,custom,period.value);
       }catch(e){status(e.message||'Unable to load activities.','error')}
       finally{run.disabled=false;}
@@ -1192,6 +1197,13 @@ syncActivityReportFields();
       if($('actPeriodMonth'))$('actPeriodMonth').value=reportSettings.periodMonth||today().slice(0,7);
       if($('actPeriodYear'))$('actPeriodYear').value=reportSettings.periodYear||String(new Date().getFullYear());
       if($('actSearchText'))$('actSearchText').value=reportSettings.search;
+      syncActivityReportFields();
+
+$('actFilterReminder').value=reportSettings.reminder||'';
+$('actFilterSensitive').value=reportSettings.sensitive||'';
+$('actReportDynamicValue').value=reportSettings.dynamicValue||'';
+$('actReportContact').value=reportSettings.contact||'';
+$('actReportFollowup').value=reportSettings.followup||'';
       dateAscending=reportSettings.dateAscending;
       syncPeriodPickers();syncDateSortVisibility();syncShowColumnsVisibility();reportSettings=null;
     }
