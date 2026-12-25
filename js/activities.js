@@ -718,7 +718,8 @@ previousControlStates.forEach(item => {
     <div class="expense-field hidden" id="actShowColumnsField">
     <label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
 ${custom?`
-<div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div><div class="expense-field"><label class="expense-label" for="actAssignedTo">Assigned To</label><input id="actAssignedTo" placeholder="Any member/person"></div><div class="expense-field"><label class="expense-label" for="actPersonDoctorOffice">Contact Person</label><input id="actPersonDoctorOffice" placeholder="Any person / doctor / office"></div>`:''}
+<div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div>
+`:''}
     </div><div class="expense-report-actions"><button type="button" id="actRunReport" class="expense-primary">Show Report</button><button type="button" id="activityReportBack" class="expense-secondary">← Back</button></div><div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
   function renderReports(kind='normal',custom=false,prefetched=null){styleOnce();activeAccess=kind;cached=prefetched||[];const label=kind==='sensitive'?'Sensitive Activities Reports':kind==='all'?'All Activities Reports':custom?'Activities — Custom Search':'Activities Reports';page(shell(label,reportControls(custom),true));bindBack();setupReportControls(kind,custom);}
   function setupReportControls(kind,custom){
@@ -1115,6 +1116,27 @@ syncActivityReportFields();
       dateSortBtn.title=dateAscending?'Sort date ascending':'Sort date descending';
     };
     run.onclick=async()=>{
+      if (period.value === 'Between') {
+
+    const fromDate = $('actFromDate').value;
+    const toDate = $('actToDate').value;
+
+    if (!fromDate || !toDate) {
+        activityToast(
+            'Please select From Date and To Date.',
+            'warning'
+        );
+        return;
+    }
+
+    if (fromDate > toDate) {
+        activityToast(
+            'From Date cannot be later than To Date.',
+            'warning'
+        );
+        return;
+    }
+}
       run.disabled=true;status('Loading activities…');
       try{
         let rows=cached;
@@ -1575,23 +1597,7 @@ let to = isBetween
     ? ($('actToDate')?.value || '')
     : '';
     const p=$('actReportPeriod').value;
-    if (isBetween && (!from || !to)) {
-    activityToast(
-        'Please select From Date and To Date.',
-        'warning'
-    );
-    return;
-}
-
-if (isBetween && from > to) {
-    activityToast(
-        'From Date cannot be later than To Date.',
-        'warning'
-    );
-    return;
-}
-    // In Custom Search, explicit From / To dates take precedence. When they are
-    // empty, the common Date / Week / Month / Year selector supplies the range.
+  
 if (!isBetween) {
   const periodRange=reportPeriodDetails(p,null);
       from=periodRange.from;to=periodRange.to;
@@ -1628,6 +1634,62 @@ const followupFilter =
       if(s&&String(r.subCategory||'')!==s)return false;
       if(st&&String(r.status||'')!==st)return false;
       if(pr&&String(r.priority||'')!==pr)return false;
+      // Reminder filter
+const hasReminder = sensitiveFlag(r.reminderEnabled);
+
+if (reminderFilter === 'yes' && !hasReminder)
+    return false;
+
+if (reminderFilter === 'no' && hasReminder)
+    return false;
+
+// Sensitive filter
+const hasSensitive = sensitiveFlag(r.isSensitive);
+
+if (sensitiveFilter === 'yes' && !hasSensitive)
+    return false;
+
+if (sensitiveFilter === 'no' && hasSensitive)
+    return false;
+      // Activity Type based dynamic filtering
+if (dynamicFilter) {
+
+    let fieldValue = '';
+
+    if (at === 'Task' || at === 'Daily Activity') {
+        fieldValue = r.assignedTo || '';
+    }
+
+    else if (at === 'Event' || at === 'Meeting') {
+        fieldValue = r.venue || '';
+    }
+
+    else if (at === 'Appointment') {
+        fieldValue = r.locationLink || '';
+    }
+
+    if (!String(fieldValue)
+        .toLowerCase()
+        .includes(dynamicFilter)) {
+        return false;
+    }
+}
+      // Appointment specific filters
+if (at === 'Appointment') {
+
+    if (contactFilter &&
+        !String(r.appointmentPerson || '')
+            .toLowerCase()
+            .includes(contactFilter)) {
+        return false;
+    }
+
+    if (followupFilter &&
+        String(r.followUpDate || '')
+            .slice(0, 10) !== followupFilter) {
+        return false;
+    }
+}
       if(assigned&&!String(r.assignedTo||'').toLowerCase().includes(assigned))return false;
       if(personDoctorOffice&&!`${r.appointmentPerson||''} ${r.person||''} ${r.doctor||''} ${r.office||''}`.toLowerCase().includes(personDoctorOffice))return false;
       if(q&&!`${r.title||''} ${r.category||''} ${r.subCategory||''} ${r.description||''} ${r.tags||''} ${r.status||''} ${r.activityType||''} ${r.assignedTo||''}`.toLowerCase().includes(q))return false;
