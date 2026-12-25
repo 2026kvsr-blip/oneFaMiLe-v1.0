@@ -245,7 +245,7 @@ document.getElementById("languageSelect");
 const toggleSensitivePassCode =
 document.getElementById("toggleSensitivePassCode");
 let otpInterval = null;
-let otpSeconds = 30; // 0.5 Minutes
+let otpSeconds = 300; // 5 Minutes
 let signupOtpActive = false;
 let otpResendCount = 0;
 const MAX_OTP_RESEND = 3;
@@ -328,17 +328,50 @@ const editProfileBtn =
 document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
+window.memoryFavouritesCacheVersion = 0;
+
+window.invalidateTrustedMemoryCache = function() {
+
+    window.memoryFavouritesCacheVersion =
+        (window.memoryFavouritesCacheVersion || 0) + 1;
+
+    window.memoryFavouritesDataCache = null;
+    window.memoryFavouritesDataPromise = null;
+
+    document.getElementById(
+        "familyTrustedViewOverlay"
+    )?.remove();
+document.getElementById(
+    "privateTrustedViewOverlay"
+)?.remove();
+    document.getElementById(
+        "memoryFavouriteSelectionOverlay"
+    )?.remove();
+};
 const trustedMembersMenuBtn =
     document.getElementById("trustedMembersMenuBtn");
+trustedMembersMenuBtn.textContent =
+    "Trusted Members";
+
 trustedMembersMenuBtn.onclick = function(){
 
     closeSideMenu();
 
-    if(typeof window.openTrustedMembersPage === "function"){
+    if (
+        typeof window.openTrustedMembersChoice
+        === "function"
+    ) {
 
-        window.openTrustedMembersPage();
+        window.openTrustedMembersChoice();
+
+    } else {
+
+        alert(
+            "Trusted Members menu unavailable."
+        );
 
     }
+
 };
 const backSettingsBtn =
 document.getElementById("backSettingsBtn");
@@ -562,14 +595,7 @@ function stopLock(type){
     state.locked = false;
     state.attempts = 0;
     state.endTime = 0;
-   if(type === "sensitive"){
-
-    sensitiveLocked = false;
-
-lockState.sensitive.attempts = 0;
-    sensitiveLockSeconds = 60;
-
-}
+  
     if(state.interval){
         clearInterval(state.interval);
         state.interval = null;
@@ -1194,20 +1220,25 @@ function showScreen(page){
 
 }
     page.classList.remove("hidden");
-   const appTitle =
-document.getElementById("appTitle");
+      const appTitle =
+        document.getElementById("appTitle");
 
-if(page === welcomePage){
+    const brandName =
+        document.getElementById("headerBrandName");
 
-    appTitle.textContent = "Welcome to oneFaMiLe";
-    appTitle.style.fontSize = "20px";
+    if(page === welcomePage){
 
-}else{
+        brandName.textContent = "Welcome to oneFaMiLe";
+        appTitle.style.fontSize = "20px";
 
-    appTitle.textContent = "oneFaMiLe";
-    appTitle.style.fontSize = "24px";
+    }else{
 
-}
+        brandName.textContent = "oneFaMiLe";
+        appTitle.style.fontSize = "24px";
+
+    }
+
+    updateSideMenuUser();
     window.scrollTo(0,0);
 
 }
@@ -1229,7 +1260,7 @@ resendSignupOTPBtn.classList.add("hidden");
 otpLimitMsg.classList.add("hidden");
   
 // SET OTP VALIDITY BASED ON PURPOSE
-otpSeconds = otpMode === "signup" ? 300 : 30;
+otpSeconds = 300;
     updateOtpTimer(timerId);
 
     otpInterval = setInterval(() => {
@@ -1328,8 +1359,7 @@ function updateCooldown(){
     cooldownTimer.textContent = `${min}:${sec}`;
 
 }
-function startLoginLock(){
-
+function startLoginLock(seconds = LOGIN_LOCK_TIME){
     const loginLockMsg =
         document.getElementById("loginLockMsg");
 
@@ -1341,12 +1371,11 @@ function startLoginLock(){
 
     forgotPassCodeBtn.style.opacity = "0.5";
 
-    startLock(
-        "login",
-        LOGIN_LOCK_TIME,
-        loginLockMsg
-    );
-
+   startLock(
+    "login",
+    Math.max(1, Math.ceil(Number(seconds) || LOGIN_LOCK_TIME)),
+    loginLockMsg
+);
 }
 function startForgotLock(){
 console.log(document.getElementById("forgotOtpBtn"));
@@ -3208,8 +3237,7 @@ BACK OTP
 backOTPBtn.onclick = ()=>{
 
     clearInterval(otpInterval);
-    otpSeconds = 30;
-
+otpSeconds = 300;
     otpPage.classList.add("hidden");
 
     loginPage.classList.remove("hidden");
@@ -4250,9 +4278,8 @@ showMessage(
    LOAD CURRENT LOGIN USER FAMILY
    AFTER LOGIN
    ===================================== */
-
-async function loadCurrentLoginFamily(){
-
+window.currentLoginFamilyPromise = null;
+async function loadCurrentLoginFamily(onFamilyReady){
     const loggedUser =
         JSON.parse(
             sessionStorage.getItem("user") ||
@@ -4407,7 +4434,11 @@ ownerUserId:
                 currentFamily
             )
         );
+// FAMILY DETAILS READY
 
+if (typeof onFamilyReady === "function") {
+    onFamilyReady();
+}
 
         /* =====================================
            GET CURRENT FAMILY MEMBERS
@@ -4502,9 +4533,11 @@ if(
     }
 
 }
-
+let loginRequestInProgress = false;
 loginSubmitBtn.onclick = async ()=>{
-
+    if(loginRequestInProgress){
+        return;
+    }
    if(isLocked("login")){
 
     const remaining =
@@ -4525,25 +4558,7 @@ before trying again.
 `;    return;
 
 }
-   // =====================================
-// RESET LOGIN ATTEMPTS AFTER 1 MINUTE
-// =====================================
-
-const now = Date.now();
-
-if(
-    loginAttempts > 0 &&
-    !loginLocked &&
-    (now - lastLoginAttemptTime) >= ATTEMPT_RESET_TIME * 1000
-){
-
-    loginAttempts = 0;
-
-    loginLockMsg.classList.add("hidden");
-    loginLockMsg.innerHTML = "";
-    loginLockMsg.style.color = "";
-
-}
+   
     const loginId =
     document.getElementById("loginId").value.trim();
 
@@ -4587,6 +4602,9 @@ const formData = new FormData();
     formData.append("loginId",loginId);
     formData.append("passCode",passCode);
 
+       loginRequestInProgress = true;
+    loginSubmitBtn.disabled = true;
+
     try{
         showLoader("Signing In...");
         const response = await fetch(API_URL,{
@@ -4625,13 +4643,24 @@ const formData = new FormData();
               STORE SECURE SESSION TOKEN
               ===================================== */
 
-           sessionStorage.setItem(
-               "sessionToken",
-               result.sessionToken
-           );
+          sessionStorage.setItem(
+    "sessionToken",
+    result.sessionToken
+);
+
+clearLoginSessionExpiryTimer();
+
+startLoginSessionExpiryTimer(
+    result.sessionToken,
+    result.sessionExpiresAt,
+    result.serverTime,
+    result.idleExpiresAt
+);
 
             
 // PRELOAD MEMORY FAVOURITE LISTS IN BACKGROUND
+const favouritePreloadToken = result.sessionToken;
+
 window.memoryFavouriteListsPromise = fetch(API_URL, {
     method: "POST",
     headers: {
@@ -4639,22 +4668,43 @@ window.memoryFavouriteListsPromise = fetch(API_URL, {
     },
     body: new URLSearchParams({
         action: "getOrCreateMemoryFavouriteLists",
-        sessionToken: result.sessionToken
+        sessionToken: favouritePreloadToken
     })
 })
 .then(response => response.json())
 .then(data => {
-    if (data.status !== "success") {
-        throw new Error(data.message || "Favourite Lists loading failed.");
+
+    if(
+        sessionStorage.getItem("sessionToken") !==
+        favouritePreloadToken
+    ){
+        return [];
+    }
+
+    if(data.status !== "success"){
+        throw new Error(
+            data.message || "Favourite Lists loading failed."
+        );
     }
 
     window.memoryFavouriteListsCache = data.lists || [];
+
     return window.memoryFavouriteListsCache;
+
 })
 .catch(error => {
-    window.memoryFavouriteListsPromise = null;
+
+    if(
+        sessionStorage.getItem("sessionToken") ===
+        favouritePreloadToken
+    ){
+        window.memoryFavouriteListsPromise = null;
+    }
+
     console.error("Favourite Lists preload error:", error);
+
     return [];
+
 });
 
 // PRELOAD MEMORY MENU ICONS IN BACKGROUND
@@ -4680,10 +4730,7 @@ window.memoryFavouriteListsPromise = fetch(API_URL, {
 
 updateSideMenuUser();
 updateMenuIcon();           
-            sessionStorage.setItem(
-        "passCode",
-        passCode
-            );
+           
             loginPage.classList.add("hidden");
             welcomePage.classList.add("hidden");
             dashboard.classList.remove("hidden");
@@ -4715,97 +4762,112 @@ requestAnimationFrame(()=>{
 // LOAD FAMILY DATA WITHOUT BLOCKING LOGIN
 // =====================================
 
-loadCurrentLoginFamily()
-    .then(()=>{
+window.currentLoginFamilyPromise =
+    new Promise(resolve => {
 
-        console.log(
-            "Family data loaded after login."
-        );
+        const startTime = performance.now();
 
-    })
-    .catch(error=>{
+        loadCurrentLoginFamily(() => {
 
-        console.error(
-            "LOGIN FAMILY LOAD ERROR:",
-            error
-        );
+            console.log(
+                "Family Details Loading:",
+                ((performance.now() - startTime) / 1000).toFixed(2),
+                "seconds"
+            );
+
+            resolve();
+
+        }).catch(error => {
+
+            console.error(
+                "LOGIN FAMILY LOAD ERROR:",
+                error
+            );
+
+        }).finally(() => {
+
+            console.log(
+                "Total Family Loading:",
+                ((performance.now() - startTime) / 1000).toFixed(2),
+                "seconds"
+            );
+
+            resolve();
+
+        });
 
     });
-        }else{
+       }else{
 
-    loginAttempts++;
-    lastLoginAttemptTime = Date.now();
-    if(loginAttempts >= MAX_LOGIN_ATTEMPTS){
-
-        startLoginLock();
-
-        return;
-
-    }
     clearTimeout(loginAttemptTimer);
 
-loginAttemptTimer = setTimeout(()=>{
+    // BACKEND LOGIN LOCK
 
     if(
-        !isLocked("login") &&
-        loginAttempts > 0
+        result.code === "LOGIN_LOCKED" ||
+        result.status === "locked"
     ){
 
-        loginAttempts = 0;
+        loginAttempts = MAX_LOGIN_ATTEMPTS;
 
-        loginLockMsg.classList.add("hidden");
+        startLoginLock(
+            Number(result.lockSeconds) || LOGIN_LOCK_TIME
+        );
 
-        loginLockMsg.innerHTML = "";
-
-        loginLockMsg.style.color = "";
-
+        return;
     }
 
-}, ATTEMPT_RESET_TIME * 1000);        
-setTimeout(()=>{
+    // WRONG PASS CODE
+
+    if(result.code === "INVALID_PASSCODE"){
+
+        loginAttempts = Number(result.attempts) || 0;
+
+        lastLoginAttemptTime = Date.now();
+
+        loginLockMsg.style.color = "#ff9800";
+
+        loginLockMsg.classList.remove("hidden");
+
+        loginLockMsg.innerHTML = `
+            <div id="wrongPassText">
+                Invalid User ID or Pass Code.
+            </div>
+
+            <div id="attemptText">
+                Attempts Remaining :
+                ${Math.max(0, MAX_LOGIN_ATTEMPTS - loginAttempts)}
+            </div>
+        `;
+
+        return;
+    }
+
+    // INVALID LOGIN CREDENTIALS OR INPUT
 
     if(
-        !isLocked("login") &&
-        loginAttempts > 0
+        result.code === "INVALID_CREDENTIALS" ||
+        result.code === "INVALID_INPUT"
     ){
 
-        loginAttempts = 0;
+        loginLockMsg.style.color = "#ff9800";
 
-        loginLockMsg.classList.add("hidden");
+        loginLockMsg.classList.remove("hidden");
 
-        loginLockMsg.innerHTML = "";
+        loginLockMsg.textContent =
+            "Invalid User ID or Pass Code.";
 
-        loginLockMsg.style.color = "";
-
+        return;
     }
 
-}, ATTEMPT_RESET_TIME * 1000);
-    // Orange Color
-    loginLockMsg.style.color = "#ff9800";
+    // SERVER BUSY OR SERVER ERROR
 
-    loginLockMsg.classList.remove("hidden");
+    showMessage(
+        result.message || "Unable to login. Please try again.",
+        "error",
+        5000
+    );
 
-   loginLockMsg.innerHTML = `
-<div id="wrongPassText">
-    Invalid User ID or Pass Code.
-</div>
-
-<div id="attemptText">
-    Attempts Remaining : ${MAX_LOGIN_ATTEMPTS-loginAttempts}
-</div>
-`;
- setTimeout(()=>{
-
-    const wrongPassText =
-    document.getElementById("wrongPassText");
-
-    if(wrongPassText){
-
-        wrongPassText.remove();
-
-    }
-
-},3000);          
 }
     }catch(err){
 
@@ -4822,9 +4884,14 @@ setTimeout(()=>{
     }
 finally{
 
+    loginRequestInProgress = false;
+
+    if(!isLocked("login")){
+        loginSubmitBtn.disabled = false;
+    }
+
     hideLoader();
 
-   
 }
 };
 expensesBtn.onclick=()=>{
@@ -5625,6 +5692,9 @@ ${reportType}
 <input
 id="reportPassCode"
 type="password"
+inputmode="numeric"
+maxlength="6"
+autocomplete="off"
 placeholder="Enter Pass Code">
 
 <span
@@ -5679,6 +5749,7 @@ style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff
 </div>
 ` : `
 <div align="center">
+<button id="verifyPass" class="back-btn">Verify</button>
 <button id="passBack" class="back-btn">← Back</button>
 </div>
 `}
@@ -5710,91 +5781,144 @@ if(toggle){
 
 }
     
-document.getElementById("verifyPass").onclick = () => {
+document.getElementById("verifyPass").onclick = async () => {
 
-    const sensitiveLockMsg =
-document.getElementById("sensitiveLockMsg");
-const now = Date.now();
+    const btn = document.getElementById("verifyPass");
 
-if(
-    lockState.sensitive.attempts > 0 &&
-    !isLocked("sensitive") &&
-    (now - lastSensitiveAttemptTime) >= ATTEMPT_RESET_TIME * 1000
-){
+    const input = document.getElementById("reportPassCode");
 
-    lockState.sensitive.attempts = 0;
+    const enteredPass = input.value.trim();
 
-}
-if(isLocked("sensitive")){
+    if (!/^\d{6}$/.test(enteredPass)) {
 
-    updateLockUI(
-        "sensitive",
-        sensitiveLockMsg
-    );
+        showMessage(
+            "Enter a valid 6-digit Pass Code.",
+            "warning",
+            3000
+        );
 
-    return;
+        input.focus();
 
-}else{
+        return;
+    }
 
-    sensitiveLocked = false;
+    const token =
+        sessionStorage.getItem("sessionToken") || "";
 
-}   
-    const enteredPass =
-        document.getElementById("reportPassCode").value.trim();
+    if (!token) {
 
-    const savedPass =
-        sessionStorage.getItem("passCode");
+        showMessage("Please login again.", "warning", 3000);
 
-    if (enteredPass === "") {
+        return;
+    }
 
-    showMessage(
-        "Enter Pass Code.",
-        "warning",
-        3000
-    );
+    btn.disabled = true;
 
-    document.getElementById("reportPassCode").focus();
+    btn.textContent = "Verifying...";
 
-    return;
-}
+    input.disabled = true;
 
-   if (enteredPass !== savedPass) {
+    try {
 
-lockState.sensitive.attempts++;
- lastSensitiveAttemptTime = Date.now();      
-    //lastSensitiveAttemptTime = Date.now();
+        const formData = new FormData();
 
-   if(lockState.sensitive.attempts >= 3){
-    startLock(
-        "sensitive",
-        60,
-        sensitiveLockMsg
-    );
+        formData.append(
+            "action",
+            "verifySensitiveReportAccess"
+        );
 
-   
-    return;
+        formData.append("sessionToken", token);
 
-}
-   showMessage(
-    "Wrong Pass Code. Attempts Remaining : " +
-    (3 - lockState.sensitive.attempts),
-    "warning",
-    3000
-);
-    document.getElementById("reportPassCode").focus();
+        formData.append(
+            "sensitivePassCode",
+            enteredPass
+        );
 
+        const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        token
+    )
+) {
     return;
 }
-lockState.sensitive.attempts = 0;
+        if (
+            !btn.isConnected ||
+            document.getElementById("verifyPass") !== btn ||
+            sessionStorage.getItem("sessionToken") !== token
+        ) {
+            return;
+        }
 
-if (typeof successFunction === "function") {
-    successFunction();
+        if (result.status !== "success") {
+
+            showMessage(
+                result.message || "Pass Code verification failed.",
+                "warning",
+                3000
+            );
+
+            input.value = "";
+
+            return;
+        }
+
+        input.value = "";
+
+        if (typeof successFunction === "function") {
+
+    const sensitiveAccessToken = String(
+        result.sensitiveAccessToken || ""
+    ).trim();
+
+    if (
+        moduleName === "Memory" &&
+        !sensitiveAccessToken
+    ) {
+        showMessage(
+            "Sensitive Access Token missing.",
+            "error",
+            3000
+        );
+
+        return;
+    }
+
+    successFunction(sensitiveAccessToken);
+
 } else {
-    reportsLayout(
-        moduleName + " " + reportType,
-        backFunction
-    );
-}
+
+            reportsLayout(
+                moduleName + " " + reportType,
+                backFunction
+            );
+
+        }
+
+    } catch (error) {
+
+        showMessage(
+            "Unable to verify Pass Code.",
+            "error",
+            3000
+        );
+
+    } finally {
+
+        input.value = "";
+        input.disabled = false;
+
+        btn.disabled = false;
+        btn.textContent = "Verify";
+
+    }
+
 };
 
     
@@ -6667,8 +6791,78 @@ editProfileBtn.onclick = ()=>{
     showEditProfile();
 
 };
-logoutMenuBtn.onclick = ()=>{
+logoutMenuBtn.onclick = async (sessionExpired = false)=>{
+    if(logoutMenuBtn.disabled){
+        return;
+    }
 
+    logoutMenuBtn.disabled = true;
+
+    const logoutToken =
+        sessionStorage.getItem("sessionToken") || "";
+
+let serverLogoutSuccess =
+    !logoutToken || sessionExpired === true;
+    try{
+
+if(logoutToken && sessionExpired !== true){
+            showLoader("Logging out...");
+
+            const formData = new FormData();
+
+formData.append("action","logout");
+            formData.append("sessionToken",logoutToken);
+
+            const logoutController = new AbortController();
+
+const logoutTimeout = setTimeout(()=>{
+    logoutController.abort();
+},10000);
+
+let result;
+
+try{
+
+    const response = await fetch(API_URL,{
+        method:"POST",
+        body:formData,
+        signal:logoutController.signal
+    });
+
+    result = await response.json();
+
+}finally{
+
+    clearTimeout(logoutTimeout);
+
+}
+
+            serverLogoutSuccess =
+                result.status === "success";
+
+        }
+
+    }catch(error){
+
+        console.error("Server logout failed:",error);
+
+    }finally{
+
+        hideLoader();
+
+        logoutMenuBtn.disabled = false;
+
+    }
+
+    if(!serverLogoutSuccess){
+
+        showMessage(
+            "Server logout could not be confirmed. Local session will be cleared.",
+            "warning",
+            5000
+        );
+
+    }
     /* =====================================
        CLEAR LOGIN SESSION
        ===================================== */
@@ -6676,11 +6870,74 @@ logoutMenuBtn.onclick = ()=>{
    sessionStorage.removeItem("user");
 sessionStorage.removeItem("passCode");
 sessionStorage.removeItem("sessionToken");
+    document.getElementById(
+    "familyTrustedViewOverlay"
+)?.remove();
+document.getElementById(
+    "privateTrustedViewOverlay"
+)?.remove();
+    document.getElementById(
+    "trustedMembersChoiceOverlay"
+)?.remove();
+    const privateTrustedOverlay =
+    document.getElementById("privateTrustedOverlay");
 
+if (privateTrustedOverlay) {
+
+    privateTrustedOverlay.remove();
+
+}
+clearLoginSessionExpiryTimer();
+
+checkingLoginSessionToken = "";sessionStorage.removeItem("pendingProfileUpdate");
+sessionStorage.removeItem("profileChangeOTPExpiresAt");
+sessionStorage.removeItem("profileChangeLockUntil");
+if(window.profileChangeOTPTimer){
+
+    clearInterval(window.profileChangeOTPTimer);
+    window.profileChangeOTPTimer = null;
+
+}
+
+if(window.profileChangeResendWaitTimer){
+
+    clearInterval(window.profileChangeResendWaitTimer);
+    window.profileChangeResendWaitTimer = null;
+
+}
+
+forgotResetToken = "";
+
+profilePage.classList.add("hidden");
+settingsPage.classList.add("hidden");
+changePasswordPage.classList.add("hidden");
 /* CLEAR MEMORY FAVOURITES CACHE */
-window.memoryFavouritesDataCache = null;
-window.memoryFavouritesDataPromise = null;
+window.invalidateTrustedMemoryCache();
 window.memoryFavouritesCacheToken = null;
+    window.memoryFavouriteListsCache = null;
+window.memoryFavouriteListsPromise = null;
+window.memoryReportVerifiedAccess = null;
+
+document.querySelectorAll(
+    ".memory-secure-media-modal"
+).forEach(modal => {
+
+    if (
+        typeof modal.closeSecureMedia
+            === "function"
+    ) {
+
+        modal.closeSecureMedia();
+
+    } else {
+
+        modal.remove();
+
+    }
+
+});
+
+homeContent.innerHTML = homeTemplate;
 
 /* CLOSE MEMORY POPUP WINDOWS */
 document.querySelectorAll('.memory-delete-overlay')
@@ -6708,6 +6965,24 @@ document.querySelectorAll('.memory-delete-overlay')
     signupPage.classList.add("hidden");
     signupOTPPage.classList.add("hidden");
     welcomePage.classList.remove("hidden");
+    if (sessionExpired === true) {
+
+    hideLoader();
+
+    clearLogin();
+
+    showScreen(loginPage);
+
+    showMessage(
+        "Login session expired. Please login again.",
+        "warning",
+        5000
+    );
+
+    setFocus(loginId);
+
+    return;
+}
     const msg = document.getElementById("logoutMessage");
 
 if(msg){
@@ -6718,7 +6993,479 @@ if(msg){
     },1500);
 }
 };
+window.handleExpiredSession = async function(
+    result,
+    requestSessionToken
+){
 
+    if (
+        !requestSessionToken ||
+        sessionStorage.getItem("sessionToken") !==
+        requestSessionToken ||
+        !result ||
+        result.status !== "error"
+    ) {
+        return false;
+    }
+
+    const message = String(result.message || "").trim();
+
+    const sessionErrors = [
+        "Invalid login session.",
+        "Login session expired. Please login again.",
+        "Login session token missing."
+    ];
+
+    if (
+    result.code !== "SESSION_EXPIRED" &&
+    result.code !== "SESSION_INVALID" &&
+    !sessionErrors.includes(message)
+) {
+        return false;
+    }
+
+    if (!logoutMenuBtn.disabled) {
+        await logoutMenuBtn.onclick(true);
+    }
+
+    return true;
+};
+// =====================================
+// ONEFAMILE COMMON PROTECTION SYSTEM
+// =====================================
+
+window.oneFaMiLeProtection = {
+
+    getToken() {
+        return sessionStorage.getItem("sessionToken") || "";
+    },
+
+    isSessionValid(token) {
+
+    if (!token || this.getToken() !== token) {
+        return false;
+    }
+
+    const expiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    const now = Date.now();
+
+    return (
+        Number.isFinite(expiry) &&
+        Number.isFinite(idleExpiry) &&
+        expiry > now &&
+        idleExpiry > now &&
+        !logoutMenuBtn.disabled
+    );
+
+},
+    canProceed(token, elements = [], busy = false) {
+
+        return (
+            !busy &&
+            this.isSessionValid(token) &&
+            elements.every(element =>
+                element && element.isConnected
+            )
+        );
+    },
+
+    async checkResponse(result, token, elements = []) {
+
+        if (!this.isSessionValid(token)) {
+            return false;
+        }
+
+        if (
+            await window.handleExpiredSession(result, token)
+        ) {
+            return false;
+        }
+
+        return this.canProceed(token, elements);
+    },
+
+    safeTimeout(callback, delay, token, elements = []) {
+
+        return setTimeout(() => {
+
+            if (this.canProceed(token, elements)) {
+                callback();
+            }
+
+        }, delay);
+    }
+
+};
+// =====================================
+// AUTOMATIC LOGIN SESSION EXPIRY
+// =====================================
+
+let loginSessionExpiryTimer = null;
+let checkingLoginSessionToken = "";
+
+let updatingLoginActivityToken = "";
+let lastLoginActivityUpdate = 0;
+
+const LOGIN_ACTIVITY_UPDATE_INTERVAL =
+    60 * 1000;
+
+function clearLoginSessionExpiryTimer() {
+
+    clearTimeout(loginSessionExpiryTimer);
+
+    loginSessionExpiryTimer = null;
+
+    sessionStorage.removeItem("sessionExpiresAt");
+    sessionStorage.removeItem("idleExpiresAt");
+
+    updatingLoginActivityToken = "";
+    lastLoginActivityUpdate = 0;
+
+}
+
+function startLoginSessionExpiryTimer(
+    token,
+    expiresAt,
+    serverTime,
+    idleExpiresAt
+) {
+
+    if (
+        !token ||
+        sessionStorage.getItem("sessionToken") !== token ||
+        logoutMenuBtn.disabled
+    ) {
+        return;
+    }
+
+    const now = Date.now();
+
+    const remaining =
+        Number(expiresAt) - Number(serverTime);
+
+    const idleRemaining =
+        Number(idleExpiresAt) - Number(serverTime);
+
+    if (
+        !Number.isFinite(remaining) ||
+        !Number.isFinite(idleRemaining) ||
+        remaining <= 0 ||
+        idleRemaining <= 0
+    ) {
+
+        logoutMenuBtn.onclick(true);
+
+        return;
+
+    }
+
+    const previousExpiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    let localExpiry = now + remaining;
+
+    if (previousExpiry > 0) {
+
+        localExpiry = Math.min(
+            previousExpiry,
+            localExpiry
+        );
+
+    }
+
+    const localIdleExpiry = Math.min(
+        localExpiry,
+        now + idleRemaining
+    );
+
+    clearTimeout(loginSessionExpiryTimer);
+
+    sessionStorage.setItem(
+        "sessionExpiresAt",
+        String(localExpiry)
+    );
+
+    sessionStorage.setItem(
+        "idleExpiresAt",
+        String(localIdleExpiry)
+    );
+
+    loginSessionExpiryTimer = setTimeout(() => {
+
+        if (
+            sessionStorage.getItem("sessionToken") === token &&
+            !logoutMenuBtn.disabled
+        ) {
+
+            logoutMenuBtn.onclick(true);
+
+        }
+
+    }, Math.max(
+        0,
+        Math.min(localExpiry, localIdleExpiry) - Date.now()
+    ));
+
+}
+
+// =====================================
+// COMMON USER ACTIVITY TRACKING
+// =====================================
+
+async function trackLoginUserActivity(event) {
+
+    if (
+        !event.isTrusted ||
+        document.visibilityState !== "visible"
+    ) {
+        return;
+    }
+
+    const token =
+        sessionStorage.getItem("sessionToken");
+
+    if (!token || logoutMenuBtn.disabled) {
+        return;
+    }
+
+    const now = Date.now();
+
+    const expiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    if (
+        !Number.isFinite(expiry) ||
+        !Number.isFinite(idleExpiry) ||
+        expiry <= now ||
+        idleExpiry <= now
+    ) {
+
+        await logoutMenuBtn.onclick(true);
+
+        return;
+
+    }
+
+    if (
+        updatingLoginActivityToken === token ||
+        now - lastLoginActivityUpdate <
+            LOGIN_ACTIVITY_UPDATE_INTERVAL
+    ) {
+        return;
+    }
+
+    updatingLoginActivityToken = token;
+
+    lastLoginActivityUpdate = now;
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+
+        controller.abort();
+
+    }, 10000);
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append(
+            "action",
+            "updateLoginActivity"
+        );
+
+        formData.append(
+            "sessionToken",
+            token
+        );
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+            body: formData,
+            signal: controller.signal
+
+        });
+
+        const result = await response.json();
+
+        if (
+            sessionStorage.getItem("sessionToken") !== token ||
+            logoutMenuBtn.disabled
+        ) {
+            return;
+        }
+
+        if (
+            await window.handleExpiredSession(
+                result,
+                token
+            )
+        ) {
+            return;
+        }
+
+        if (result.status === "success") {
+
+            startLoginSessionExpiryTimer(
+                token,
+                result.sessionExpiresAt,
+                result.serverTime,
+                result.idleExpiresAt
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Login activity update failed:",
+            error
+        );
+
+    } finally {
+
+        clearTimeout(timeout);
+
+        if (updatingLoginActivityToken === token) {
+
+            updatingLoginActivityToken = "";
+
+        }
+
+    }
+
+}
+async function checkCurrentLoginSession() {
+
+    const token =
+        sessionStorage.getItem("sessionToken");
+
+    if (!token || logoutMenuBtn.disabled) {
+        return;
+    }
+
+        const localExpiry = Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    );
+
+    const idleExpiry = Number(
+        sessionStorage.getItem("idleExpiresAt")
+    );
+
+    if (
+        !Number.isFinite(localExpiry) ||
+        !Number.isFinite(idleExpiry) ||
+        localExpiry <= Date.now() ||
+        idleExpiry <= Date.now()
+    ) {
+
+        await logoutMenuBtn.onclick(true);
+
+        return;
+
+    }
+
+    if (checkingLoginSessionToken === token) {
+        return;
+    }
+
+   checkingLoginSessionToken = token;
+
+const sessionCheckController =
+    new AbortController();
+
+const sessionCheckTimeout = setTimeout(() => {
+
+    sessionCheckController.abort();
+
+}, 10000);
+
+try {
+
+        const formData = new FormData();
+
+        formData.append("action", "checkLoginSession");
+
+        formData.append("sessionToken", token);
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+body: formData,
+signal: sessionCheckController.signal
+        });
+
+        const result = await response.json();
+
+        if (
+            sessionStorage.getItem("sessionToken") !== token ||
+            logoutMenuBtn.disabled
+        ) {
+            return;
+        }
+
+        if (
+            result.status === "error" &&
+            result.code === "SESSION_INVALID"
+        ) {
+
+            await logoutMenuBtn.onclick(true);
+
+            return;
+
+        }
+
+        if (
+            await window.handleExpiredSession(result, token)
+        ) {
+            return;
+        }
+
+        if (
+            result.status === "success" &&
+            sessionStorage.getItem("sessionToken") === token
+        ) {
+
+                       startLoginSessionExpiryTimer(
+                token,
+                result.sessionExpiresAt,
+                result.serverTime,
+                result.idleExpiresAt
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Session check failed:", error);
+
+    } finally {
+clearTimeout(sessionCheckTimeout);
+        if (checkingLoginSessionToken === token) {
+
+            checkingLoginSessionToken = "";
+
+        }
+
+    }
+
+}
 /* ======================
 BACK CHANGE PASS CODE
 ====================== */
@@ -6775,7 +7522,24 @@ showMessage("New Pass Codes do not match.","warning",3000);
 formData.append("loginId", user.loginUserName);
     formData.append("oldPassCode", oldPass);
     formData.append("newPassCode", newPass);
+const changePassSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
 
+if (!changePassSessionToken) {
+
+    showMessage(
+        "Please login again.",
+        "warning",
+        3000
+    );
+
+    return;
+}
+
+formData.append(
+    "sessionToken",
+    changePassSessionToken
+);
     try {
 
         const response = await fetch(API_URL, {
@@ -6784,27 +7548,47 @@ formData.append("loginId", user.loginUserName);
         });
 
         const result = await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
 
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
         showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
         if (result.status === "success") {
-
-            sessionStorage.setItem(
-                "passCode",
-                newPass
-            );
 
             oldPassCode.value = "";
             changeNewPassCode.value = "";
             changeConfirmPassCode.value = "";
 
-            showScreen(dashboard);
+            await logoutMenuBtn.onclick();
 
-            homeBtn.click();
+showMessage(
+    "Pass Code changed successfully. Please login again.",
+    "success",
+    5000
+);
+
+showScreen(loginPage);
         }
 
     } catch (err) {
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        formData.get("sessionToken")
+    ) {
+        return;
+    }
         console.log(err);
         showMessage(     "Unable to connect to server.",     "error",     3000 );
 
@@ -6938,10 +7722,17 @@ showMessage("Please fill all the required fields.","warning",3000);
        return;
     }
     
-    if (oldPass !== sessionStorage.getItem("passCode")) {
-showMessage("Old Pass Code is incorrect.","warning",3000);
-       return;
-    }
+    if (!/^\d{6}$/.test(oldPass)) {
+
+    showMessage(
+        "Enter a valid 6-digit Old Pass Code.",
+        "warning",
+        3000
+    );
+
+    return;
+
+}
 
     if (newPass !== confirmPass) {
 showMessage("New Pass Code and Confirm Pass Code do not match.","warning",3000);
@@ -6990,12 +7781,7 @@ const user = JSON.parse(sessionStorage.getItem("user"));
         const result = await response.json();
         if (result.status == "success") {
 
-            sessionStorage.setItem(
-                
-                "passCode",
-                newPass
-            );
-
+           
             showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
             homeBtn.click();
@@ -7033,8 +7819,13 @@ AUTO LOGIN
 const loggedUser =
 sessionStorage.getItem("user");
 
-if(loggedUser){
-
+if (
+    loggedUser &&
+    sessionStorage.getItem("sessionToken") &&
+    Number(
+        sessionStorage.getItem("sessionExpiresAt")
+    ) > Date.now()
+) {
     welcomePage.classList.add("hidden");
 
     loginPage.classList.add("hidden");
@@ -7134,20 +7925,42 @@ if(dob){
     });
 }
 function updateSideMenuUser(){
-    const greeting = document.getElementById("menuGreeting");
-    const userName = document.getElementById("menuUserName");
-    if(!greeting || !userName) return;
-    const user = JSON.parse(sessionStorage.getItem("user"));
-    if(!user){
-        greeting.textContent = "";
-        userName.textContent = "";
-        return;
+
+    const greeting =
+        document.getElementById("menuGreeting");
+
+    const userName =
+        document.getElementById("menuUserName");
+
+    const headerName =
+        document.getElementById("headerProfileName");
+
+    const user =
+        JSON.parse(sessionStorage.getItem("user"));
+
+    const fullName = user
+        ? `${user.surName || ""} ${user.middleName || ""} ${user.lastName || ""}`
+            .replace(/\s+/g, " ")
+            .trim()
+        : "";
+
+    if(headerName){
+
+        headerName.textContent = fullName;
+
+        headerName.style.display =
+            fullName ? "block" : "none";
+
     }
-    greeting.textContent = "Hi";
-    userName.textContent =
-        `${user.surName} ${user.middleName} ${user.lastName}`
-        .replace(/\s+/g," ")
-        .trim();
+
+    if(greeting){
+        greeting.textContent = user ? "Hi" : "";
+    }
+
+    if(userName){
+        userName.textContent = fullName;
+    }
+
 }
 
 function formatDateForProfile(dateValue){
@@ -8915,11 +9728,25 @@ otpData.append(
             );
 
 
-        const otpResult =
-            await otpResponse.json();
+       const otpResult =
+    await otpResponse.json();
+if (
+    await window.handleExpiredSession(
+        otpResult,
+        otpData.get("sessionToken")
+    )
+) {
+    return;
+}
+if (
+    sessionStorage.getItem("sessionToken") !==
+    otpData.get("sessionToken") ||
+    profilePage.classList.contains("hidden")
+) {
+    return;
+}
 
-
-        hideLoader();
+hideLoader();
 
 
         if(
@@ -9027,7 +9854,15 @@ sessionStorage.setItem(
     }
     catch(err){
 
-        hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        otpData.get("sessionToken") ||
+        profilePage.classList.contains("hidden")
+    ) {
+        return;
+    }
+
+    hideLoader();
 
         console.log(err);
 
@@ -9136,11 +9971,24 @@ formData.append(
             });
 
 
-        const result =
-            await response.json();
+       const result =
+    await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
 
-
-        hideLoader();
+hideLoader();
 
 
         if(result.status !== "success"){
@@ -9187,7 +10035,7 @@ if(editProfilePhotoChanged){
             "user",
             JSON.stringify(user)
         );
-
+        updateSideMenuUser();
 
        // ================================
 // SUCCESS
@@ -9231,11 +10079,26 @@ checkEditProfileChanges();
 // =====================================
 
 setTimeout(()=>{
-    updateProfilePage();
+
+    if (
+        sessionStorage.getItem("sessionToken") ===
+        formData.get("sessionToken") &&
+        !profilePage.classList.contains("hidden")
+    ) {
+        updateProfilePage();
+    }
+
 },500);
 
     }
     catch(err){
+
+        if (
+            sessionStorage.getItem("sessionToken") !==
+            formData.get("sessionToken")
+        ) {
+            return;
+        }
 
         hideLoader();
 
@@ -9326,7 +10189,12 @@ if(profileEditBackBtn){
 // =====================================
 
 function showProfileChangeOTPPage(){
+    const profileOTPSessionToken =
+        sessionStorage.getItem("sessionToken");
 
+    if (!profileOTPSessionToken) {
+        return;
+    }
     const user =
         JSON.parse(
             sessionStorage.getItem("user")
@@ -9635,7 +10503,15 @@ let profileResendsRemaining = null;
 
 
     const updateResendLimit = ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
         if(waitSeconds > 0){
 
             statusEl.textContent =
@@ -9675,14 +10551,22 @@ let profileResendsRemaining = null;
     };
 
 
+   const resendLimitTimerId = setInterval(() => {
+
+    if (
+        window.profileChangeOTPTimer !== resendLimitTimerId
+    ) {
+        clearInterval(resendLimitTimerId);
+        return;
+    }
+
     updateResendLimit();
 
+}, 1000);
 
-    window.profileChangeOTPTimer =
-        setInterval(
-            updateResendLimit,
-            1000
-        );
+window.profileChangeOTPTimer = resendLimitTimerId;
+
+updateResendLimit();
 }
     function startOTPCountdown(){
 
@@ -9696,7 +10580,15 @@ let profileResendsRemaining = null;
 
 
         const updateTimer = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
             const remaining =
                 Math.max(
                     0,
@@ -9766,14 +10658,22 @@ resendBtn.style.display =
         };
 
 
-        updateTimer();
+        const otpTimerId = setInterval(() => {
 
+    if (
+        window.profileChangeOTPTimer !== otpTimerId
+    ) {
+        clearInterval(otpTimerId);
+        return;
+    }
 
-        window.profileChangeOTPTimer =
-            setInterval(
-                updateTimer,
-                1000
-            );
+    updateTimer();
+
+}, 1000);
+
+window.profileChangeOTPTimer = otpTimerId;
+
+updateTimer();
 
     }
 
@@ -9819,7 +10719,15 @@ resendBtn.disabled = true;
 resendBtn.style.display = "none";
 
         const updateLock = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeOTPTimer);
+        window.profileChangeOTPTimer = null;
+        return;
+    }
             const remaining =
                 Math.max(
                     0,
@@ -9887,14 +10795,22 @@ resendBtn.style.display = "inline-block";
         };
 
 
-        updateLock();
+  const lockTimerId = setInterval(() => {
 
+    if (
+        window.profileChangeOTPTimer !== lockTimerId
+    ) {
+        clearInterval(lockTimerId);
+        return;
+    }
 
-        window.profileChangeOTPTimer =
-            setInterval(
-                updateLock,
-                1000
-            );
+    updateLock();
+
+}, 1000);
+
+window.profileChangeOTPTimer = lockTimerId;
+
+updateLock();
 
     }
 
@@ -9946,7 +10862,16 @@ resendBtn.style.display = "inline-block";
     // =====================================
 
   backBtn.onclick = ()=>{
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !backBtn.isConnected
+    ) {
+        return;
+    }
 
+    clearInterval(window.profileChangeResendWaitTimer);
+    window.profileChangeResendWaitTimer = null;
     // Stop only page display timer.
     // Do NOT remove lock end time.
     if(window.profileChangeOTPTimer){
@@ -9987,7 +10912,15 @@ resendBtn.style.display = "inline-block";
 
     resendBtn.onclick =
         async ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !resendBtn.isConnected ||
+        profilePage.classList.contains("hidden") ||
+        resendBtn.disabled
+    ) {
+        return;
+    }
             resendBtn.disabled =
                 true;
 
@@ -10007,7 +10940,7 @@ resendBtn.style.display = "inline-block";
 // SEND LOGIN SESSION TOKEN
 resendData.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    profileOTPSessionToken
 );
 
 resendData.append(
@@ -10061,11 +10994,25 @@ resendData.append(
                     );
 
 
-                const result =
-                    await response.json();
+               const result =
+    await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        resendData.get("sessionToken")
+    )
+) {
+    return;
+}
+if (
+    sessionStorage.getItem("sessionToken") !==
+    resendData.get("sessionToken") ||
+    !resendBtn.isConnected
+) {
+    return;
+}
 
-
-                hideLoader();
+hideLoader();
 
 
                 // =====================================
@@ -10130,7 +11077,15 @@ if(
 
 
     const updateResendWait = ()=>{
-
+       if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !otpInput.isConnected
+    ) {
+        clearInterval(window.profileChangeResendWaitTimer);
+        window.profileChangeResendWaitTimer = null;
+        return;
+    }
         if(waitSeconds > 0){
 
             statusEl.textContent =
@@ -10176,16 +11131,22 @@ if(
     }
 
 
-    // Show 60 immediately
+    const resendWaitTimerId = setInterval(() => {
+
+    if (
+        window.profileChangeResendWaitTimer !== resendWaitTimerId
+    ) {
+        clearInterval(resendWaitTimerId);
+        return;
+    }
+
     updateResendWait();
 
+}, 1000);
 
-    // Then 59, 58, 57...
-    window.profileChangeResendWaitTimer =
-        setInterval(
-            updateResendWait,
-            1000
-        );
+window.profileChangeResendWaitTimer = resendWaitTimerId;
+
+updateResendWait();
 
 
     return;
@@ -10262,9 +11223,17 @@ profileResendsRemaining =
                 },100);
 
             }
-            catch(err){
+           catch(err){
 
-                hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        resendData.get("sessionToken") ||
+        !resendBtn.isConnected
+    ) {
+        return;
+    }
+
+    hideLoader();
 
                 console.log(err);
 
@@ -10290,7 +11259,15 @@ profileResendsRemaining =
 
     verifyBtn.onclick =
         async ()=>{
-
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        profileOTPSessionToken ||
+        !verifyBtn.isConnected ||
+        profilePage.classList.contains("hidden") ||
+        verifyBtn.disabled
+    ) {
+        return;
+    }
             const enteredOTP =
                 otpInput.value.trim();
 
@@ -10343,7 +11320,7 @@ profileResendsRemaining =
 // SEND LOGIN SESSION TOKEN
 verifyData.append(
     "sessionToken",
-    sessionStorage.getItem("sessionToken") || ""
+    profileOTPSessionToken
 );
 
 verifyData.append(
@@ -10375,11 +11352,25 @@ verifyData.append(
                     );
 
 
-                const result =
-                    await response.json();
+               const result =
+    await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        verifyData.get("sessionToken")
+    )
+) {
+    return;
+}
+if (
+    sessionStorage.getItem("sessionToken") !==
+    verifyData.get("sessionToken") ||
+    !verifyBtn.isConnected
+) {
+    return;
+}
 
-
-                hideLoader();
+hideLoader();
 
 
                 // =====================================
@@ -10547,7 +11538,15 @@ resendBtn.style.display = "inline-block";
             }
             catch(err){
 
-                hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        verifyData.get("sessionToken") ||
+        !verifyBtn.isConnected
+    ) {
+        return;
+    }
+
+    hideLoader();
 
                 console.log(err);
 
@@ -10759,10 +11758,23 @@ formData.append(
 
 
         const result =
-            await response.json();
+    await response.json();
+if (
+    await window.handleExpiredSession(
+        result,
+        formData.get("sessionToken")
+    )
+) {
+    return;
+}
+if (
+    sessionStorage.getItem("sessionToken") !==
+    formData.get("sessionToken")
+) {
+    return;
+}
 
-
-        hideLoader();
+hideLoader();
 
 
         // =====================================
@@ -10785,84 +11797,36 @@ formData.append(
         }
 
 
-        // =====================================
-        // UPDATE USER SESSION
-        // =====================================
+       // =====================================
+// PROFILE SECURITY UPDATE - RE-LOGIN
+// =====================================
 
-        user.loginUserName =
-            pendingProfile.loginUserName || "";
+sessionStorage.removeItem("pendingProfileUpdate");
 
-        user.surName =
-            pendingProfile.surName || "";
+await logoutMenuBtn.onclick();
 
-        user.middleName =
-            pendingProfile.middleName || "";
+clearLogin();
 
-        user.lastName =
-            pendingProfile.lastName || "";
+showScreen(loginPage);
 
-        user.gender =
-            pendingProfile.gender || "";
+showMessage(
+    "Profile updated successfully. Please login again with your updated details.",
+    "success",
+    5000
+);
 
-        user.dateOfBirth =
-            pendingProfile.dateOfBirth || "";
-
-       user.email =
-    pendingProfile.email || "";
-
-user.mobile =
-    pendingProfile.mobile ||
-    user.mobile ||
-    "";
-
-user.place =
-    pendingProfile.place || "";
-        user.state =
-            pendingProfile.state || "";
-
-        user.country =
-            pendingProfile.country || "";
-
-
-        sessionStorage.setItem(
-            "user",
-            JSON.stringify(user)
-        );
-
-
-        // =====================================
-        // REMOVE PENDING PROFILE DATA
-        // =====================================
-
-        sessionStorage.removeItem(
-            "pendingProfileUpdate"
-        );
-
-
-        // =====================================
-        // SUCCESS MESSAGE
-        // =====================================
-
-        showMessage(
-            "Profile Updated Successfully.",
-            "success",
-            2000
-        );
-
-
-        // =====================================
-        // REFRESH PROFILE PAGE
-        // =====================================
-
-        setTimeout(()=>{
-
-    showProfilePage();
-
-},500);
+setFocus(loginId);
     }
     catch(err){
 
-        hideLoader();
+    if (
+        sessionStorage.getItem("sessionToken") !==
+        formData.get("sessionToken")
+    ) {
+        return;
+    }
+
+    hideLoader();
 
         console.log(err);
 
@@ -12302,15 +13266,85 @@ backResetPassCodeBtn.onclick = ()=>{
 
 };
 
+
 /* ======================
 APP START
 ====================== */
 
-if (!sessionStorage.getItem("user")) {
+const restoredSessionToken =
+    sessionStorage.getItem("sessionToken");
+
+const restoredSessionExpiry = Number(
+    sessionStorage.getItem("sessionExpiresAt")
+);
+
+if (
+    !sessionStorage.getItem("user") ||
+    !restoredSessionToken
+) {
+
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("sessionToken");
+
+    clearLoginSessionExpiryTimer();
 
     showScreen(welcomePage);
 
+} else if (
+    !Number.isFinite(restoredSessionExpiry) ||
+    restoredSessionExpiry <= Date.now()
+) {
+
+    logoutMenuBtn.onclick(true);
+
+} else {
+
+       startLoginSessionExpiryTimer(
+        restoredSessionToken,
+        restoredSessionExpiry,
+        Date.now(),
+        Number(
+            sessionStorage.getItem("idleExpiresAt")
+        )
+    );
+
+    checkCurrentLoginSession();
+
 }
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.visibilityState === "visible") {
+
+        checkCurrentLoginSession();
+
+    }
+
+});
+
+window.addEventListener("pageshow", (event) => {
+
+    if (event.persisted) {
+
+        checkCurrentLoginSession();
+
+    }
+
+});
+
+["pointerdown", "keydown", "input", "touchstart", "wheel"]
+.forEach(eventName => {
+
+    document.addEventListener(
+        eventName,
+        trackLoginUserActivity,
+        {
+            capture: true,
+            passive: true
+        }
+    );
+
+});
 
 updateWelcomePage();
 updateMenuIcon();
