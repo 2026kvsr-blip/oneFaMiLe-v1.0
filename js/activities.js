@@ -290,8 +290,8 @@
     padding-bottom:78px!important;
 }
 
-.activity-page .activity-filter-actions{
-    position:fixed!important;
+.activity-page .expense-panel > .expense-report-actions.activity-filter-actions{
+position:fixed!important;
     left:50%!important;
     bottom:calc(env(safe-area-inset-bottom, 0px) + 8px)!important;
     transform:translateX(-50%)!important;
