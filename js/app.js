@@ -1,5 +1,3 @@
-
-
 /* =====================================
 oneFaMiLe V1
 Part 1A.3
@@ -12,6 +10,9 @@ const API_URL ="https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlS
 // ============================================
 
 let otpMode = "signup";
+
+// FORGOT PASS CODE RESET TOKEN
+let forgotResetToken = "";
 const loginSubmitBtn =
 document.getElementById("loginSubmitBtn");
 const forgotOTP = document.getElementById("forgotOTP");
@@ -327,6 +328,18 @@ const editProfileBtn =
 document.getElementById("editProfileBtn");
 const settingsMenuBtn =
 document.getElementById("settingsMenuBtn");
+const trustedMembersMenuBtn =
+    document.getElementById("trustedMembersMenuBtn");
+trustedMembersMenuBtn.onclick = function(){
+
+    closeSideMenu();
+
+    if(typeof window.openTrustedMembersPage === "function"){
+
+        window.openTrustedMembersPage();
+
+    }
+};
 const backSettingsBtn =
 document.getElementById("backSettingsBtn");
 
@@ -1214,8 +1227,9 @@ function startOtpTimer(timerId){
     signupOtpTimer.classList.remove("hidden");
 resendSignupOTPBtn.classList.add("hidden");
 otpLimitMsg.classList.add("hidden");
-    otpSeconds = 30;   // Test
-
+  
+// SET OTP VALIDITY BASED ON PURPOSE
+otpSeconds = otpMode === "signup" ? 300 : 30;
     updateOtpTimer(timerId);
 
     otpInterval = setInterval(() => {
@@ -1501,10 +1515,12 @@ CLEAR FORGOT PASS CODE
 
 function clearForgotPassCode(){
 
-forgotMobileNo.value="";
+    // CLEAR RESET AUTHORIZATION
+    forgotResetToken = "";
+
+    forgotMobileNo.value="";
 
 }
-
 /* =====================================
 CLEAR LOGIN
 ===================================== */
@@ -2732,7 +2748,10 @@ before trying again.
 
 async function sendForgotOTP(){
 
-    const mobile = forgotMobileNo.value.trim();
+    // CLEAR PREVIOUS RESET TOKEN
+    forgotResetToken = "";
+
+    const mobile = forgotMobileNo.value.trim();    
    if(isLocked("forgot")){
 
     updateLockUI(
@@ -3694,8 +3713,7 @@ REGISTER USER
 
 ====================== */
 
-async function registerUser(){
-
+async function registerUser(signupToken){
     const data = {
 
         action: "register",
@@ -3732,8 +3750,13 @@ const newPassCode = data.passCode;
 
     formData.append("action","register");
 
-    formData.append("loginUserName",data.loginUserName);
+// SEND VERIFIED SIGNUP TOKEN
+formData.append(
+    "signupToken",
+    String(signupToken || "").trim()
+);
 
+formData.append("loginUserName",data.loginUserName);
     formData.append("surName",data.surName);
 
     formData.append("middleName",data.middleName);
@@ -3878,10 +3901,29 @@ if (otp.length !== 6) {
         const result = await response.json();
 
         if(result.status==="success"){
-          hideLoader();
-          signupOTPPage.classList.add("hidden");
-resetPassCodePage.classList.remove("hidden");
-            
+
+    // RECEIVE RESET TOKEN FROM BACKEND
+    forgotResetToken =
+        String(result.resetToken || "").trim();
+
+    if (!forgotResetToken) {
+
+        hideLoader();
+
+        showMessage(
+            "Reset authorization failed. Please request OTP again.",
+            "error",
+            3000
+        );
+
+        return;
+    }
+
+    hideLoader();
+
+    signupOTPPage.classList.add("hidden");
+
+    resetPassCodePage.classList.remove("hidden");            
         }else{
 
             showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
@@ -4033,20 +4075,25 @@ async function verifySignupOTP(){
     const formData = new FormData();
 
     formData.append(
-        "action",
-        "verifySignupOTP"
-    );
+    "action",
+    "verifySignupOTP"
+);
 
-    formData.append(
-        "mobile",
-        mobileNo.value.trim()
-    );
+formData.append(
+    "mobile",
+    mobileNo.value.trim()
+);
 
-    formData.append(
-        "otp",
-        otp
-    );
+// SEND SIGNUP EMAIL FOR OTP VERIFICATION
+formData.append(
+    "email",
+    emailId.value.trim().toLowerCase()
+);
 
+formData.append(
+    "otp",
+    otp
+);
 
     try{
 
@@ -4070,30 +4117,48 @@ async function verifySignupOTP(){
         // 4. WRONG OTP
         // ================================
 
-        if(result.status !== "success"){
+       if(result.status !== "success"){
 
-            hideLoader();
+    hideLoader();
 
-            showMessage(
-                "Wrong OTP entered.",
-                "warning",
-                3000
-            );
+    showMessage(
+        result.message || "OTP verification failed.",
+        "warning",
+        3000
+    );
 
-            registerOTP.focus();
+    registerOTP.focus();
 
-            return;
-        }
-
+    return;
+}
 
         // ================================
-        // 5. OTP CORRECT
-        // ================================
+// 5. OTP CORRECT
+// ================================
 
-        hideLoader();
+// RECEIVE SIGNUP VERIFICATION TOKEN
+const signupToken =
+    String(result.signupToken || "").trim();
 
-        await registerUser();
+// CHECK SIGNUP TOKEN
+if (!signupToken) {
 
+    hideLoader();
+
+    showMessage(
+        "Signup authorization failed. Please request OTP again.",
+        "error",
+        3000
+    );
+
+    return;
+
+}
+
+hideLoader();
+
+// PASS SIGNUP TOKEN TO REGISTRATION
+await registerUser(signupToken);
     }
     catch(error){
 
@@ -4148,9 +4213,12 @@ hideLoader();
     const resetData = new FormData();
 
     resetData.append("action","resetPassCode");
-    resetData.append("mobile",mobile);
-    resetData.append("newPassCode",newPassCode);
-
+resetData.append("mobile",mobile);
+resetData.append("newPassCode",newPassCode);
+resetData.append(
+    "resetToken",
+    String(verifyResult.resetToken || "").trim()
+);
     const resetResponse = await fetch(API_URL,{
         method:"POST",
         body:resetData
@@ -4213,11 +4281,24 @@ async function loadCurrentLoginFamily(){
         const familyParams =
             new URLSearchParams();
 
-        familyParams.append(
-            "action",
-            "getUserFamilyTree"
-        );
+       familyParams.append(
+    "action",
+    "getUserFamilyTree"
+);
 
+// CAPTURE CURRENT REQUEST SESSION TOKEN
+
+const requestSessionToken =
+    sessionStorage.getItem("sessionToken") || "";
+
+if(!requestSessionToken){
+    return;
+}
+
+familyParams.append(
+    "sessionToken",
+    requestSessionToken
+);
         familyParams.append(
             "loginUserName",
             loggedUser.loginUserName || ""
@@ -4251,24 +4332,48 @@ async function loadCurrentLoginFamily(){
             );
 
 
-        const familyResult =
-            await familyResponse.json();
+       const familyResult =
+    await familyResponse.json();
 
 
-        if(
-            familyResult.status !==
-            "success"
-        ){
-            return;
-        }
+// REJECT OLD SESSION RESPONSE
+
+if(
+    sessionStorage.getItem("sessionToken") !==
+    requestSessionToken
+){
+    return;
+}
 
 
-        /* =====================================
-           SAVE CURRENT FAMILY
-           ===================================== */
+if(
+    familyResult.status !==
+    "success"
+){
+    return;
+}
 
-        const currentFamily = {
+       /* =====================================
+   SAVE CURRENT FAMILY
+   ===================================== */
 
+// VERIFY FAMILY OWNER USER ID
+
+const responseOwnerUserId =
+    String(familyResult.ownerUserId || "").trim();
+
+const requestUserId =
+    String(loggedUser?.userId || "").trim();
+
+if(
+    !responseOwnerUserId ||
+    !requestUserId ||
+    responseOwnerUserId !== requestUserId
+){
+    return;
+}
+
+const currentFamily = {
             familyId:
                 familyResult.familyId || "",
 
@@ -4278,8 +4383,11 @@ async function loadCurrentLoginFamily(){
             loginId:
                 loggedUser.loginUserName || "",
 
-            userId:
-                loggedUser.userId || "",
+           userId:
+    loggedUser.userId || "",
+
+ownerUserId:
+    String(familyResult.ownerUserId || "").trim(),
 
             userMail:
                 loggedUser.email || "",
@@ -4325,11 +4433,10 @@ async function loadCurrentLoginFamily(){
             currentFamily.familyId
         );
 
-        memberParams.append(
-            "sessionToken",
-            sessionStorage.getItem("sessionToken") || ""
-        );
-
+     memberParams.append(
+    "sessionToken",
+    requestSessionToken
+);
 
         const memberResponse =
             await fetch(
@@ -4349,14 +4456,23 @@ async function loadCurrentLoginFamily(){
 
 
         const memberResult =
-            await memberResponse.json();
+    await memberResponse.json();
 
 
-        if(
-            memberResult.status ===
-            "success"
-        ){
+// REJECT OLD SESSION RESPONSE
 
+if(
+    sessionStorage.getItem("sessionToken") !==
+    requestSessionToken
+){
+    return;
+}
+
+
+if(
+    memberResult.status ===
+    "success"
+){
             const members =
                 Array.isArray(
                     memberResult.members
@@ -4539,6 +4655,20 @@ window.memoryFavouriteListsPromise = fetch(API_URL, {
     window.memoryFavouriteListsPromise = null;
     console.error("Favourite Lists preload error:", error);
     return [];
+});
+
+// PRELOAD MEMORY MENU ICONS IN BACKGROUND
+[
+    "images/colorbtns/Memories1.png",
+    "images/colorbtns/Add1.png",
+    "images/colorbtns/Reports1.png",
+    "images/colorbtns/SensitiveReports1.png",
+    "images/colorbtns/AllReports1.png",
+    "images/colorbtns/CustomSearch1.png",
+    "images/colorbtns/About1.png"
+].forEach(src => {
+    const img = new Image();
+    img.src = src;
 });
 
 //restoreFamilyCache(result);
@@ -5001,58 +5131,6 @@ Reports
 
 </button>
 
-
-<button
-id="memorySensitive"
-class="grid-btn">
-
-<img
-src="images/colorbtns/SensitiveReports1.png"
-class="btn-icon">
-
-<span>
-
-Sensitive Reports
-
-</span>
-
-</button>
-
-
-<button
-id="memoryAll"
-class="grid-btn">
-
-<img
-src="images/colorbtns/AllReports1.png"
-class="btn-icon">
-
-<span>
-
-All Reports
-
-</span>
-
-</button>
-
-
-<button
-id="memorySearch"
-class="grid-btn">
-
-<img
-src="images/colorbtns/CustomSearch1.png"
-class="btn-icon">
-
-<span>
-
-Custom Search
-
-</span>
-
-</button>
-
-
 <button
 id="memoryAbout"
 class="grid-btn">
@@ -5086,46 +5164,67 @@ class="back-btn">
 `);
 
 document.getElementById("memoryReports").onclick = ()=>{
-
-    reportsLayout(
-
-    "Memory Reports",
-
-    ()=>memoriesBtn.click()
-
-);
-
-};
-
-document.getElementById("memorySensitive").onclick = ()=>{
-
-    openSensitive(
-
-        "Memory",
-
-        "Sensitive Reports",
-
-        ()=>memoriesBtn.click()
-
+    memoryReportsFilterPageNew(
+        ()=>memoriesBtn.click(),
+        false,
+        'normal'
     );
-
 };
+const memoryReportsBtn = document.getElementById("memoryReports");
 
-document.getElementById("memoryAll").onclick = ()=>{
+if(memoryReportsBtn){
+    memoryReportsBtn.onclick = ()=>{
+        memoryReportsFilterPageNew(
+            ()=>memoriesBtn.click(),
+            false,
+            'normal'
+        );
+    };
+}
 
-    openSensitive(
+const memorySearchBtn = document.getElementById("memorySearch");
 
-        "Memory",
+if(memorySearchBtn){
+    memorySearchBtn.onclick = ()=>{
+        memoryReportsFilterPageNew(
+            ()=>memoriesBtn.click(),
+            true
+        );
+    };
+}
 
-        "All Reports",
+const memorySensitiveBtn = document.getElementById("memorySensitive");
 
-        ()=>memoriesBtn.click()
+if(memorySensitiveBtn){
+    memorySensitiveBtn.onclick = ()=>{
+        openSensitive(
+            "Memory",
+            "Sensitive Reports",
+            ()=>memoriesBtn.click()
+        );
+    };
+}
 
-    );
+const memoryAllBtn = document.getElementById("memoryAll");
 
-};
+if(memoryAllBtn){
+    memoryAllBtn.onclick = ()=>{
+        openSensitive(
+            "Memory",
+            "All Reports",
+            ()=>memoriesBtn.click()
+        );
+    };
+}
 
-document.getElementById("memoryBack").onclick = showHome;
+const memoryBackBtn = document.getElementById("memoryBack");
+
+if(memoryBackBtn){
+    memoryBackBtn.onclick = ()=>{
+        showHome();
+    };
+}
+
 
 };
 
@@ -5506,8 +5605,8 @@ class="back-btn">
 
 document.getElementById("reportBack").onclick = backFunction;}
 
-function openSensitive(moduleName, reportType, backFunction){
-showPage(`
+function openSensitive(moduleName, reportType, backFunction, successFunction = null){
+    showPage(`
 
 <h2 class="page-title">
 
@@ -5546,27 +5645,43 @@ font-size:13px;
 margin:10px;
 font-weight:500;">
 </div>
-<div align="center">
 
-<button
-id="verifyPass"
-class="grid-btn">
+${(moduleName === "Memory" || moduleName === "Memories") ? `<div style="
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+box-sizing:border-box;
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:8px;
+padding:12px 14px;
+background:#ffffff;
+border-top:1px solid #c9dff0;
+z-index:9999;
+">
 
+<button id="verifyPass"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
 Verify
-
 </button>
 
-<br><br>
-
-<br><br>
-
-<button
-id="passBack"
-class="back-btn">
-
+<button id="passBack"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
 ← Back
-
 </button>
+
+<button id="memorySensitiveHome"
+style="height:42px;border:1px solid #2d83c7;border-radius:9px;background:#e7f3ff;color:#145b91;font-size:13px;">
+⌂ Home
+</button>
+
+</div>
+` : `
+<div align="center">
+<button id="passBack" class="back-btn">← Back</button>
+</div>
+`}
 
 </div>
 
@@ -5671,17 +5786,210 @@ lockState.sensitive.attempts++;
     return;
 }
 lockState.sensitive.attempts = 0;
-   reportsLayout(
+
+if (typeof successFunction === "function") {
+    successFunction();
+} else {
+    reportsLayout(
         moduleName + " " + reportType,
         backFunction
     );
-
+}
 };
 
     
     document.getElementById("passBack").onclick = backFunction;
+    const memoryHomeBtn =
+document.getElementById("memorySensitiveHome");
+
+if(memoryHomeBtn){
+    memoryHomeBtn.onclick = showHome;
+}
 }
 
+
+function memoryReportsFilterPage(backFunction) {
+    showPage(`
+        <h2 class="page-title">Memories Reports</h2>
+
+        <div class="expense-panel" style="max-width:900px;margin:auto;">
+            <div class="expense-fields-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+                <div class="expense-field">
+                    <label class="expense-label">Report Type</label>
+                    <select id="memRptType">
+                        <option value="Abstract">Abstract</option>
+                        <option value="Detailed">Detailed</option>
+                    </select>
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Memory Date – From</label>
+                    <input type="date" id="memRptFrom">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Memory Date – To</label>
+                    <input type="date" id="memRptTo">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Title</label>
+                    <input type="text" id="memRptTitle" placeholder="Search Title">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Memory Type</label>
+                    <input type="text" id="memRptMemoryType" placeholder="Memory Type">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Category</label>
+                    <input type="text" id="memRptCategory" placeholder="Category">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Memory Place</label>
+                    <input type="text" id="memRptPlace" placeholder="Memory Place">
+                </div>
+
+                <div class="expense-field">
+                    <label class="expense-label">Priority</label>
+                    <select id="memRptPriority">
+                        <option value="">All Priorities</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <label class="expense-label">Media Type</label>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;">
+                    <label><input type="checkbox" name="memRptMedia" value="Photos"> Photos</label>
+                    <label><input type="checkbox" name="memRptMedia" value="Videos"> Videos</label>
+                    <label><input type="checkbox" name="memRptMedia" value="Voice Msg"> Voice Msg</label>
+                    <label><input type="checkbox" name="memRptMedia" value="Text Msg"> Text Msg</label>
+                    <label><input type="checkbox" name="memRptMedia" value="All"> All</label>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <label class="expense-label">Visible To</label>
+                <div style="display:flex;gap:20px;margin-top:7px;">
+                    <label><input type="checkbox" id="memRptGroups" checked> My Groups</label>
+                    <label><input type="checkbox" id="memRptFavourites" checked> Favourites</label>
+                </div>
+            </div>
+
+            <div class="expense-field" style="margin-top:12px;">
+                <label class="expense-label">Description</label>
+                <input type="text" id="memRptDescription" placeholder="Search Description">
+            </div>
+
+            <div id="memRptColumnsBox" style="margin-top:12px;">
+                <label class="expense-label">Show Columns</label>
+                <select id="memRptColumns">
+                    <option value="Limited">Limited</option>
+                    <option value="All">All</option>
+                </select>
+            </div>
+
+            <div style="display:flex;justify-content:center;gap:12px;margin-top:18px;">
+                <button class="grid-btn" id="memRptGenerate">View Report</button>
+                <button class="back-btn" id="memRptBack">← Back</button>
+            </div>
+        </div>
+
+        <div id="memRptResults" style="margin-top:16px;"></div>
+    `);
+
+    const typeSelect = document.getElementById("memRptType");
+    const columnsBox = document.getElementById("memRptColumnsBox");
+
+    typeSelect.onchange = () => {
+        columnsBox.style.display =
+            typeSelect.value === "Detailed" ? "" : "none";
+    };
+    typeSelect.dispatchEvent(new Event("change"));
+
+    document.getElementById("memRptBack").onclick = backFunction;
+
+    document.getElementById("memRptGenerate").onclick = async () => {
+        const resultBox = document.getElementById("memRptResults");
+        const token = sessionStorage.getItem("sessionToken") || "";
+
+        if (!token) {
+            showMessage("Please login again.", "warning", 3000);
+            return;
+        }
+
+        const selectedMedia = Array.from(
+            document.querySelectorAll('input[name="memRptMedia"]:checked')
+        ).map(cb => cb.value);
+
+        const filters = {
+            reportType: typeSelect.value,
+            fromDate: document.getElementById("memRptFrom").value,
+            toDate: document.getElementById("memRptTo").value,
+            title: document.getElementById("memRptTitle").value.trim(),
+            memoryType: document.getElementById("memRptMemoryType").value.trim(),
+            category: document.getElementById("memRptCategory").value.trim(),
+            place: document.getElementById("memRptPlace").value.trim(),
+            priority: document.getElementById("memRptPriority").value,
+            mediaTypes: selectedMedia,
+            myGroups: document.getElementById("memRptGroups").checked,
+            favourites: document.getElementById("memRptFavourites").checked,
+            description: document.getElementById("memRptDescription").value.trim(),
+            columns: document.getElementById("memRptColumns").value
+        };
+
+        if (filters.fromDate && filters.toDate &&
+            filters.fromDate > filters.toDate) {
+            showMessage("From Date cannot be later than To Date.", "warning", 3000);
+            return;
+        }
+
+        resultBox.textContent = "Loading Memories Reports...";
+
+        try {
+            const api = "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
+            const params = new URLSearchParams({
+                action: "getMemoryReports",
+                sessionToken: token
+            });
+
+            const response = await fetch(api, {
+                method: "POST",
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: params
+            });
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+                throw new Error(data.message || "Unable to load Memories.");
+            }
+
+            window.memoryReportData = {
+                filters: filters,
+                myMemories: data.myMemories || [],
+                sharedMemories: data.sharedMemories || []
+            };
+
+            resultBox.innerHTML =
+                '<div style="text-align:center;color:#245b91;padding:12px;">' +
+                'Memories loaded: ' +
+                (window.memoryReportData.myMemories.length +
+                 window.memoryReportData.sharedMemories.length) +
+                '<br><small>Filter and report display will be applied in the next step.</small></div>';
+
+        } catch (error) {
+            resultBox.textContent = error.message;
+        }
+    };
+}
 
 function reportCategory(module, fromBottomReports = false){
 
@@ -5760,10 +6068,14 @@ class="back-btn">
 
 document.getElementById("catReports").onclick = ()=>{
 
-    reportsLayout(
-        module + " Reports",
-        ()=>reportCategory(module, fromBottomReports)
-    );
+    const backFunction = () =>
+        reportCategory(module, fromBottomReports);
+
+ if (module === "Memories") {
+    memoryReportsFilterPageNew(backFunction, false);
+} else {
+    reportsLayout(module + " Reports", backFunction);
+}
 
 };
 
@@ -6361,10 +6673,18 @@ logoutMenuBtn.onclick = ()=>{
        CLEAR LOGIN SESSION
        ===================================== */
 
-    sessionStorage.removeItem("user");
-    sessionStorage.removeItem("passCode");
+   sessionStorage.removeItem("user");
+sessionStorage.removeItem("passCode");
+sessionStorage.removeItem("sessionToken");
 
+/* CLEAR MEMORY FAVOURITES CACHE */
+window.memoryFavouritesDataCache = null;
+window.memoryFavouritesDataPromise = null;
+window.memoryFavouritesCacheToken = null;
 
+/* CLOSE MEMORY POPUP WINDOWS */
+document.querySelectorAll('.memory-delete-overlay')
+    .forEach(overlay => overlay.remove());
     /* =====================================
        CLEAR CURRENT USER FAMILY CACHE
        ===================================== */
@@ -6389,10 +6709,14 @@ logoutMenuBtn.onclick = ()=>{
     signupOTPPage.classList.add("hidden");
     welcomePage.classList.remove("hidden");
     const msg = document.getElementById("logoutMessage");
+
+if(msg){
     msg.style.display = "block";
+
     setTimeout(()=>{
         msg.style.display = "none";
     },1500);
+}
 };
 
 /* ======================
@@ -6640,9 +6964,19 @@ const user = JSON.parse(sessionStorage.getItem("user"));
         user.loginUserName
     );
 
-    formData.append(
+       formData.append(
         "newPassCode",
         newPass
+    );
+
+    formData.append(
+        "oldPassCode",
+        oldPass
+    );
+
+    formData.append(
+        "sessionToken",
+        sessionStorage.getItem("sessionToken") || ""
     );
 
     try {
@@ -8535,9 +8869,15 @@ if(sensitiveProfileChanged){
         new FormData();
 
     otpData.append(
-        "action",
-        "sendProfileChangeOTP"
-    );
+    "action",
+    "sendProfileChangeOTP"
+);
+
+// SEND LOGIN SESSION TOKEN
+otpData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     otpData.append(
         "currentMobile",
@@ -8707,10 +9047,16 @@ sessionStorage.setItem(
 
     const formData = new FormData();
 
-    formData.append(
-        "action",
-        "updateProfile"
-    );
+   formData.append(
+    "action",
+    "updateProfile"
+);
+
+// SEND LOGIN SESSION TOKEN
+formData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 formData.append(
     "loginUserName",
     loginUserName
@@ -9653,11 +9999,16 @@ resendBtn.style.display = "inline-block";
                 new FormData();
 
 
-            resendData.append(
-                "action",
-                "sendProfileChangeOTP"
-                
-            );
+          resendData.append(
+    "action",
+    "sendProfileChangeOTP"
+);
+
+// SEND LOGIN SESSION TOKEN
+resendData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
 resendData.append(
     "isResend",
@@ -9985,14 +10336,19 @@ profileResendsRemaining =
 
 
             verifyData.append(
-                "action",
-                "verifyProfileChangeOTP"
-            );
+    "action",
+    "verifyProfileChangeOTP"
+);
 
+// SEND LOGIN SESSION TOKEN
+verifyData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
-            verifyData.append(
-                "currentMobile",
-                user.mobile || ""
+verifyData.append(
+    "currentMobile",
+    user.mobile || ""
             );
 
 
@@ -10291,11 +10647,16 @@ async function updateProfileAfterOTP(
         new FormData();
 
 
-    formData.append(
-        "action",
-        "updateProfile"
-    );
+  formData.append(
+    "action",
+    "updateProfile"
+);
 
+// SEND LOGIN SESSION TOKEN
+formData.append(
+    "sessionToken",
+    sessionStorage.getItem("sessionToken") || ""
+);
 
     formData.append(
         "loginUserName",
@@ -11877,13 +12238,24 @@ saveNewPassCodeBtn.onclick = async ()=>{
         return;
     }
 
-    console.log("Mobile =", forgotMobileNo.value);
-    const formData = new FormData();
+   // VALIDATE RESET TOKEN
+if (!forgotResetToken) {
 
-    formData.append("action","resetPassCode");
-    formData.append("mobile",forgotMobileNo.value.trim());
-    formData.append("newPassCode",pass1);
+    showMessage(
+        "Reset session expired. Please verify OTP again.",
+        "warning",
+        3000
+    );
 
+    return;
+}
+
+const formData = new FormData();
+
+formData.append("action","resetPassCode");
+formData.append("mobile",forgotMobileNo.value.trim());
+formData.append("newPassCode",pass1);
+formData.append("resetToken",forgotResetToken);
     const response = await fetch(API_URL,{
         method:"POST",
         body:formData
@@ -11893,11 +12265,14 @@ saveNewPassCodeBtn.onclick = async ()=>{
 
     showMessage(     result.message,     result.status === "success" ? "success" : "warning",     3000 );
 
-    if(result.status==="success"){
+   if(result.status==="success"){
 
-        resetPassCodePage.classList.add("hidden");
+    // CLEAR USED RESET TOKEN
+    forgotResetToken = "";
 
-        loginPage.classList.remove("hidden");
+    resetPassCodePage.classList.add("hidden");
+
+    loginPage.classList.remove("hidden");        
         forgotMobileNo.value = "";
 newPassCode.value = "";
 confirmNewPassCode.value = "";
@@ -11912,10 +12287,12 @@ document.querySelector("#signupOTPPage input[type='text']").value = "";
 };
 backResetPassCodeBtn.onclick = ()=>{
 
+    // CLEAR RESET TOKEN ON BACK
+    forgotResetToken = "";
+
     resetPassCodePage.classList.add("hidden");
 
     signupOTPPage.classList.remove("hidden");
-
     // Clear Reset Pass Code fields
     newPassCode.value = "";
     confirmNewPassCode.value = "";
