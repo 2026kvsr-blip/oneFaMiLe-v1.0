@@ -4278,53 +4278,6 @@ showMessage(
    LOAD CURRENT LOGIN USER FAMILY
    AFTER LOGIN
    ===================================== */
-function clearFamilyNavigationContext(
-    clearPublicMemberCache = false
-) {
-    for (let i = sessionStorage.length - 1; i >= 0; i--) {
-        const key = sessionStorage.key(i);
-
-        if (key && (
-            key.startsWith("publicFamily") ||
-            (
-                clearPublicMemberCache &&
-                key.startsWith("oneFaMiLe_publicMembers_")
-            )
-        )) {
-            sessionStorage.removeItem(key);
-        }
-    }
-
-    [
-        "currentPublicFamilyAddTarget",
-        "currentPublicFamilyId",
-        "currentPublicFamilyName",
-        "cachedPublicFamilyDetails",
-        "cachedPublicFamilyDirectReturn",
-        "cachedPublicFamilySearchReturn",
-        "cachedPublicFamilyDetailFragment",
-        "cachedPublicFamilyDetailHomeContent"
-    ].forEach(key => {
-        window[key] = null;
-    });
-}
-
-function clearFamilyLoginCache() {
-
-    clearFamilyNavigationContext(true);
-
-    [
-        "currentFamily",
-        "familyMembers",
-        "editMember"
-    ].forEach(key => {
-        localStorage.removeItem(key);
-    });
-
-    sessionStorage.removeItem("openMemberMode");
-
-    window.currentLoginFamilyPromise = null;
-}
 window.currentLoginFamilyPromise = null;
 async function loadCurrentLoginFamily(onFamilyReady){
     const loggedUser =
@@ -4680,7 +4633,7 @@ const formData = new FormData();
            /* =====================================
               STORE LOGIN USER
               ===================================== */
-clearFamilyLoginCache();
+
            sessionStorage.setItem(
                "user",
                JSON.stringify(result)
@@ -6993,7 +6946,14 @@ document.querySelectorAll('.memory-delete-overlay')
        CLEAR CURRENT USER FAMILY CACHE
        ===================================== */
 
-   clearFamilyLoginCache();
+    localStorage.removeItem(
+        "currentFamily"
+    );
+
+    localStorage.removeItem(
+        "familyMembers"
+    );
+
 
     updateSideMenuUser();    
     updateMenuIcon();
