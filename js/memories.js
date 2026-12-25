@@ -6122,8 +6122,14 @@ function memoryReportsStyleOnce() {
       .memory-report-page .memory-report-bottom-row>.expense-field{min-width:0;width:100%}
       .memory-report-page .memory-report-bottom-row select{width:100%;min-width:0}
       .memory-report-page .memory-report-actions{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:99999;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;background:#eaf8fc;box-sizing:border-box;border-top:0}
-      .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}.memory-report-page .memory-report-actions #memRptBack,.memory-report-page .memory-report-actions #memRptHome{background:transparent!important}
-      .memory-report-view #memoryReportOutput{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible!important}
+      .memory-report-page .memory-report-actions button{width:100%;min-width:0;height:44px;margin:0;padding:7px 4px;box-sizing:border-box;border:1.5px solid #4b9fe5!important;border-radius:9px!important;background:#fff!important;color:#2878b8!important;font-size:13px;font-weight:600;box-shadow:none!important}.memory-report-page .memory-report-actions #memRptGenerate{background:#4b9fe5!important;border-color:#4b9fe5!important;color:#fff!important}
+.memory-report-page .memory-report-actions #memRptReset,
+.memory-report-page .memory-report-actions #memRptBack,
+.memory-report-page .memory-report-actions #memRptHome {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+.memory-report-view #memoryReportOutput{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible!important}
       .memory-report-view .memory-report-table-scroll{display:block;width:100%;max-width:100%;overflow-x:scroll!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;scrollbar-width:auto;scrollbar-color:#8aa8c2 #edf3f8}
       .memory-report-view .memory-report-table-scroll::-webkit-scrollbar{height:10px}
       .memory-report-view .memory-report-table-scroll::-webkit-scrollbar-track{background:#edf3f8;border-radius:8px}
