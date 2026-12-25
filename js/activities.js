@@ -132,6 +132,27 @@
     .activity-page .expense-filter-grid>.expense-field input,
     .activity-page .expense-filter-grid>.expense-field select{display:block;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}
     .activity-page .expense-filter-grid>.expense-field textarea{width:100%;min-width:0;max-width:100%;min-height:40px;box-sizing:border-box}
+    .activity-page #actFromDate,
+.activity-page #actToDate {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 6px 9px !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
+
+.activity-page #actFromDate:disabled,
+.activity-page #actToDate:disabled {
+    background: #eaf4ff !important;
+    opacity: 1 !important;
+}
     .activity-page .expense-filter-grid>.expense-field input[type="time"]{-webkit-appearance:none;appearance:none;height:40px!important;min-height:40px!important;max-height:40px!important;line-height:22px;box-sizing:border-box;padding:8px 10px}
 
     .activity-page .expense-report-inline{display:flex;flex-direction:column;gap:5px}.activity-page .expense-report-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;margin:12px 0}
@@ -622,19 +643,54 @@ previousControlStates.forEach(item => {
 
     <div class="expense-field expense-report-inline"><div class="activity-period-label-row">
     <label class="expense-label" for="actReportPeriod">Report Period</label><label class="expense-label activity-period-context-label" id="actPeriodContextLabel" for="actPeriodDisplay">Today</label></div><div class="activity-period-controls" id="activityPeriodControls"><select id="actReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="activity-period-value" id="activityPeriodValue"><button type="button" class="activity-period-trigger" id="actPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">01-11-2026</button><input id="actPeriodDate" type="hidden" value="${today()}" aria-label="Selected report date"><input id="actPeriodWeek" type="hidden" value="${today()}" aria-label="Selected report week date"><input id="actPeriodMonth" type="hidden" value="${today().slice(0,7)}" aria-label="Selected report month"><input id="actPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="activity-period-picker" id="actPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
-    <div class="expense-field"><label class="expense-label" for="actFilterCategory">Category</label><select id="actFilterCategory">${options(reportCategoryKeys(),'All')}</select></div>
+   <div class="expense-field" id="actFromDateField">
+    <label class="expense-label" for="actFromDate">From Date</label>
+    <input id="actFromDate" type="date" disabled>
+</div>
+
+<div class="expense-field" id="actToDateField">
+    <label class="expense-label" for="actToDate">To Date</label>
+    <input id="actToDate" type="date" disabled>
+</div>
+    <div class="expense-field"><label class="expense-label" for="actFilterCategory">Category</label>
+    <select id="actFilterCategory">${options(reportCategoryKeys(),'All')}</select></div>
     <div class="expense-field"><label class="expense-label" for="actFilterSub">Sub Category</label><select id="actFilterSub">${options(reportSubCategoryKeys(''),'All')}</select></div>
     <div class="expense-field"><label class="expense-label" for="actFilterStatus">Status</label><select id="actFilterStatus">${options(statusOptions,'All',true)}</select></div>
     <div class="expense-field"><label class="expense-label" for="actFilterPriority">Priority</label><select id="actFilterPriority">${options(priorityOptions,'All',true)}</select></div>
-    <div class="expense-field activity-date-sort-field"><label class="expense-label" for="actDateSortBtn">Date order</label><button type="button" id="actDateSortBtn" class="expense-date-sort" aria-label="Sort date ascending" title="Sort date ascending">↑ Date Ascending</button></div>
+    <div class="expense-field" id="actReminderField">
+    <label class="expense-label" for="actFilterReminder">Reminder</label>
+    <select id="actFilterReminder">
+        <option value="">Any</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+    </select>
+</div>
+
+<div class="expense-field" id="actSensitiveField">
+    <label class="expense-label" for="actFilterSensitive">Sensitive</label>
+    <select id="actFilterSensitive">
+        <option value="">Any</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+    </select>
+</div>
+    <div class="expense-field activity-date-sort-field">
+    <label class="expense-label" for="actDateSortBtn">Date order</label><button type="button" id="actDateSortBtn" class="expense-date-sort" aria-label="Sort date ascending" title="Sort date ascending">↑ Date Ascending</button></div>
     <div class="expense-field hidden" id="actShowColumnsField"><label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
-    ${custom?`<div class="expense-field"><label class="expense-label" for="actFromDate">From Date</label><input id="actFromDate" type="date"></div><div class="expense-field"><label class="expense-label" for="actToDate">To Date</label><input id="actToDate" type="date"></div><div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div><div class="expense-field"><label class="expense-label" for="actAssignedTo">Assigned To</label><input id="actAssignedTo" placeholder="Any member/person"></div><div class="expense-field"><label class="expense-label" for="actPersonDoctorOffice">Contact Person</label><input id="actPersonDoctorOffice" placeholder="Any person / doctor / office"></div>`:''}
+${custom?`
+<div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div><div class="expense-field"><label class="expense-label" for="actAssignedTo">Assigned To</label><input id="actAssignedTo" placeholder="Any member/person"></div><div class="expense-field"><label class="expense-label" for="actPersonDoctorOffice">Contact Person</label><input id="actPersonDoctorOffice" placeholder="Any person / doctor / office"></div>`:''}
     </div><div class="expense-report-actions"><button type="button" id="actRunReport" class="expense-primary">Show Report</button><button type="button" id="activityReportBack" class="expense-secondary">← Back</button></div><div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
   function renderReports(kind='normal',custom=false,prefetched=null){styleOnce();activeAccess=kind;cached=prefetched||[];const label=kind==='sensitive'?'Sensitive Activities Reports':kind==='all'?'All Activities Reports':custom?'Activities — Custom Search':'Activities Reports';page(shell(label,reportControls(custom),true));bindBack();setupReportControls(kind,custom);}
   function setupReportControls(kind,custom){
     const type=$('actReportType'),period=$('actReportPeriod'),cat=$('actFilterCategory'),sub=$('actFilterSub'),run=$('actRunReport');
-    const abstractPeriods=['Date','Week','Month','Year','All','Daily','Weekly','Monthly','Yearly'];
-    const detailedPeriods=['Date','Week','Month','Year','All'];
+    const abstractPeriods=[
+    'Date','Week','Month','Year','All',
+    'Daily','Weekly','Monthly','Yearly','Between'
+];
+
+const detailedPeriods=[
+    'Date','Week','Month','Year','All','Between'
+];
     const syncPeriodOptions=()=>{
       const previous=period.value;
       const choices=type.value==='Abstract'?abstractPeriods:detailedPeriods;
@@ -855,6 +911,30 @@ previousControlStates.forEach(item => {
     if(yearInput)yearInput.addEventListener('input',updatePeriodDisplay);
     const syncPeriodPickers=()=>{
       const p=period.value;
+      const isBetween = p === 'Between';
+
+const fromInput = $('actFromDate');
+const toInput = $('actToDate');
+
+[fromInput, toInput].forEach(input => {
+    if (!input) return;
+
+    input.disabled = !isBetween;
+
+    input.style.setProperty(
+        'background-color',
+        isBetween ? '#ffffff' : '#eaf4ff',
+        'important'
+    );
+
+    input.style.setProperty(
+        'opacity', '1', 'important'
+    );
+
+    if (!isBetween) {
+        input.value = '';
+    }
+});
       const controls=$('activityPeriodControls');
       if(controls){const hasValue=['Date','Week','Month','Year'].includes(p);controls.classList.toggle('is-full',!hasValue);controls.classList.toggle('has-value',hasValue);}
       const showValue=['Date','Week','Month','Year'].includes(p);
@@ -874,7 +954,26 @@ previousControlStates.forEach(item => {
       const sortField=$('actDateSortBtn')?.closest('.expense-field');
       if(sortField)sortField.classList.toggle('hidden',hide);
     };
-    const syncShowColumnsVisibility=()=>{const field=$('actShowColumnsField');if(field)field.classList.toggle('hidden',type.value!=='Detailed');};
+const syncShowColumnsVisibility = () => {
+    const field = $('actShowColumnsField');
+    const columns = $('actShowColumns');
+
+    if (!field || !columns) return;
+
+    field.classList.remove('hidden');
+
+    const isDetailed = type.value === 'Detailed';
+
+    columns.disabled = !isDetailed;
+
+    columns.style.setProperty(
+        'background-color',
+        isDetailed ? '#ffffff' : '#eaf4ff',
+        'important'
+    );
+
+    columns.style.setProperty('opacity', '1', 'important');
+};
     type.onchange=()=>{
       syncPeriodOptions();
       resetPeriodSelectionToCurrent();
@@ -1354,12 +1453,35 @@ previousControlStates.forEach(item => {
     page(shell(label,inner,true));const reportPage=document.querySelector('.activity-page');if(reportPage){reportPage.classList.add('activity-report-view');if(type==='Detailed')reportPage.classList.add('activity-report-detailed');else reportPage.classList.add('activity-report-abstract');}renderReportResults(rows,type,selectedPeriod);const reportSort=$('activityReportDateSort');if(reportSort)reportSort.onclick=()=>{dateAscending=!dateAscending;reportSort.textContent=dateAscending?'↑ Date Ascending':'↓ Date Descending';reportSort.setAttribute('aria-label',dateAscending?'Sort date ascending':'Sort date descending');reportSort.title=dateAscending?'Sort date ascending':'Sort date descending';renderReportResults(lastRows,type,selectedPeriod)};const dl=$('activityDownloadBtn'),menu=$('activityDownloadMenu');if(dl&&menu){installActivityDownloadMenuDismiss();dl.onclick=()=>menu.classList.toggle('hidden');menu.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{menu.classList.add('hidden');exportReport(b.dataset.export)});}const back=$('activityReportBack');if(back)back.onclick=()=>renderReports(kind,custom,cached);
   }
   function filterRows(rows,custom,kind){
-    let from=custom?($('actFromDate')?.value||''):'',to=custom?($('actToDate')?.value||''):'';
+const isBetween = $('actReportPeriod')?.value === 'Between';
+
+let from = isBetween
+    ? ($('actFromDate')?.value || '')
+    : '';
+
+let to = isBetween
+    ? ($('actToDate')?.value || '')
+    : '';
     const p=$('actReportPeriod').value;
+    if (isBetween && (!from || !to)) {
+    activityToast(
+        'Please select From Date and To Date.',
+        'warning'
+    );
+    return;
+}
+
+if (isBetween && from > to) {
+    activityToast(
+        'From Date cannot be later than To Date.',
+        'warning'
+    );
+    return;
+}
     // In Custom Search, explicit From / To dates take precedence. When they are
     // empty, the common Date / Week / Month / Year selector supplies the range.
-    if(!custom||(!from&&!to)){
-      const periodRange=reportPeriodDetails(p,null);
+if (!isBetween) {
+  const periodRange=reportPeriodDetails(p,null);
       from=periodRange.from;to=periodRange.to;
     }
     const start=from?new Date(from+'T00:00:00').getTime():null;
