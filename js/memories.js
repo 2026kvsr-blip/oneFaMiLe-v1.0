@@ -6229,14 +6229,14 @@ function memoryReportsStyleOnce() {
     min-width: 0 !important;
 }
 .memory-report-page #memRptDescriptionField {
-    grid-row: 6 !important;
-    grid-column: 1 / -1 !important;
+grid-row: 7 !important;
+grid-column: 1 / -1 !important;
     min-width: 0 !important;
 }
 
 .memory-report-page .memory-report-bottom-row {
-    grid-row: 7 !important;
-    grid-column: 1 / -1 !important;
+grid-row: 6 !important;
+grid-column: 1 / -1 !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
     .memory-report-page .memory-custom-grid #memRptFromField {
