@@ -284,6 +284,49 @@
     .activity-page .expense-panel:has(#activityReportDateSort) .expense-report-actions>button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
     .activity-page .expense-panel:has(#activityReportDateSort) .expense-report-actions>.expense-download-wrap>button{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
     .activity-page #activityReportDateSort{margin:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;white-space:nowrap!important;padding:8px 4px!important;font-size:12px!important;flex:1 1 0!important}
+   /* Reports Filter Page - Fixed Bottom Actions */
+
+.activity-page .expense-panel:has(.activity-filter-actions){
+    padding-bottom:78px!important;
+}
+
+.activity-page .activity-filter-actions{
+    position:fixed!important;
+    left:50%!important;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 8px)!important;
+    transform:translateX(-50%)!important;
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:6px!important;
+    width:calc(100% - 24px)!important;
+    max-width:1076px!important;
+    margin:0!important;
+    padding:8px!important;
+    background:rgba(240,247,255,.97)!important;
+    border:1px solid #c4d4ff!important;
+    border-radius:14px!important;
+    box-sizing:border-box!important;
+    z-index:99999!important;
+}
+
+.activity-page .activity-filter-actions>button{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:40px!important;
+    margin:0!important;
+    padding:6px 2px!important;
+    font-size:clamp(11px,3vw,14px)!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+}
+
+.activity-page .activity-filter-actions>button.expense-secondary{
+    background:transparent!important;
+    color:#2477c8!important;
+    border:1.5px solid #2477c8!important;
+    box-shadow:none!important;
+}
     /* Add Activity: keep Save, Reset and Back equal-width inside the form panel. */
     .activity-page #activityForm{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
     .activity-page #activityForm .expense-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:12px 0 0!important;padding:0!important;position:static!important;box-sizing:border-box!important}
@@ -351,7 +394,12 @@
     <button class="grid-btn" id="activityAddBtn"><img src="images/colorbtns/Add1.png" class="btn-icon"><span>Add Activity</span></button>
     <button class="grid-btn" id="activityReportsBtn"><img src="images/colorbtns/Reports1.png" class="btn-icon"><span>Reports</span></button>
     <button class="grid-btn" id="activityAboutBtn"><img src="images/colorbtns/About1.png" class="btn-icon"><span>About</span></button></div><div style="text-align:center"><button class="back-btn" id="activityHomeBack">← Back</button></div>`);
-    $('activityAddBtn').onclick=()=>openForm(null);$('activityReportsBtn').onclick=()=>renderReports('normal',false);$('activityAboutBtn').onclick=openAbout;$('activityHomeBack').onclick=()=>{const b=$('homeBtn');if(b)b.click();else if(typeof window.showHome==='function')window.showHome()};}
+    $('activityAddBtn').onclick=()=>openForm(null);
+$('activityReportsBtn').onclick=()=>{
+    reportSettings=null;
+    dateAscending=true;
+    renderReports('normal',false);
+};                      $('activityAboutBtn').onclick=openAbout;$('activityHomeBack').onclick=()=>{const b=$('homeBtn');if(b)b.click();else if(typeof window.showHome==='function')window.showHome()};}
   function openForm(editRecord=null){
     styleOnce();
     const typeItems=Object.keys(ACTIVITY_CONFIG).filter(x=>x!=='Reminder');
@@ -735,7 +783,14 @@ if (typeof onVerified === 'function') {
 ${custom?`
 <div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div>
 `:''}
-    </div><div class="expense-report-actions"><button type="button" id="actRunReport" class="expense-primary">Show Report</button><button type="button" id="activityReportBack" class="expense-secondary">← Back</button></div><div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
+    </div>
+<div class="expense-report-actions activity-filter-actions">
+    <button type="button" id="actRunReport" class="expense-primary">Show Report</button>
+    <button type="button" id="actReportReset" class="expense-secondary">Reset</button>
+    <button type="button" id="activityReportBack" class="expense-secondary">Back</button>
+    <button type="button" id="actReportHome" class="expense-secondary">Home</button>
+</div>
+<div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
   function renderReports(kind='normal',custom=false,prefetched=null){styleOnce();activeAccess=kind;cached=prefetched||[];const label=kind==='sensitive'?'Sensitive Activities Reports':kind==='all'?'All Activities Reports':custom?'Activities — Custom Search':'Activities Reports';page(shell(label,reportControls(custom),true));bindBack();setupReportControls(kind,custom);}
   function setupReportControls(kind,custom){
     const categoryType = $('actReportCategoryType');
@@ -1129,6 +1184,22 @@ syncActivityReportFields();
     };
     cat.onchange=()=>syncSub(false);syncSub(false);
     const back=$('activityReportBack');if(back)back.onclick=event=>{event.preventDefault();event.stopPropagation();backToMenu()};
+    $('actReportReset').onclick = () => {
+    reportSettings = null;
+    dateAscending = true;
+    renderReports(kind, custom);
+};
+
+$('actReportHome').onclick = () => {
+    reportSettings = null;
+    dateAscending = true;
+
+    const home = $('homeBtn');
+    if (home) home.click();
+    else if (typeof window.showHome === 'function') {
+        window.showHome();
+    }
+};
     const dateSortBtn=$('actDateSortBtn');
     if(dateSortBtn)dateSortBtn.onclick=()=>{
       dateAscending=!dateAscending;
@@ -1232,8 +1303,9 @@ $('actReportDynamicValue').value=reportSettings.dynamicValue||'';
 $('actReportContact').value=reportSettings.contact||'';
 $('actReportFollowup').value=reportSettings.followup||'';
       dateAscending=reportSettings.dateAscending;
-      syncPeriodPickers();syncDateSortVisibility();syncShowColumnsVisibility();reportSettings=null;
-    }
+syncPeriodPickers();
+syncDateSortVisibility();
+syncShowColumnsVisibility();    }
   }
   function reportPeriodDetails(period,settings=reportSettings){
     const current=today();
