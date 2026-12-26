@@ -757,14 +757,6 @@ if (typeof onVerified === 'function') {
     </select>
 </div>
 
-<div class="expense-field" id="actSensitiveField">
-    <label class="expense-label" for="actFilterSensitive">Sensitive</label>
-    <select id="actFilterSensitive">
-        <option value="">Any</option>
-        <option value="yes">Yes</option>
-        <option value="no">No</option>
-    </select>
-</div>
     <div class="expense-field activity-date-sort-field">
     <label class="expense-label" for="actDateSortBtn">Date order</label><button type="button" id="actDateSortBtn" class="expense-date-sort" aria-label="Sort date ascending" title="Sort date ascending">↑ Date Ascending</button></div>
     <div class="expense-field" id="actReportContactField" hidden>
@@ -1728,9 +1720,6 @@ const {from, to} = reportPeriodDetails(p, null);
     const reminderFilter =
     $('actFilterReminder')?.value || '';
 
-const sensitiveFilter =
-    $('actFilterSensitive')?.value || '';
-
 const dynamicFilter =
     ($('actReportDynamicValue')?.value || '')
     .trim().toLowerCase();
@@ -1762,13 +1751,7 @@ if (reminderFilter === 'no' && hasReminder)
     return false;
 
 // Sensitive filter
-const hasSensitive = sensitiveFlag(r.isSensitive);
 
-if (sensitiveFilter === 'yes' && !hasSensitive)
-    return false;
-
-if (sensitiveFilter === 'no' && hasSensitive)
-    return false;
       // Activity Type based dynamic filtering
 if (dynamicFilter) {
 
