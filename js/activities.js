@@ -273,7 +273,7 @@
     z-index:1!important;
 }
 .activity-page .expense-panel:has(.activity-filter-actions){
-    padding:12px 8px 8px!important;
+    padding:14px 8px 8px!important;
     min-height:0!important;
 height:var(--activity-filter-height,60vh)!important;
 overflow-y:auto!important;
