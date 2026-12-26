@@ -67,8 +67,7 @@ z-index:2;
 
     left:50%;
 
-    transform:translateX(-50%);
-
+transform:translate(-50%,-50%);
     width:calc(100% - 120px);
 
     text-align:center;
@@ -87,10 +86,9 @@ z-index:2;
   display:flex;
 flex-direction:column;
 align-items:center;
-justify-content:flex-start;
-gap:0;
-top:5px;
-
+justify-content:center;
+  gap:0;
+top:50%;
 }
 .language select{
 
@@ -125,16 +123,15 @@ WELCOME
 
 position:fixed;
 
-top:60px;
-
+top:53px;
 bottom:80px;
 
 left:0;
 
 right:0;
 
-padding:10px 8px 10px 8px;
-overflow:hidden;
+padding:5px 8px 10px 8px;
+  overflow:hidden;
 
 }
 
@@ -156,6 +153,13 @@ display:flex;
 
 flex-direction:column;
 overflow:hidden;
+}
+/* BEFORE LOGIN - WELCOME BOX HEIGHT */
+
+#welcomePage .welcome-box{
+    height:100%;
+    margin-bottom:0;
+    min-height:0;
 }
 #welcomeAbout{
 
@@ -313,8 +317,7 @@ LOGIN SIGNUP
 
 position:fixed;
 
-bottom:15px;
-
+bottom:5px;
 left:0;
 
 right:0;
@@ -327,8 +330,7 @@ gap:20px;
 
 background:#EAF8FF;
 
-padding:10px;
-
+padding:5px 10px;
 z-index:999;
 
 }
