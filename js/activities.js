@@ -126,7 +126,8 @@
     .activity-page .activity-fields-grid>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
     .activity-page .activity-fields-grid>.expense-field input,.activity-page .activity-fields-grid>.expense-field select,.activity-page .activity-fields-grid>.expense-field textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 
-    .activity-page .activity-description-date-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;width:100%;min-width:0;box-sizing:border-box;margin-top:10px}.activity-page .activity-description-date-row>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}.activity-page .activity-description-date-row textarea{min-height:40px}.activity-page .activity-schedule-date-row{grid-column:auto;width:100%;margin-top:0}.activity-page .activity-schedule-date-row .expense-field{max-width:100%}.activity-page .activity-id-line{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:visible;grid-column:1 / -1!important;justify-self:start!important;align-self:start!important;width:100%;min-height:28px;color:#888!important;font-weight:500!important;text-align:left!important;line-height:28px}.activity-page .activity-reminder-toggle-wrap{display:block;min-width:0;width:100%;box-sizing:border-box}.activity-page .activity-sensitive-line{display:flex!important;justify-content:flex-start!important;align-items:center!important;width:100%;text-align:left!important;margin:4px 0!important;padding:0!important}.activity-page .activity-sensitive-line label{display:inline-flex!important;justify-content:flex-start!important;align-items:center!important;gap:0!important;margin:0!important;padding:0!important;text-align:left!important;width:auto!important}.activity-page .activity-sensitive-line input{margin:0!important;flex:0 0 auto}.activity-page .activity-reminder-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-reminder-grid>.expense-field{grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-reminder-grid input,.activity-page .activity-reminder-grid select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-section-title{font-size:16px;color:#2477c8;border-bottom:1px solid #c4d4ff;padding:8px 0 5px;margin:12px 0 8px}.activity-page .activity-custom-input{margin-top:5px}.activity-page [hidden],.activity-page .expense-field.hidden{display:none!important}.activity-page .expense-field{min-width:0;display:flex;flex-direction:column;gap:5px}.activity-page .expense-label{font-weight:600;color:#2d5274;display:block;white-space:normal}
+    .activity-page .activity-description-date-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;width:100%;min-width:0;box-sizing:border-box;margin-top:10px}.activity-page .activity-description-date-row>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}.activity-page .activity-description-date-row textarea{min-height:40px}.activity-page .activity-schedule-date-row{grid-column:auto;width:100%;margin-top:0}.activity-page .activity-schedule-date-row .expense-field{max-width:100%}.activity-page .activity-id-line{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:visible;grid-column:1 / -1!important;justify-self:start!important;align-self:start!important;width:100%;min-height:28px;color:#888!important;font-weight:500!important;text-align:left!important;line-height:28px}.activity-page .activity-reminder-toggle-wrap{display:block;min-width:0;width:100%;box-sizing:border-box}
+    .activity-page .activity-reminder-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-reminder-grid>.expense-field{grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-reminder-grid input,.activity-page .activity-reminder-grid select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-section-title{font-size:16px;color:#2477c8;border-bottom:1px solid #c4d4ff;padding:8px 0 5px;margin:12px 0 8px}.activity-page .activity-custom-input{margin-top:5px}.activity-page [hidden],.activity-page .expense-field.hidden{display:none!important}.activity-page .expense-field{min-width:0;display:flex;flex-direction:column;gap:5px}.activity-page .expense-label{font-weight:600;color:#2d5274;display:block;white-space:normal}
     .activity-page .expense-field input,.activity-page .expense-field select,.activity-page .expense-field textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit}
     .activity-page .expense-filter-grid>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
     .activity-page .expense-filter-grid>.expense-field input,
@@ -220,14 +221,11 @@
       margin:0 0 5px 0!important;justify-self:start!important;
     }
     .activity-page .activity-reminder-grid .expense-field{gap:5px!important;align-items:stretch!important}
-    .activity-page .activity-sensitive-line{
-      margin-top:18px!important;margin-bottom:8px!important;
-    }
+   
     @media(max-width:600px){
       .activity-page .activity-description-date-row .expense-label,
       .activity-page .activity-reminder-grid .expense-label{text-align:left!important}
       .activity-page .activity-reminder-grid{row-gap:16px!important;margin-top:14px!important}
-      .activity-page .activity-sensitive-line{margin-top:18px!important}
     }
 
 
@@ -390,16 +388,7 @@ position:fixed!important;
     .activity-page.activity-form-view #activityForm .expense-label{
       margin:0!important;padding:0!important;line-height:1.15!important;
     }
-    /* Keep the Sensitive checkbox immediately beside its text on mobile Safari. */
-    .activity-page .activity-sensitive-line label{
-      display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
-      gap:8px!important;width:auto!important;max-width:max-content!important;
-    }
-    .activity-page .activity-sensitive-line input[type="checkbox"]{
-      display:inline-block!important;width:18px!important;min-width:18px!important;max-width:18px!important;
-      height:18px!important;min-height:18px!important;padding:0!important;margin:0!important;
-      flex:0 0 18px!important;
-    }
+   
   `;document.head.appendChild(st)}
   function openMenu(){const btn=$('activitiesBtn');if(!btn)return;if(typeof window.updateMenuIcon==='function')window.updateMenuIcon();if(typeof window.setActiveButton==='function')window.setActiveButton(btn);page(title('Activities')+`<div class="grid-3x2">
     <button class="grid-btn" id="activityAddBtn"><img src="images/colorbtns/Add1.png" class="btn-icon"><span>Add Activity</span></button>
@@ -609,7 +598,7 @@ syncReminderRequired();
         if(reminderTimeInput)reminderTimeInput.value='';
         if($('reminderWeek'))$('reminderWeek').value='';
       }
-      syncReminderRequired();updateVisibility();
+      updateVisibility();
     });$('status').addEventListener('change',updateVisibility);
     const reminderDateInput=$('reminderDate'),reminderTimeInput=$('reminderTime');
     function syncReminderConstraints(){
@@ -626,8 +615,8 @@ syncReminderRequired();
     if(reminderDateInput){reminderDateInput.addEventListener('input',syncReminderConstraints);reminderDateInput.addEventListener('change',syncReminderConstraints)}
     if(reminderTimeInput){reminderTimeInput.addEventListener('input',syncReminderConstraints);reminderTimeInput.addEventListener('change',syncReminderConstraints)}
     if($('reminderRepeat'))$('reminderRepeat').addEventListener('change',()=>{const repeat=$('reminderRepeat').value;if(repeat!=='Once'&&reminderDateInput)reminderDateInput.value='';if(repeat!=='Weekly'&&$('reminderWeek'))$('reminderWeek').value='';syncReminderRequired()});
-    updateCat();$('reminderEnabled').value='false';$('status').value='Pending';$('priority').value='Normal';syncReminderRequired();updateVisibility();
-    function resetForm(){form.reset();selectedActivityPhotos=[null,null,null];if(activityPhotoInput)activityPhotoInput.value='';updateActivityPhotoSlots();$('startDate').value=today();$('status').value='Pending';$('priority').value='Normal';$('reminderEnabled').value='false';if($('reminderWeek'))$('reminderWeek').value='';document.querySelectorAll('.activity-custom-input').forEach(e=>{e.value='';e.hidden=true;e.required=false});updateCat();syncReminderRequired();updateVisibility();status('')}
+    updateCat();$('reminderEnabled').value='false';$('status').value='Pending';$('priority').value='Normal';updateVisibility();
+    function resetForm(){form.reset();selectedActivityPhotos=[null,null,null];if(activityPhotoInput)activityPhotoInput.value='';updateActivityPhotoSlots();$('startDate').value=today();$('status').value='Pending';$('priority').value='Normal';$('reminderEnabled').value='false';if($('reminderWeek'))$('reminderWeek').value='';document.querySelectorAll('.activity-custom-input').forEach(e=>{e.value='';e.hidden=true;e.required=false});updateCat();updateVisibility();status('')}
     if(editRecord){
       const put=(id,value)=>{const el=$(id);if(!el)return;const text=String(value==null?'':value);if(el.tagName==='SELECT'&&text&&!Array.from(el.options).some(o=>o.value===text))el.add(new Option(text,text));el.value=text;};
       put('activityType',editRecord.activityType||'General');updateCat();
@@ -638,7 +627,7 @@ $('visibleTo').value =
     sensitiveFlag(editRecord.isSensitive) ? 'Sensitive' : 'Normal';
       // Keep the original photo selection counter wording while editing.
       updateActivityPhotoSlots();
-      syncReminderRequired();updateVisibility();
+      updateVisibility();
     }
     form.onsubmit=async ev=>{ev.preventDefault();if(!family().familyId){activityToast('Current family was not found. Please open your family and try again.','error');return}if(!token()){activityToast('Login session expired. Please login again.','error');return}
       const activityType=val('activityType'),category=val('category'),subCategory=val('subCategory');if(!activityType||!category||!subCategory){activityToast('Activity Type, Category and Sub Category are required.','error');return}if(!$('startDate').value){activityToast('Scheduled Date is required.','error');$('startDate').focus();return}
@@ -654,7 +643,9 @@ $('visibleTo').value =
         }else if(repeat==='weekly'&&!reminderWeekValue){activityToast('Please select Reminder Weekday.','error');$('reminderWeek')?.focus();return}
       }
       if($('title'))$('title').value=val('subCategory')||val('category')||activityType||'Activity';
-const btn = $('activitySaveBtn');
+        const fd=new FormData(form),fields={};for(const [k,v] of fd.entries())fields[k]=String(v);
+
+                             const btn = $('activitySaveBtn');
 
 // Activity Form లోని అన్ని interactive fields తీసుకోవాలి
 const formControls = Array.from(
@@ -678,14 +669,23 @@ try {        // Send empty reminder date/time when Reminder is No, including edi
         if($('reminderEnabled').value!=='true'){
           if(reminderDateInput)reminderDateInput.value='';
           if(reminderTimeInput)reminderTimeInput.value='';        }
-        const fd=new FormData(form),fields={};for(const [k,v] of fd.entries())fields[k]=String(v);
         ['activityType','category','subCategory','status','priority','reminderRepeat','reminderEnabled','reminderWeek'].forEach(id=>{if($(id))fields[id]=val(id)});
-        if(fields.reminderRepeat!=='Once')fields.reminderDate='';
-        if(fields.reminderRepeat!=='Weekly')fields.reminderWeek='';
+        if(fields.reminderEnabled!=='true'){
+    fields.reminderDate='';
+    fields.reminderTime='';
+    fields.reminderWeek='';
+    fields.reminderRepeat='Once';
+}else{
+    if(fields.reminderRepeat!=='Once')fields.reminderDate='';
+    if(fields.reminderRepeat!=='Weekly')fields.reminderWeek='';
+}
 fields.activityType=activityType;
 fields.category=category;
 fields.subCategory=subCategory;
 fields.isSensitive=$('visibleTo').value==='Sensitive'?'true':'false';
+ ['assignedTo','venue','locationLink','appointmentPerson','followUpDate'].forEach(id=>{
+    fields[id] = fields[id] || '';
+});
   for(let i=0;i<3;i++)fields['photo'+(i+1)+'Data']=selectedActivityPhotos[i]?await compressActivityPhoto(selectedActivityPhotos[i]):'';
         if(editRecord)fields.activityId=String(editRecord.activityId||'');
         const res=await request(editRecord?'updateActivity':'saveActivity',fields);if(res.status!=='success')throw new Error(res.message||'Unable to save activity.');
@@ -721,7 +721,7 @@ previousControlStates.forEach(item => {
   }
 });
 
-  
+  if (form.isConnected) updateVisibility();
         // Save button text తిరిగి మార్చాలి
         if (btn.isConnected) {
           btn.textContent = editRecord ? 'Update' : 'Save';
@@ -1149,9 +1149,8 @@ const syncShowColumnsVisibility = () => {
         activityType === 'Event' ||
         activityType === 'Meeting';
 
-    const isAssigned =
-        activityType === 'Task' ||
-        activityType === 'Daily Activity';
+   const isAssigned =
+    ['Daily Activity','Task','Others'].includes(activityType);
 
     contactField.hidden = !isAppointment;
     followupField.hidden = !isAppointment;
@@ -1785,8 +1784,8 @@ if (dynamicFilter) {
 
     let fieldValue = '';
 
-    if (at === 'Task' || at === 'Daily Activity') {
-        fieldValue = r.assignedTo || '';
+if (['Daily Activity','Task','Others'].includes(at)) {
+  fieldValue = r.assignedTo || '';
     }
 
     else if (at === 'Event' || at === 'Meeting') {
