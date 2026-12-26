@@ -526,8 +526,8 @@ ${field('Completed Date','completedDate','<input id="completedDate" name="comple
     const t = val('activityType');
 
 const isAssigned = ['Daily Activity','Task','Event','Others'].includes(t);
-      const isVenue = ['Event','Meeting'].includes(t);
-    const isAppointment = t === 'Appointment';
+const isVenue = t !== 'Appointment';
+      const isAppointment = t === 'Appointment';
     const reminderOn = val('reminderEnabled') === 'true';
     const isCompleted = val('status') === 'Completed';
 
@@ -564,8 +564,8 @@ syncReminderRequired();
         'startDate','startTime',
         'status','reminderEnabled',
         'assignedTo','priority',
-        'followUpDate','venue','locationLink',
-        'appointmentPerson','visibleTo',
+        'followUpDate','appointmentPerson',
+'venue','locationLink','visibleTo',
         'completedDate','reminderFields',
         'activityPhotos'
     ]);
