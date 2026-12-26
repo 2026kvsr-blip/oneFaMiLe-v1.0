@@ -112,8 +112,14 @@
   function styleOnce(){if($('activityReportStyles'))return;const st=document.createElement('style');st.id='activityReportStyles';st.textContent=`
     .activity-page{max-width:1100px;margin:0 auto}.activity-page .expense-panel{padding:12px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
 .activity-page .expense-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px;column-gap:8px;align-items:start}
-.activity-page .activity-fields-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}
-    .activity-page .activity-fields-grid>[data-field="activityType"]{grid-column:auto!important}
+.activity-page .activity-fields-grid{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    row-gap:5px!important;
+    column-gap:8px!important;
+    align-items:start;
+}
+.activity-page .activity-fields-grid>[data-field="activityType"]{grid-column:auto!important}
     .activity-page .activity-fields-grid>[data-field="activityPhotos"]{grid-column:1/-1!important;min-width:0;width:100%;box-sizing:border-box}
     .activity-page .activity-photo-picker{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;width:100%;min-width:0;box-sizing:border-box}
     .activity-page .activity-photo-picker button{height:40px;min-height:40px;max-height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#2477c8;font-weight:600;flex:0 0 auto}
@@ -325,8 +331,24 @@ font-size:clamp(11px,3vw,14px)!important;
     .activity-page #activityForm .expense-actions{display:grid!important;
 grid-template-columns:repeat(4,minmax(0,1fr))!important;
 align-items:stretch!important;justify-content:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:12px 0 0!important;padding:0!important;position:static!important;box-sizing:border-box!important}
-    .activity-page #activityForm .expense-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;flex:initial!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:10px 3px!important;white-space:nowrap!important;box-sizing:border-box!important;font-size:clamp(12px,3.2vw,16px)!important}
-    /* Compact the three report summary cards and remove excess top gap. */
+.activity-page #activityForm .expense-actions>button{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:initial!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    margin:0!important;
+    padding:0 2px!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+    font-size:clamp(11px,3vw,14px)!important;
+}
+/* Compact the three report summary cards and remove excess top gap. */
     .activity-page .expense-summary{margin:2px 0 9px!important;gap:6px!important}
     .activity-page #actReportOutput>.expense-summary{margin-top:0!important}
     .activity-page .expense-summary-card{height:auto!important;min-height:38px!important;padding:5px 4px!important;gap:3px!important;line-height:1.1!important}
@@ -348,13 +370,21 @@ align-items:stretch!important;justify-content:stretch!important;gap:8px!importan
     cursor: default !important;
 }
 .activity-page .activity-fields-grid>[data-field="completedDate"] {
-    grid-column: 1 / -1 !important;
+    grid-column:auto!important;
+}
+.activity-page .activity-fields-grid>[data-field="reminderEnabled"] {
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
 }
     /* Add Activity title: place it just below the fixed oneFaMiLe header. */
     .activity-page.activity-form-view>.expense-title{
       /* Reduce the excessive top gap without moving the title behind the fixed header. */
-      margin-top:-55px!important;margin-bottom:10px!important;padding-top:0!important;
-      position:relative!important;z-index:1!important;
+margin-top:-55px!important;
+margin-bottom:5px!important;
+padding-top:0!important;
+position:relative!important;z-index:1!important;
     }
     /* Keep Add Activity actions fixed at the bottom of the visible screen. */
     .activity-page.activity-form-view #activityForm{
@@ -374,13 +404,15 @@ align-items:stretch!important;justify-content:stretch!important;gap:8px!importan
     .activity-page.activity-form-view #activityForm .activity-fields-grid textarea,
     .activity-page.activity-form-view #activityForm .activity-reminder-grid input,
     .activity-page.activity-form-view #activityForm .activity-reminder-grid select{
-      height:36px!important;min-height:36px!important;max-height:36px!important;
-      padding:6px 9px!important;box-sizing:border-box!important;
+      height:30px!important;min-height:30px!important;max-height:30px!important;
+padding:3px 8px!important;box-sizing:border-box!important;
     }
     .activity-page.activity-form-view #activityForm .activity-photo-picker button,
-    .activity-page.activity-form-view #activityForm .activity-photo-picker .activity-photo-slot{
-      height:36px!important;min-height:36px!important;max-height:36px!important;
-    }
+.activity-page.activity-form-view #activityForm .activity-photo-picker .activity-photo-slot{
+    height:30px!important;
+    min-height:30px!important;
+    max-height:30px!important;
+}
     /* Reduce vertical space between each field label and its input box. */
     .activity-page.activity-form-view #activityForm .expense-field{
       gap:2px!important;
@@ -389,6 +421,50 @@ align-items:stretch!important;justify-content:stretch!important;gap:8px!importan
       margin:0!important;padding:0!important;line-height:1.15!important;
     }
    
+/* Add Activity - Single Row Reminder Layout */
+
+.activity-page.activity-form-view
+.activity-fields-grid>[data-field="reminderFields"]{
+    display:grid!important;
+    grid-column:1/-1!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    row-gap:0!important;
+    column-gap:4px!important;
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+    min-width:0!important;
+    align-items:start!important;
+    box-sizing:border-box!important;
+}
+
+.activity-page.activity-form-view
+.activity-fields-grid>[data-field="reminderFields"].reminder-active{
+    grid-template-columns:
+        minmax(0,18fr)
+        minmax(0,28fr)
+        minmax(0,30fr)
+        minmax(0,24fr)!important;
+}
+.activity-page.activity-form-view
+.activity-fields-grid>[data-field="reminderFields"]
+.expense-label{
+    min-height:26px!important;
+    display:flex!important;
+    align-items:flex-end!important;
+    font-size:11px!important;
+    line-height:1.15!important;
+}
+
+.activity-page.activity-form-view
+.activity-fields-grid>[data-field="reminderFields"].reminder-active
+input,
+.activity-page.activity-form-view
+.activity-fields-grid>[data-field="reminderFields"].reminder-active
+select{
+    font-size:11px!important;
+    padding:3px 2px!important;
+}
   `;document.head.appendChild(st)}
   function openMenu(){const btn=$('activitiesBtn');if(!btn)return;if(typeof window.updateMenuIcon==='function')window.updateMenuIcon();if(typeof window.setActiveButton==='function')window.setActiveButton(btn);page(title('Activities')+`<div class="grid-3x2">
     <button class="grid-btn" id="activityAddBtn"><img src="images/colorbtns/Add1.png" class="btn-icon"><span>Add Activity</span></button>
@@ -413,8 +489,8 @@ $('activityReportsBtn').onclick=()=>{
       ${field('Photos','activityPhotos',`<div class="activity-photo-picker"><button type="button" id="activityPhotoChooseBtn" class="expense-secondary">Photo</button><button type="button" class="activity-photo-slot" id="activityPhotoSlot1" aria-label="Choose photo 1">1</button><button type="button" class="activity-photo-slot" id="activityPhotoSlot2" aria-label="Choose photo 2">2</button><button type="button" class="activity-photo-slot" id="activityPhotoSlot3" aria-label="Choose photo 3">3</button><small id="activityPhotoCount" class="activity-photo-count"><span>0 photos selected</span><span>(Maximum 3)</span></small><input id="activityPhotosFile" type="file" accept="image/*" multiple hidden></div>`,true)}
       ${field('Description','description','<textarea id="description" name="description" rows="2" maxlength="2000" placeholder="Enter details"></textarea>')}
       ${field('Status','status','<select id="status" name="status"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option><option value="Not Necessary">Not Necessary</option></select>')}
-      ${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
-      <div class="expense-filter-grid activity-reminder-grid" data-field="reminderFields" hidden>
+      <div class="expense-filter-grid activity-reminder-grid" data-field="reminderFields">
+${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
       ${field('Reminder Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
       ${field('Reminder Date','reminderDate','<input id="reminderDate" name="reminderDate" type="date">')}
       ${field('Reminder Week','reminderWeek','<select id="reminderWeek" name="reminderWeek"><option value="">Select Weekday</option><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday">Saturday</option><option value="Sunday">Sunday</option></select>')}
@@ -554,20 +630,35 @@ const isAssigned = ['Daily Activity','Task','Event','Meeting','Others'].includes
 enableField('followUpDate',['Task','Event','Meeting','Appointment'].includes(t));
       enableField('appointmentPerson',isAppointment);
 
-    show('completedDate',isCompleted);
-    show('reminderFields',reminderOn);
-syncReminderRequired();
-    arrangeActivityFields([
-        'activityType','description',
-        'category','subCategory',
-        'startDate','startTime',
-        'status','reminderEnabled',
-        'assignedTo','priority',
-        'followUpDate','appointmentPerson',
-'venue','locationLink','visibleTo',
-        'completedDate','reminderFields',
-        'activityPhotos'
-    ]);
+show('completedDate',true);
+enableField('completedDate',isCompleted);
+show('reminderFields',true);
+
+const reminderRow = document.querySelector(
+    '[data-field="reminderFields"]'
+);
+
+if(reminderRow){
+    reminderRow.classList.toggle(
+        'reminder-active',
+        reminderOn
+    );
+}
+
+show('reminderRepeat',reminderOn);
+show('reminderTime',reminderOn);
+      syncReminderRequired();
+   arrangeActivityFields([
+    'activityType','description',
+    'category','subCategory',
+    'startDate','startTime',
+    'status','completedDate',
+    'reminderEnabled','reminderFields',
+    'assignedTo','priority',
+    'followUpDate','appointmentPerson',
+    'venue','locationLink','visibleTo',
+    'activityPhotos'
+]);
 
     if($('title')){
         $('title').value =
@@ -622,7 +713,18 @@ syncReminderRequired();
         }else reminderTimeInput.removeAttribute('min');
       }
     }
-    function syncReminderRequired(){const enabled=$('reminderEnabled').value==='true';const repeat=String($('reminderRepeat').value||'Once').toLowerCase();const once=repeat==='once';const weekly=repeat==='weekly';if(reminderDateInput)reminderDateInput.required=enabled&&once;if(reminderTimeInput)reminderTimeInput.required=enabled;const weekSelect=$('reminderWeek');if(weekSelect)weekSelect.required=enabled&&weekly;const dateField=document.querySelector('[data-field="reminderDate"]');const weekField=document.querySelector('[data-field="reminderWeek"]');if(dateField)dateField.hidden=enabled&&weekly;if(weekField)weekField.hidden=!(enabled&&weekly);const dateLabel=document.querySelector('[data-field="reminderDate"] .expense-label');const timeLabel=document.querySelector('[data-field="reminderTime"] .expense-label');const weekLabel=document.querySelector('[data-field="reminderWeek"] .expense-label');if(dateLabel)dateLabel.textContent=enabled&&once?'Reminder Date *':'Reminder Date';if(timeLabel)timeLabel.textContent=enabled?'Reminder Time *':'Reminder Time';if(weekLabel)weekLabel.textContent=enabled&&weekly?'Reminder Week *':'Reminder Week';syncReminderConstraints()}
+    function syncReminderRequired(){const enabled=$('reminderEnabled').value==='true';const repeat=String($('reminderRepeat').value||'Once').toLowerCase();const once=repeat==='once';const weekly=repeat==='weekly';
+if(reminderDateInput){
+    reminderDateInput.required=enabled&&once;
+    reminderDateInput.disabled=!enabled||repeat==='daily'||weekly;
+
+    if(repeat==='daily'){
+        reminderDateInput.value='';
+    }
+}
+                                    if(reminderTimeInput)reminderTimeInput.required=enabled;const weekSelect=$('reminderWeek');if(weekSelect)weekSelect.required=enabled&&weekly;const dateField=document.querySelector('[data-field="reminderDate"]');const weekField=document.querySelector('[data-field="reminderWeek"]');
+if(dateField)dateField.hidden=!enabled||weekly;
+                                    if(weekField)weekField.hidden=!(enabled&&weekly);const dateLabel=document.querySelector('[data-field="reminderDate"] .expense-label');const timeLabel=document.querySelector('[data-field="reminderTime"] .expense-label');const weekLabel=document.querySelector('[data-field="reminderWeek"] .expense-label');if(dateLabel)dateLabel.textContent=enabled&&once?'Reminder Date *':'Reminder Date';if(timeLabel)timeLabel.textContent=enabled?'Reminder Time *':'Reminder Time';if(weekLabel)weekLabel.textContent=enabled&&weekly?'Reminder Week *':'Reminder Week';syncReminderConstraints()}
     if(reminderDateInput){reminderDateInput.addEventListener('input',syncReminderConstraints);reminderDateInput.addEventListener('change',syncReminderConstraints)}
     if(reminderTimeInput){reminderTimeInput.addEventListener('input',syncReminderConstraints);reminderTimeInput.addEventListener('change',syncReminderConstraints)}
     if($('reminderRepeat'))$('reminderRepeat').addEventListener('change',()=>{const repeat=$('reminderRepeat').value;if(repeat!=='Once'&&reminderDateInput)reminderDateInput.value='';if(repeat!=='Weekly'&&$('reminderWeek'))$('reminderWeek').value='';syncReminderRequired()});
