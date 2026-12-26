@@ -171,7 +171,20 @@
     grid-column: 1 !important;
     min-width: 0 !important;
 }
+.activity-page #actReportEventAssignedField {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+}
 
+.activity-page #actReportEventAssignedField:not([hidden])
+~ #actReportDynamicField {
+    grid-column: 2 !important;
+}
+
+.activity-page #actReportEventAssignedField:not([hidden])
+~ #actShowColumnsField {
+    grid-column: 1 / -1 !important;
+}
 .activity-page #actShowColumnsField {
     grid-column: 2 !important;
     min-width: 0 !important;
@@ -493,7 +506,6 @@ ${field('Completed Date','completedDate','<input id="completedDate" name="comple
     function customToggle(id){const sel=$(id),inp=$(id+'Custom');if(!sel||!inp)return;const sync=()=>{inp.hidden=sel.value!=='__custom__';inp.required=sel.value==='__custom__';if(!inp.hidden)inp.focus()};sel.addEventListener('change',sync);sync()}
     function updateSub(){const old=val('subCategory');const custom=$('subCategoryCustom');if(custom){custom.value='';custom.hidden=true;custom.required=false}sub.innerHTML=dropdown(subCategoryKeys(val('activityType'),val('category')),'Select Sub Category',false);if(subCategoryKeys(val('activityType'),val('category')).includes(old))sub.value=old;}
     function updateCat(){const old=val('category');const custom=$('categoryCustom');if(custom){custom.value='';custom.hidden=true;custom.required=false}cat.innerHTML=dropdown(categoryKeys(val('activityType')),'Select Category',false);if(categoryKeys(val('activityType')).includes(old))cat.value=old;updateSub()}
-    function isDaily(t){return t==='Daily Activity'}
     function show(id,yes){const el=document.querySelector(`[data-field="${id}"]`);if(el)el.hidden=!yes}
     // Reorder direct form fields safely. This helper was missing, which caused
     // updateVisibility() to throw before the Save handler could be attached.
@@ -513,8 +525,8 @@ ${field('Completed Date','completedDate','<input id="completedDate" name="comple
     function updateVisibility(){
     const t = val('activityType');
 
-    const isAssigned = ['Daily Activity','Task','Others'].includes(t);
-    const isVenue = ['Event','Meeting'].includes(t);
+const isAssigned = ['Daily Activity','Task','Event','Others'].includes(t);
+      const isVenue = ['Event','Meeting'].includes(t);
     const isAppointment = t === 'Appointment';
     const reminderOn = val('reminderEnabled') === 'true';
     const isCompleted = val('status') === 'Completed';
@@ -622,8 +634,8 @@ syncReminderRequired();
       put('activityType',editRecord.activityType||'General');updateCat();
       put('category',editRecord.category||'Others');updateSub();put('subCategory',editRecord.subCategory||'Others');
       ['startDate','startTime','description','status','reminderRepeat','reminderDate','reminderWeek','reminderTime','venue','locationLink','appointmentPerson','followUpDate','assignedTo','priority','completedDate'].forEach(id=>put(id,editRecord[id]||''));
-      put('reminderEnabled',editRecord.reminderEnabled?'true':'false');
-$('visibleTo').value =
+put('reminderEnabled',sensitiveFlag(editRecord.reminderEnabled)?'true':'false');
+      $('visibleTo').value =
     sensitiveFlag(editRecord.isSensitive) ? 'Sensitive' : 'Normal';
       // Keep the original photo selection counter wording while editing.
       updateActivityPhotoSlots();
@@ -798,7 +810,10 @@ if (typeof onVerified === 'function') {
     <label class="expense-label" for="actReportFollowup">Followup Date</label>
     <input id="actReportFollowup" type="date">
 </div>
-
+<div class="expense-field" id="actReportEventAssignedField" hidden>
+    <label class="expense-label" for="actReportEventAssigned">Assigned To</label>
+    <input id="actReportEventAssigned" type="text" placeholder="Any">
+</div>
 <div class="expense-field" id="actReportDynamicField">
     <label class="expense-label" id="actReportDynamicLabel" for="actReportDynamicValue">Assigned To</label>
     <input id="actReportDynamicValue" type="text" placeholder="Any">
@@ -1143,8 +1158,13 @@ const syncShowColumnsVisibility = () => {
     const input = $('actReportDynamicValue');
     const contactField = $('actReportContactField');
     const followupField = $('actReportFollowupField');
-    const isAppointment =
-        activityType === 'Appointment';
+    const isEvent = activityType === 'Event';
+
+$('actReportEventAssignedField').hidden = !isEvent;
+
+if (!isEvent) {
+    $('actReportEventAssigned').value = '';
+}
     const isVenue =
         activityType === 'Event' ||
         activityType === 'Meeting';
@@ -1265,7 +1285,8 @@ $('actReportHome').onclick = () => {
 search:$('actSearchText')?.value||'',
 reminder:$('actFilterReminder')?.value||'',
 dynamicValue:$('actReportDynamicValue')?.value||'',
-contact:$('actReportContact')?.value||'',
+eventAssigned:$('actReportEventAssigned')?.value||'',
+         contact:$('actReportContact')?.value||'',
 followup:$('actReportFollowup')?.value||''        };
       if (kind === 'sensitive' || kind === 'all') {
     sensitiveGate(kind, verifiedRows => {
@@ -1317,7 +1338,8 @@ followup:$('actReportFollowup')?.value||''        };
 
 $('actFilterReminder').value=reportSettings.reminder||'';
 $('actReportDynamicValue').value=reportSettings.dynamicValue||'';
-$('actReportContact').value=reportSettings.contact||'';
+$('actReportEventAssigned').value=reportSettings.eventAssigned||'';
+      $('actReportContact').value=reportSettings.contact||'';
 $('actReportFollowup').value=reportSettings.followup||'';
       dateAscending=reportSettings.dateAscending;
 syncPeriodPickers();
@@ -1746,7 +1768,9 @@ const {from, to} = reportPeriodDetails(p, null);
     const at=$('actFilterActivityType')?.value||'',c=$('actFilterCategory').value,s=$('actFilterSub').value,st=$('actFilterStatus').value,pr=$('actFilterPriority').value;
     const reminderFilter =
     $('actFilterReminder')?.value || '';
-
+const eventAssignedFilter =
+    ($('actReportEventAssigned')?.value || '')
+    .trim().toLowerCase();
 const dynamicFilter =
     ($('actReportDynamicValue')?.value || '')
     .trim().toLowerCase();
@@ -1779,8 +1803,14 @@ if (reminderFilter === 'no' && hasReminder)
 
 // Sensitive filter
 
-      // Activity Type based dynamic filtering
-if (dynamicFilter) {
+              // Activity Type based dynamic filtering
+if (eventAssignedFilter && at === 'Event') {
+    if (!String(r.assignedTo || '')
+        .toLowerCase().includes(eventAssignedFilter)) {
+        return false;
+    }
+}
+         if (dynamicFilter) {
 
     let fieldValue = '';
 
