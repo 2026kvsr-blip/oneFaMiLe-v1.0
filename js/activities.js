@@ -1158,7 +1158,8 @@ const syncShowColumnsVisibility = () => {
     const input = $('actReportDynamicValue');
     const contactField = $('actReportContactField');
     const followupField = $('actReportFollowupField');
-    const isEvent = activityType === 'Event';
+   const isAppointment = activityType === 'Appointment';
+      const isEvent = activityType === 'Event';
 
 $('actReportEventAssignedField').hidden = !isEvent;
 
