@@ -322,7 +322,9 @@ font-size:clamp(11px,3vw,14px)!important;
 }
     /* Add Activity: keep Save, Reset and Back equal-width inside the form panel. */
     .activity-page #activityForm{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
-    .activity-page #activityForm .expense-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:12px 0 0!important;padding:0!important;position:static!important;box-sizing:border-box!important}
+    .activity-page #activityForm .expense-actions{display:grid!important;
+grid-template-columns:repeat(4,minmax(0,1fr))!important;
+align-items:stretch!important;justify-content:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:12px 0 0!important;padding:0!important;position:static!important;box-sizing:border-box!important}
     .activity-page #activityForm .expense-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;flex:initial!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:10px 3px!important;white-space:nowrap!important;box-sizing:border-box!important;font-size:clamp(12px,3.2vw,16px)!important}
     /* Compact the three report summary cards and remove excess top gap. */
     .activity-page .expense-summary{margin:2px 0 9px!important;gap:6px!important}
@@ -331,8 +333,14 @@ font-size:clamp(11px,3vw,14px)!important;
     .activity-page .expense-summary-card small{font-size:clamp(11px,3vw,14px)!important;white-space:nowrap!important}
     .activity-page .expense-summary-card strong{font-size:clamp(13px,3.6vw,17px)!important;white-space:nowrap!important}
     /* Reset remains transparent with a blue outline, matching the secondary action style. */
-    .activity-page #activityResetBtn{background:transparent!important;background-color:transparent!important;color:#2477c8!important;border:1.5px solid #2477c8!important;box-shadow:none!important}
-  .activity-page #activityForm .activity-fields-grid input:disabled,
+.activity-page #activityResetBtn,
+.activity-page #activityFormHome{
+    background:transparent!important;
+    background-color:transparent!important;
+    color:#2477c8!important;
+    border:1.5px solid #2477c8!important;
+    box-shadow:none!important;
+}  .activity-page #activityForm .activity-fields-grid input:disabled,
 .activity-page #activityForm .activity-fields-grid select:disabled,
 .activity-page #activityForm .activity-fields-grid textarea:disabled {
     background: #eaf4ff !important;
@@ -421,11 +429,23 @@ $('activityReportsBtn').onclick=()=>{
 ${field('Completed Date','completedDate','<input id="completedDate" name="completedDate" type="date">',true)}
 <input type="hidden" id="title" name="title" value="">
       </div>
-      <div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div><div class="expense-actions"><button type="submit" id="activitySaveBtn" class="expense-primary">Save</button><button type="reset" id="activityResetBtn" class="expense-secondary">Reset</button><button type="button" id="activityModuleBack" class="expense-secondary">← Back</button></div>
+      <div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div><div class="expense-actions"><button type="submit" id="activitySaveBtn" class="expense-primary">Save</button><button type="reset" id="activityResetBtn" class="expense-secondary">Reset</button>
+      <button type="button" id="activityModuleBack" class="expense-secondary">← Back</button>
+      <button type="button" id="activityFormHome" class="expense-secondary">Home</button>
+      </div>
     </form></div>`;
     page(shell(editRecord?'Edit Activity':'Add Activity',inner,true));
     document.querySelector('.activity-page')?.classList.add('activity-form-view');
     bindBack();
+    $('activityFormHome').onclick = () => {
+    const b = $('homeBtn');
+
+    if (b) {
+        b.click();
+    } else if (typeof window.showHome === 'function') {
+        window.showHome();
+    }
+};
     // When Edit Activity was opened from a report, Back returns directly to
     // that same report output instead of navigating to the Activities menu.
     if(editRecord){
