@@ -265,7 +265,7 @@
     .activity-page #activityReportDateSort{margin:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;white-space:nowrap!important;padding:8px 4px!important;font-size:12px!important;flex:1 1 0!important}
    /* Reports Filter Page - Fixed Bottom Actions */
    .activity-page:has(.activity-filter-actions) > .expense-title{
-    margin-top:-50px!important;
+    margin-top:-55px!important;
     margin-bottom:5px!important;
     padding-top:0!important;
     padding-bottom:0!important;
@@ -986,7 +986,15 @@ const detailedPeriods=[
         caption=offset===0?'Today':offset===-1?'Yesterday':offset===1?'Tomorrow':'';
       }else if(p==='Week'){
         const value=$('actPeriodWeek')?.value||now;
-        text=displayDate(value);
+const start = weekStart(value);
+const end = new Date(start);
+
+end.setDate(end.getDate() + 6);
+
+const fullDate = d =>
+    toIsoDate(d).split('-').reverse().join('-');
+
+text = `${fullDate(start)} to ${fullDate(end)}`;
         const selectedWeek=dayOrdinal(toIsoDate(weekStart(value)));
         const currentWeek=dayOrdinal(toIsoDate(weekStart(now)));
         const offset=Math.round((selectedWeek-currentWeek)/7);
