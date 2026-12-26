@@ -976,6 +976,15 @@ const detailedPeriods=[
     };
     const updatePeriodDisplay=()=>{
       const p=period.value;
+      const periodColumns = p === 'Week'
+    ? 'minmax(0,28fr) minmax(0,72fr)'
+    : '';
+
+const periodControls = period.closest('.activity-period-controls');
+
+if(periodControls){
+    periodControls.style.gridTemplateColumns = periodColumns;
+}
       const now=today();
       const currentDate=new Date();
       let text='',caption='';
