@@ -525,8 +525,8 @@ ${field('Completed Date','completedDate','<input id="completedDate" name="comple
     function updateVisibility(){
     const t = val('activityType');
 
-const isAssigned = ['Daily Activity','Task','Event','Others'].includes(t);
-const isVenue = t !== 'Appointment';
+const isAssigned = ['Daily Activity','Task','Event','Meeting','Others'].includes(t);
+      const isVenue = t !== 'Appointment';
       const isAppointment = t === 'Appointment';
     const reminderOn = val('reminderEnabled') === 'true';
     const isCompleted = val('status') === 'Completed';
@@ -552,8 +552,8 @@ const isVenue = t !== 'Appointment';
     enableField('assignedTo',isAssigned);
     enableField('venue',isVenue);
     enableField('locationLink',isAppointment);
-    enableField('followUpDate',isAppointment);
-    enableField('appointmentPerson',isAppointment);
+enableField('followUpDate',['Task','Event','Meeting','Appointment'].includes(t));
+      enableField('appointmentPerson',isAppointment);
 
     show('completedDate',isCompleted);
     show('reminderFields',reminderOn);
