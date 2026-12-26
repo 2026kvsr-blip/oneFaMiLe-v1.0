@@ -440,11 +440,34 @@ padding:3px 8px!important;box-sizing:border-box!important;
 
 .activity-page.activity-form-view
 .activity-fields-grid>[data-field="reminderFields"].reminder-active{
-    grid-template-columns:
-        minmax(0,18fr)
-        minmax(0,28fr)
-        minmax(0,30fr)
-        minmax(0,24fr)!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    column-gap:0!important;
+}
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"].reminder-active
+.expense-field>input,
+
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"].reminder-active
+.expense-field>select{
+    border:1px solid #9bb9d4!important;
+    border-radius:0!important;
+    border-right:0!important;
+    margin:0!important;
+    box-shadow:none!important;
+}
+
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"].reminder-active
+#reminderEnabled{
+    border-radius:8px 0 0 8px!important;
+}
+
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"].reminder-active
+#reminderTime{
+    border-right:1px solid #9bb9d4!important;
+    border-radius:0 8px 8px 0!important;
 }
 .activity-page.activity-form-view
 .activity-fields-grid>[data-field="reminderFields"]
