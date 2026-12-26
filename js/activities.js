@@ -153,6 +153,9 @@
     background: #eaf4ff !important;
     opacity: 1 !important;
 }
+.activity-page #actReminderField {
+    grid-column: 1 / -1 !important;
+}
 .activity-page #actReportContactField {
     grid-column: 1 !important;
     min-width: 0 !important;
@@ -339,8 +342,16 @@ position:fixed!important;
     .activity-page .expense-summary-card strong{font-size:clamp(13px,3.6vw,17px)!important;white-space:nowrap!important}
     /* Reset remains transparent with a blue outline, matching the secondary action style. */
     .activity-page #activityResetBtn{background:transparent!important;background-color:transparent!important;color:#2477c8!important;border:1.5px solid #2477c8!important;box-shadow:none!important}
-    /* Place the Reminder selector on its own row; then pair the type-specific fields. */
-    .activity-page .activity-fields-grid>[data-field="reminderEnabled"]{grid-column:1!important}
+  .activity-page #activityForm .activity-fields-grid input:disabled,
+.activity-page #activityForm .activity-fields-grid select:disabled,
+.activity-page #activityForm .activity-fields-grid textarea:disabled {
+    background: #eaf4ff !important;
+    opacity: 1 !important;
+    cursor: default !important;
+}
+.activity-page .activity-fields-grid>[data-field="completedDate"] {
+    grid-column: 1 / -1 !important;
+}
     /* Add Activity title: place it just below the fixed oneFaMiLe header. */
     .activity-page.activity-form-view>.expense-title{
       /* Reduce the excessive top gap without moving the title behind the fixed header. */
@@ -425,10 +436,10 @@ $('activityReportsBtn').onclick=()=>{
       ${field('Follow-up Date','followUpDate','<input id="followUpDate" name="followUpDate" type="date">')}
       ${field('Assigned To','assignedTo','<input id="assignedTo" name="assignedTo" placeholder="Family member / Self">')}
       ${selectField('priority','Priority',priorityOptions,'Select Priority')}
-      ${field('Completed Date','completedDate','<input id="completedDate" name="completedDate" type="date">')}
-      <input type="hidden" id="title" name="title" value="">
+      ${field('Visible To','visibleTo','<select id="visibleTo" name="visibleTo"><option value="Normal" selected>Normal</option><option value="Sensitive">Sensitive</option></select>')}
+${field('Completed Date','completedDate','<input id="completedDate" name="completedDate" type="date">',true)}
+<input type="hidden" id="title" name="title" value="">
       </div>
-      <div class="activity-sensitive-line"><label for="isSensitive"><input id="isSensitive" name="isSensitive" type="checkbox" value="true"> Sensitive</label></div>
       <div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div><div class="expense-actions"><button type="submit" id="activitySaveBtn" class="expense-primary">Save</button><button type="reset" id="activityResetBtn" class="expense-secondary">Reset</button><button type="button" id="activityModuleBack" class="expense-secondary">← Back</button></div>
     </form></div>`;
     page(shell(editRecord?'Edit Activity':'Add Activity',inner,true));
@@ -511,44 +522,58 @@ $('activityReportsBtn').onclick=()=>{
       fields.forEach(el=>{if(byName.has(el.getAttribute('data-field'))){grid.appendChild(el);byName.delete(el.getAttribute('data-field'));}});
     }
     function updateVisibility(){
-      const t=val('activityType'),task=t==='Task',event=t==='Event',meeting=t==='Meeting',appt=t==='Appointment',reminderOn=val('reminderEnabled')==='true';
-      // These six fields are common to every activity type and always occupy
-      // the first three rows: Type + Description, Category + Sub Category,
-      // Scheduled Date + Scheduled Time.
-      show('startTime',true);
-      show('assignedTo',task);show('priority',task||event||meeting);show('status',true);show('completedDate',val('status')==='Completed');
-      show('venue',event||meeting);show('locationLink',appt);show('appointmentPerson',appt);show('followUpDate',appt);
-      const reminderGrid=document.querySelector('[data-field="reminderFields"]');if(reminderGrid)reminderGrid.hidden=!reminderOn;
-      const reminderField=document.querySelector('[data-field="reminderEnabled"]');
-      if(reminderField)reminderField.style.gridColumn='1';
-      const follow=$('[data-field="followUpDate"]');if(follow)follow.style.gridColumn='auto';
-      const extraOrder=['status'];
-      // When an activity is completed, place Completed Date in the second
-      // grid column directly to the right of Status.
-      if(val('status')==='Completed')extraOrder.push('completedDate');
-      extraOrder.push('reminderEnabled');
-      // Appointment fields go directly below Reminder: Follow-up Date + Location/Link, then Contact Person.
-      if(appt)extraOrder.push('followUpDate','locationLink','appointmentPerson','reminderFields');
-      else extraOrder.push('reminderFields');
-      // Reset old type-specific placement before applying the current type.
-      const setColumn=(id,column)=>{
-        const el=document.querySelector(`[data-field="${id}"]`);
-        if(el)el.style.setProperty('grid-column',column||'auto','important');
-      };
-      ['assignedTo','priority','venue','appointmentPerson','locationLink','followUpDate'].forEach(id=>setColumn(id,'auto'));
-      if(task){
-        extraOrder.push('assignedTo','priority');
-        setColumn('assignedTo','1');setColumn('priority','2');
-      }else if(event||meeting){
-        extraOrder.push('venue','priority');
-        setColumn('venue','1');setColumn('priority','2');
-      }else if(appt){
-        setColumn('followUpDate','1');setColumn('locationLink','2');setColumn('appointmentPerson','1 / -1');
-      }
-      arrangeActivityFields(['activityType','description','category','subCategory','startDate','startTime',...extraOrder,'activityPhotos']);
-      // Keep the backend title field populated for compatibility.
-      if($('title'))$('title').value=val('subCategory')||val('category')||t||'Activity';
+    const t = val('activityType');
+
+    const isAssigned = ['Daily Activity','Task','Others'].includes(t);
+    const isVenue = ['Event','Meeting'].includes(t);
+    const isAppointment = t === 'Appointment';
+    const reminderOn = val('reminderEnabled') === 'true';
+    const isCompleted = val('status') === 'Completed';
+
+    const enableField = (id, enabled) => {
+        const el = $(id);
+        if (!el) return;
+
+        el.disabled = !enabled;
+
+        if (!enabled) el.value = '';
+    };
+
+    show('assignedTo',true);
+    show('priority',true);
+    show('followUpDate',true);
+    show('appointmentPerson',true);
+    show('visibleTo',true);
+
+    show('venue',isVenue);
+    show('locationLink',!isVenue);
+
+    enableField('assignedTo',isAssigned);
+    enableField('venue',isVenue);
+    enableField('locationLink',isAppointment);
+    enableField('followUpDate',isAppointment);
+    enableField('appointmentPerson',isAppointment);
+
+    show('completedDate',isCompleted);
+    show('reminderFields',reminderOn);
+syncReminderRequired();
+    arrangeActivityFields([
+        'activityType','description',
+        'category','subCategory',
+        'startDate','startTime',
+        'status','reminderEnabled',
+        'assignedTo','priority',
+        'followUpDate','venue','locationLink',
+        'appointmentPerson','visibleTo',
+        'completedDate','reminderFields',
+        'activityPhotos'
+    ]);
+
+    if($('title')){
+        $('title').value =
+            val('subCategory') || val('category') || t || 'Activity';
     }
+}
     [type,cat,sub,$('priority'),$('status')].forEach(el=>{if(el)customToggle(el.id)});
     // Cascade refresh: changing a parent selection clears every field after it,
     // while preserving the parent selections that the user just made.
@@ -571,8 +596,9 @@ $('activityReportsBtn').onclick=()=>{
       if($('reminderRepeat'))$('reminderRepeat').value='Once';if($('reminderWeek'))$('reminderWeek').value='';
       if($('priority'))$('priority').value='Normal';
       if($('startDate')&&!$('startDate').value)$('startDate').value=today();
-      if($('isSensitive'))$('isSensitive').checked=false;
+      if($('visibleTo'))$('visibleTo').value='Normal';
     }
+    
     type.addEventListener('change',()=>{refreshFieldsAfter('activityType');updateCat();updateVisibility()});
     cat.addEventListener('change',()=>{refreshFieldsAfter('category');updateSub();updateVisibility()});
     sub.addEventListener('change',()=>{refreshFieldsAfter('subCategory');updateVisibility()});
@@ -608,7 +634,8 @@ $('activityReportsBtn').onclick=()=>{
       put('category',editRecord.category||'Others');updateSub();put('subCategory',editRecord.subCategory||'Others');
       ['startDate','startTime','description','status','reminderRepeat','reminderDate','reminderWeek','reminderTime','venue','locationLink','appointmentPerson','followUpDate','assignedTo','priority','completedDate'].forEach(id=>put(id,editRecord[id]||''));
       put('reminderEnabled',editRecord.reminderEnabled?'true':'false');
-      $('isSensitive').checked=sensitiveFlag(editRecord.isSensitive);
+$('visibleTo').value =
+    sensitiveFlag(editRecord.isSensitive) ? 'Sensitive' : 'Normal';
       // Keep the original photo selection counter wording while editing.
       updateActivityPhotoSlots();
       syncReminderRequired();updateVisibility();
@@ -655,8 +682,11 @@ try {        // Send empty reminder date/time when Reminder is No, including edi
         ['activityType','category','subCategory','status','priority','reminderRepeat','reminderEnabled','reminderWeek'].forEach(id=>{if($(id))fields[id]=val(id)});
         if(fields.reminderRepeat!=='Once')fields.reminderDate='';
         if(fields.reminderRepeat!=='Weekly')fields.reminderWeek='';
-        fields.activityType=activityType;fields.category=category;fields.subCategory=subCategory;fields.isSensitive=$('isSensitive').checked?'true':'false';
-        for(let i=0;i<3;i++)fields['photo'+(i+1)+'Data']=selectedActivityPhotos[i]?await compressActivityPhoto(selectedActivityPhotos[i]):'';
+fields.activityType=activityType;
+fields.category=category;
+fields.subCategory=subCategory;
+fields.isSensitive=$('visibleTo').value==='Sensitive'?'true':'false';
+  for(let i=0;i<3;i++)fields['photo'+(i+1)+'Data']=selectedActivityPhotos[i]?await compressActivityPhoto(selectedActivityPhotos[i]):'';
         if(editRecord)fields.activityId=String(editRecord.activityId||'');
         const res=await request(editRecord?'updateActivity':'saveActivity',fields);if(res.status!=='success')throw new Error(res.message||'Unable to save activity.');
         if(editRecord){
@@ -1235,7 +1265,6 @@ $('actReportHome').onclick = () => {
           periodYear:$('actPeriodYear')?.value||String(new Date().getFullYear()),
 search:$('actSearchText')?.value||'',
 reminder:$('actFilterReminder')?.value||'',
-sensitive:$('actFilterSensitive')?.value||'',
 dynamicValue:$('actReportDynamicValue')?.value||'',
 contact:$('actReportContact')?.value||'',
 followup:$('actReportFollowup')?.value||''        };
@@ -1288,7 +1317,6 @@ followup:$('actReportFollowup')?.value||''        };
       syncActivityReportFields();
 
 $('actFilterReminder').value=reportSettings.reminder||'';
-$('actFilterSensitive').value=reportSettings.sensitive||'';
 $('actReportDynamicValue').value=reportSettings.dynamicValue||'';
 $('actReportContact').value=reportSettings.contact||'';
 $('actReportFollowup').value=reportSettings.followup||'';
