@@ -353,7 +353,7 @@ align-items:stretch!important;justify-content:stretch!important;gap:8px!importan
     /* Add Activity title: place it just below the fixed oneFaMiLe header. */
     .activity-page.activity-form-view>.expense-title{
       /* Reduce the excessive top gap without moving the title behind the fixed header. */
-      margin-top:-50px!important;margin-bottom:10px!important;padding-top:0!important;
+      margin-top:-55px!important;margin-bottom:10px!important;padding-top:0!important;
       position:relative!important;z-index:1!important;
     }
     /* Keep Add Activity actions fixed at the bottom of the visible screen. */
