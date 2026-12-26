@@ -111,8 +111,8 @@
   }
   function styleOnce(){if($('activityReportStyles'))return;const st=document.createElement('style');st.id='activityReportStyles';st.textContent=`
     .activity-page{max-width:1100px;margin:0 auto}.activity-page .expense-panel{padding:12px;background:#f0f7ff;border:1px solid #c4d4ff;border-radius:14px;box-sizing:border-box}
-    .activity-page .expense-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-    .activity-page .activity-fields-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}
+.activity-page .expense-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px;column-gap:8px;align-items:start}
+.activity-page .activity-fields-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}
     .activity-page .activity-fields-grid>[data-field="activityType"]{grid-column:auto!important}
     .activity-page .activity-fields-grid>[data-field="activityPhotos"]{grid-column:1/-1!important;min-width:0;width:100%;box-sizing:border-box}
     .activity-page .activity-photo-picker{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;width:100%;min-width:0;box-sizing:border-box}
@@ -127,73 +127,38 @@
     .activity-page .activity-fields-grid>.expense-field input,.activity-page .activity-fields-grid>.expense-field select,.activity-page .activity-fields-grid>.expense-field textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 
     .activity-page .activity-description-date-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;width:100%;min-width:0;box-sizing:border-box;margin-top:10px}.activity-page .activity-description-date-row>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}.activity-page .activity-description-date-row textarea{min-height:40px}.activity-page .activity-schedule-date-row{grid-column:auto;width:100%;margin-top:0}.activity-page .activity-schedule-date-row .expense-field{max-width:100%}.activity-page .activity-id-line{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:visible;grid-column:1 / -1!important;justify-self:start!important;align-self:start!important;width:100%;min-height:28px;color:#888!important;font-weight:500!important;text-align:left!important;line-height:28px}.activity-page .activity-reminder-toggle-wrap{display:block;min-width:0;width:100%;box-sizing:border-box}
-    .activity-page .activity-reminder-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-reminder-grid>.expense-field{grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-reminder-grid input,.activity-page .activity-reminder-grid select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-section-title{font-size:16px;color:#2477c8;border-bottom:1px solid #c4d4ff;padding:8px 0 5px;margin:12px 0 8px}.activity-page .activity-custom-input{margin-top:5px}.activity-page [hidden],.activity-page .expense-field.hidden{display:none!important}.activity-page .expense-field{min-width:0;display:flex;flex-direction:column;gap:5px}.activity-page .expense-label{font-weight:600;color:#2d5274;display:block;white-space:normal}
+    .activity-page .activity-reminder-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-reminder-grid>.expense-field{grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-reminder-grid input,.activity-page .activity-reminder-grid select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}.activity-page .activity-section-title{font-size:16px;color:#2477c8;border-bottom:1px solid #c4d4ff;padding:8px 0 5px;margin:12px 0 8px}.activity-page .activity-custom-input{margin-top:5px}.activity-page [hidden],.activity-page .expense-field.hidden{display:none!important}
+   .activity-page .expense-field{min-width:0;display:flex;flex-direction:column;gap:2px}
+.activity-page .expense-label{font-size:12px;font-weight:600;color:#2d5274;display:block;white-space:normal;line-height:1.15;margin:0;padding:0}
     .activity-page .expense-field input,.activity-page .expense-field select,.activity-page .expense-field textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font:inherit}
     .activity-page .expense-filter-grid>.expense-field{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
-    .activity-page .expense-filter-grid>.expense-field input,
-    .activity-page .expense-filter-grid>.expense-field select{display:block;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}
+   .activity-page .expense-filter-grid>.expense-field input,
+.activity-page .expense-filter-grid>.expense-field select{
+    display:block;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:30px;
+    min-height:30px;
+    max-height:30px;
+    padding:3px 8px;
+    font-size:13px;
+    box-sizing:border-box;
+}
     .activity-page .expense-filter-grid>.expense-field textarea{width:100%;min-width:0;max-width:100%;min-height:40px;box-sizing:border-box}
     .activity-page #actFromDate,
 .activity-page #actToDate {
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
-    box-sizing: border-box !important;
     margin: 0 !important;
-    padding: 6px 9px !important;
     -webkit-appearance: none !important;
     appearance: none !important;
 }
 
-.activity-page #actFromDate:disabled,
-.activity-page #actToDate:disabled {
+
+.activity-page .expense-filter-grid input:disabled,
+.activity-page .expense-filter-grid select:disabled {
     background: #eaf4ff !important;
     opacity: 1 !important;
-}
-.activity-page #actReminderField {
-    grid-column: 1 / -1 !important;
-}
-.activity-page #actReportContactField {
-    grid-column: 1 !important;
-    min-width: 0 !important;
-}
-
-.activity-page #actReportFollowupField {
-    grid-column: 2 !important;
-    min-width: 0 !important;
-}
-
-.activity-page #actReportDynamicField {
-    grid-column: 1 !important;
-    min-width: 0 !important;
-}
-.activity-page #actReportEventAssignedField {
-    grid-column: 1 !important;
-    min-width: 0 !important;
-}
-
-.activity-page #actReportEventAssignedField:not([hidden])
-~ #actReportDynamicField {
-    grid-column: 2 !important;
-}
-
-.activity-page #actReportEventAssignedField:not([hidden])
-~ #actShowColumnsField {
-    grid-column: 1 / -1 !important;
-}
-.activity-page #actShowColumnsField {
-    grid-column: 2 !important;
-    min-width: 0 !important;
-}
-
-.activity-page #actShowColumns:disabled,
-.activity-page #actReportDynamicValue:disabled {
-    background: #eaf4ff !important;
-    opacity: 1 !important;
+    cursor: default !important;
 }
     .activity-page .expense-filter-grid>.expense-field input[type="time"]{-webkit-appearance:none;appearance:none;height:40px!important;min-height:40px!important;max-height:40px!important;line-height:22px;box-sizing:border-box;padding:8px 10px}
 
@@ -215,7 +180,7 @@
 .activity-page .expense-panel:has(#activityDownloadBtn) .expense-report-actions{display:flex!important;align-items:stretch!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
 .activity-page .expense-panel:has(#activityDownloadBtn) .expense-report-actions>.expense-download-wrap,.activity-page .expense-panel:has(#activityDownloadBtn) .expense-report-actions>button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
 .activity-page .expense-panel:has(#activityDownloadBtn) .expense-report-actions>.expense-download-wrap>button{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}.activity-page .expense-status{margin:8px 0;white-space:pre-wrap}.activity-page .expense-panel .expense-actions:has(#activityVerifyPass){display:flex!important;justify-content:center!important;align-items:center!important;gap:16px!important;width:100%!important;text-align:center!important}.activity-page #activityVerifyPass,.activity-page #activityModuleBack{flex:0 0 140px!important;min-width:140px!important;max-width:140px!important}
-    @media(max-width:600px){.activity-page .expense-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;row-gap:10px}.activity-page .expense-filter-grid>.expense-field{grid-column:auto;min-width:0}.activity-page .expense-filter-grid .wide{grid-column:1/-1}.activity-page .expense-report-actions{gap:6px}.activity-page .expense-report-actions button{min-width:0;flex:1 1 0;padding:8px 4px;font-size:12px}.activity-page .expense-summary-card{padding:8px 5px;gap:3px}}
+    @media(max-width:600px){.activity-page .expense-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:5px}.activity-page .expense-filter-grid>.expense-field{grid-column:auto;min-width:0}.activity-page .expense-filter-grid .wide{grid-column:1/-1}.activity-page .expense-report-actions{gap:6px}.activity-page .expense-report-actions button{min-width:0;flex:1 1 0;padding:8px 4px;font-size:12px}.activity-page .expense-summary-card{padding:8px 5px;gap:3px}}
 
     /* Activity form alignment and spacing fixes */
     .activity-page .activity-description-date-row .expense-label,
@@ -299,11 +264,23 @@
     .activity-page .expense-panel:has(#activityReportDateSort) .expense-report-actions>.expense-download-wrap>button{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
     .activity-page #activityReportDateSort{margin:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;white-space:nowrap!important;padding:8px 4px!important;font-size:12px!important;flex:1 1 0!important}
    /* Reports Filter Page - Fixed Bottom Actions */
-
-.activity-page .expense-panel:has(.activity-filter-actions){
-    padding-bottom:78px!important;
+   .activity-page:has(.activity-filter-actions) > .expense-title{
+    margin-top:-50px!important;
+    margin-bottom:5px!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+    position:relative!important;
+    z-index:1!important;
 }
-
+.activity-page .expense-panel:has(.activity-filter-actions){
+    padding:8px!important;
+    min-height:0!important;
+    max-height:var(--activity-filter-height,60vh)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior-y:contain;
+    box-sizing:border-box!important;
+}
 .activity-page .expense-panel > .expense-report-actions.activity-filter-actions{
 position:fixed!important;
     left:50%!important;
@@ -327,10 +304,12 @@ position:fixed!important;
     width:100%!important;
     min-width:0!important;
     max-width:none!important;
-    height:40px!important;
-    margin:0!important;
-    padding:6px 2px!important;
-    font-size:clamp(11px,3vw,14px)!important;
+height:32px!important;
+min-height:32px!important;
+max-height:32px!important;
+margin:0!important;
+padding:0 2px!important;
+font-size:clamp(11px,3vw,14px)!important;
     white-space:nowrap!important;
     box-sizing:border-box!important;
 }
@@ -759,7 +738,23 @@ if (typeof onVerified === 'function') {
 } else {
     renderReports(kind,false,cached);
 }}catch(e){status(e.message||'Verification failed.','error');btn.disabled=false}}}
-  function reportControls(custom){return `<style>.activity-page .expense-filter-grid .expense-field.hidden{display:none!important}.activity-page .expense-report-inline{display:flex;flex-direction:column;gap:7px!important;min-width:0}.activity-page .activity-report-filter-grid{row-gap:10px!important;align-content:start!important}.activity-page .activity-report-filter-grid>.expense-field{margin:0!important}.activity-page .expense-report-inline .expense-label{white-space:nowrap;width:100%;margin:0!important}.activity-page .expense-report-inline select{display:block;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-period-controls{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:center;gap:0;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-period-controls.is-full{grid-template-columns:minmax(0,1fr)}.activity-page .activity-period-controls>#actReportPeriod{display:block;width:100%!important;min-width:0!important;max-width:100%;height:40px;min-height:40px;box-sizing:border-box;font-size:inherit!important;padding:0 1px!important;line-height:1.15!important;-webkit-appearance:none!important;appearance:none!important;background-image:none!important;text-align:center!important;text-align-last:center!important}.activity-page .activity-period-controls.has-value>#actReportPeriod{border-radius:8px 0 0 8px!important;border-right:0!important}.activity-page .activity-period-controls.has-value .activity-period-trigger,.activity-page .activity-period-controls.has-value #actPeriodYear{border-radius:0 8px 8px 0!important;border-left:1px solid #9bb9d4!important}.activity-page .activity-period-controls.has-value>#actReportPeriod,.activity-page .activity-period-controls.has-value .activity-period-value input,.activity-page .activity-period-controls.has-value .activity-month-picker{font-size:16px!important}.activity-page .activity-period-controls.is-full>#actReportPeriod{font-size:inherit!important;padding:0 10px!important;text-align:left!important;text-align-last:left!important;line-height:normal!important}.activity-page .activity-period-value{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:40px;min-height:40px;box-sizing:border-box}.activity-page .activity-period-value[hidden]{display:none!important}.activity-page .activity-period-value input{display:block;align-self:center;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;margin:0;padding:0 2px;box-sizing:border-box;font-size:13px!important;line-height:40px!important;vertical-align:middle;text-align:center!important;text-align-last:center!important}.activity-page .activity-period-value input[hidden]{display:none!important}.activity-page .activity-period-value input[type="date"],.activity-page .activity-period-value input[type="number"]{-webkit-appearance:none;appearance:none}.activity-page .activity-period-value input[type="number"]{text-align:center!important}.activity-page .activity-month-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;height:40px;min-height:40px;padding:0 8px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font-size:16px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center}.activity-page .activity-month-picker[hidden]{display:none!important}.activity-page .activity-month-picker-label{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap;text-align:center;line-height:40px}.activity-page .activity-month-picker-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#526b80;font-size:12px;line-height:1}.activity-page .activity-month-picker input[type="month"]{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;opacity:0!important;pointer-events:none!important;cursor:pointer!important;box-sizing:border-box!important}.activity-page .activity-period-label-row{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:0;align-items:center;width:100%;min-width:0}.activity-page .activity-period-label-row .expense-label{display:block;min-width:0;margin:0!important;white-space:nowrap}.activity-page .activity-period-context-label{text-align:right!important;justify-self:end!important}.activity-page .activity-period-value{position:relative;z-index:5}.activity-page .activity-period-trigger{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 4px!important;box-sizing:border-box!important;border:1px solid #9bb9d4!important;border-radius:8px!important;background:#fff!important;color:#222!important;font:inherit!important;font-size:16px!important;font-weight:400!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer!important}.activity-page .activity-period-trigger[hidden]{display:none!important}.activity-page #actPeriodYear{width:100%;min-width:0;height:40px;min-height:40px;box-sizing:border-box;padding:0 4px;text-align:center;font-size:16px}.activity-page .activity-period-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:100000;width:290px;max-width:calc(100vw - 32px);padding:10px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:9px;background:#fff;color:#222;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:14px;text-align:center}.activity-page .activity-period-picker[hidden]{display:none!important}.activity-page .activity-picker-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.activity-page .activity-picker-header strong{flex:1;text-align:center;font-size:15px}.activity-page .activity-picker-nav{width:32px;height:30px;padding:0;border:1px solid #c4d4ff;border-radius:6px;background:#f0f7ff;color:#2d5274;font-size:18px;line-height:1;box-shadow:none}.activity-page .activity-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.activity-page .activity-calendar-weekday{padding:5px 0;color:#526b80;font-weight:700;font-size:12px}.activity-page .activity-calendar-day{min-width:0;height:31px;padding:0;border:0;border-radius:5px;background:#fff;color:#222;font-size:13px;box-shadow:none}.activity-page .activity-calendar-day.outside-month{color:#a4acb5}.activity-page .activity-calendar-day.today{outline:1px solid #2477c8}.activity-page .activity-calendar-day.selected{background:#2477c8;color:#fff;font-weight:700}.activity-page .activity-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:9px;padding-top:7px;border-top:1px solid #e2e8f0}.activity-page .activity-picker-action{flex:1 1 0;min-width:0;padding:5px 2px;border:0;border-radius:5px;background:transparent;color:#2477c8;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none}.activity-page .activity-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.activity-page .activity-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}.activity-page .activity-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}.activity-page .activity-picker-close{margin-top:8px;text-align:right}.activity-page .activity-period-controls{align-items:end!important}.activity-page .activity-period-controls>#actReportPeriod{align-self:end}.activity-page .activity-period-value input[type="hidden"]{display:none!important}@media(max-width:600px){.activity-page .activity-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}.activity-page .activity-calendar-day{height:34px}.activity-page .activity-period-label-row{gap:0}}
+  function reportControls(custom){return `<style>.activity-page .expense-filter-grid .expense-field.hidden{display:none!important}
+  .activity-page .expense-report-inline{display:flex;flex-direction:column;gap:2px!important;min-width:0}
+  .activity-page .activity-report-filter-grid{row-gap:5px!important;align-content:start!important}
+  .activity-page .activity-report-filter-grid>.expense-field{margin:0!important}.activity-page .expense-report-inline .expense-label{white-space:nowrap;width:100%;margin:0!important}
+  .activity-page .expense-report-inline select{display:block;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-period-controls{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:center;gap:0;width:100%;min-width:0;box-sizing:border-box}.activity-page .activity-period-controls.is-full{grid-template-columns:minmax(0,1fr)}.activity-page .activity-period-controls>#actReportPeriod{display:block;width:100%!important;min-width:0!important;max-width:100%;height:30px;min-height:30px;box-sizing:border-box;font-size:inherit!important;padding:0 1px!important;line-height:1.15!important;-webkit-appearance:none!important;appearance:none!important;background-image:none!important;text-align:center!important;text-align-last:center!important}.activity-page .activity-period-controls.has-value>#actReportPeriod{border-radius:8px 0 0 8px!important;border-right:0!important}
+  .activity-page .activity-period-controls.has-value .activity-period-trigger,.activity-page .activity-period-controls.has-value #actPeriodYear{border-radius:0 8px 8px 0!important;border-left:1px solid #9bb9d4!important}
+.activity-page .activity-period-controls.has-value>#actReportPeriod,.activity-page .activity-period-controls.has-value .activity-period-value input,.activity-page .activity-period-controls.has-value .activity-month-picker{font-size:13px!important}  .activity-page .activity-period-controls.is-full>#actReportPeriod{font-size:inherit!important;padding:0 10px!important;text-align:left!important;text-align-last:left!important;line-height:normal!important}.activity-page .activity-period-value{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:30px;min-height:30px;box-sizing:border-box}.activity-page .activity-period-value[hidden]{display:none!important}.activity-page .activity-period-value input{display:block;align-self:center;width:100%;min-width:0;max-width:100%;height:30px;min-height:30px;margin:0;padding:0 2px;box-sizing:border-box;font-size:13px!important;line-height:40px!important;vertical-align:middle;text-align:center!important;text-align-last:center!important}.activity-page .activity-period-value input[hidden]{display:none!important}.activity-page .activity-period-value input[type="date"],.activity-page .activity-period-value input[type="number"]{-webkit-appearance:none;appearance:none}.activity-page .activity-period-value input[type="number"]{text-align:center!important}
+  .activity-page .activity-month-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;height:30px;min-height:30px;padding:0 8px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#222;font-size:16px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center}
+  .activity-page .activity-month-picker[hidden]{display:none!important}.activity-page 
+  .activity-month-picker-label{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap;text-align:center;line-height:30px}
+  .activity-page .activity-month-picker-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#526b80;font-size:12px;line-height:1}
+  .activity-page .activity-month-picker input[type="month"]{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;opacity:0!important;pointer-events:none!important;cursor:pointer!important;box-sizing:border-box!important}.activity-page .activity-period-label-row{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:0;align-items:center;width:100%;min-width:0}.activity-page .activity-period-label-row .expense-label{display:block;min-width:0;margin:0!important;white-space:nowrap}.activity-page .activity-period-context-label{text-align:right!important;justify-self:end!important}.activity-page .activity-period-value{position:relative;z-index:5}
+  .activity-page .activity-period-trigger{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0 4px!important;box-sizing:border-box!important;border:1px solid #9bb9d4!important;border-radius:8px!important;background:#fff!important;color:#222!important;font:inherit!important;font-size:16px!important;font-weight:400!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer!important}.activity-page .activity-period-trigger[hidden]{display:none!important}
+  .activity-page #actPeriodYear{width:100%;min-width:0;height:30px;min-height:30px;box-sizing:border-box;padding:0 4px;text-align:center;font-size:16px}.activity-page .activity-period-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:100000;width:290px;max-width:calc(100vw - 32px);padding:10px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:9px;background:#fff;color:#222;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:14px;text-align:center}.activity-page .activity-period-picker[hidden]{display:none!important}.activity-page .activity-picker-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.activity-page .activity-picker-header strong{flex:1;text-align:center;font-size:15px}.activity-page .activity-picker-nav{width:32px;height:30px;padding:0;border:1px solid #c4d4ff;border-radius:6px;background:#f0f7ff;color:#2d5274;font-size:18px;line-height:1;box-shadow:none}.activity-page .activity-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.activity-page .activity-calendar-weekday{padding:5px 0;color:#526b80;font-weight:700;font-size:12px}.activity-page .activity-calendar-day{min-width:0;height:31px;padding:0;border:0;border-radius:5px;background:#fff;color:#222;font-size:13px;box-shadow:none}.activity-page .activity-calendar-day.outside-month{color:#a4acb5}.activity-page .activity-calendar-day.today{outline:1px solid #2477c8}.activity-page .activity-calendar-day.selected{background:#2477c8;color:#fff;font-weight:700}.activity-page .activity-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:9px;padding-top:7px;border-top:1px solid #e2e8f0}.activity-page .activity-picker-action{flex:1 1 0;min-width:0;padding:5px 2px;border:0;border-radius:5px;background:transparent;color:#2477c8;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none}.activity-page .activity-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.activity-page .activity-month-choice{height:34px;padding:0 4px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#222;font-size:13px;box-shadow:none}.activity-page .activity-month-choice.selected{background:#2477c8;border-color:#2477c8;color:#fff;font-weight:700}.activity-page .activity-picker-close{margin-top:8px;text-align:right}.activity-page .activity-period-controls{align-items:end!important}
+  .activity-page .activity-period-controls>#actReportPeriod{align-self:end}
+  .activity-page .activity-period-value input[type="hidden"]{display:none!important}@media(max-width:600px){.activity-page .activity-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}
+  .activity-page .activity-calendar-day{height:34px}.activity-page .activity-period-label-row{gap:0}}
   .activity-page:not(.activity-report-view) .expense-panel>.expense-report-actions>button{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;box-sizing:border-box!important}</style><div class="expense-panel">
 <div class="expense-filter-grid activity-report-filter-grid">
 <div class="expense-field expense-report-inline">
@@ -772,10 +767,9 @@ if (typeof onVerified === 'function') {
     </select>
 </div>
     <div class="expense-field expense-report-inline"><label class="expense-label" for="actReportType">Report Type</label><select id="actReportType">${reportChoiceOptions(['Abstract','Detailed'],'Abstract')}</select></div>
-       <div class="expense-field"><label class="expense-label" for="actFilterActivityType">Activity Type</label><select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG),'All',true)}</select></div>
 
-    <div class="expense-field expense-report-inline"><div class="activity-period-label-row">
-    <label class="expense-label" for="actReportPeriod">Report Period</label><label class="expense-label activity-period-context-label" id="actPeriodContextLabel" for="actPeriodDisplay">Today</label></div><div class="activity-period-controls" id="activityPeriodControls"><select id="actReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="activity-period-value" id="activityPeriodValue"><button type="button" class="activity-period-trigger" id="actPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">01-11-2026</button><input id="actPeriodDate" type="hidden" value="${today()}" aria-label="Selected report date"><input id="actPeriodWeek" type="hidden" value="${today()}" aria-label="Selected report week date"><input id="actPeriodMonth" type="hidden" value="${today().slice(0,7)}" aria-label="Selected report month"><input id="actPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="activity-period-picker" id="actPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
+<div class="expense-field expense-report-inline wide" style="grid-column:1/-1"><div class="activity-period-label-row">
+<label class="expense-label" for="actReportPeriod">Report Period</label><label class="expense-label activity-period-context-label" id="actPeriodContextLabel" for="actPeriodDisplay">Today</label></div><div class="activity-period-controls" id="activityPeriodControls"><select id="actReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="activity-period-value" id="activityPeriodValue"><button type="button" class="activity-period-trigger" id="actPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">01-11-2026</button><input id="actPeriodDate" type="hidden" value="${today()}" aria-label="Selected report date"><input id="actPeriodWeek" type="hidden" value="${today()}" aria-label="Selected report week date"><input id="actPeriodMonth" type="hidden" value="${today().slice(0,7)}" aria-label="Selected report month"><input id="actPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="activity-period-picker" id="actPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
    <div class="expense-field" id="actFromDateField">
     <label class="expense-label" for="actFromDate">From Date</label>
     <input id="actFromDate" type="date" disabled>
@@ -785,11 +779,12 @@ if (typeof onVerified === 'function') {
     <label class="expense-label" for="actToDate">To Date</label>
     <input id="actToDate" type="date" disabled>
 </div>
+       <div class="expense-field"><label class="expense-label" for="actFilterActivityType">Activity Type</label><select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG),'All',true)}</select></div>
+
     <div class="expense-field"><label class="expense-label" for="actFilterCategory">Category</label>
     <select id="actFilterCategory">${options(reportCategoryKeys(),'All')}</select></div>
     <div class="expense-field"><label class="expense-label" for="actFilterSub">Sub Category</label><select id="actFilterSub">${options(reportSubCategoryKeys(''),'All')}</select></div>
     <div class="expense-field"><label class="expense-label" for="actFilterStatus">Status</label><select id="actFilterStatus">${options(statusOptions,'All',true)}</select></div>
-    <div class="expense-field"><label class="expense-label" for="actFilterPriority">Priority</label><select id="actFilterPriority">${options(priorityOptions,'All',true)}</select></div>
     <div class="expense-field" id="actReminderField">
     <label class="expense-label" for="actFilterReminder">Reminder</label>
     <select id="actFilterReminder">
@@ -801,25 +796,34 @@ if (typeof onVerified === 'function') {
 
     <div class="expense-field activity-date-sort-field">
     <label class="expense-label" for="actDateSortBtn">Date order</label><button type="button" id="actDateSortBtn" class="expense-date-sort" aria-label="Sort date ascending" title="Sort date ascending">↑ Date Ascending</button></div>
-    <div class="expense-field" id="actReportContactField" hidden>
+    <div class="expense-field" id="actReportAssignedField">
+    <label class="expense-label" for="actReportAssigned">Assigned To</label>
+    <input id="actReportAssigned" type="text" placeholder="Any">
+</div>
+
+<div class="expense-field" id="actReportVenueField">
+    <label class="expense-label" for="actReportVenue">Venue</label>
+    <input id="actReportVenue" type="text" placeholder="Any">
+</div>
+
+<div class="expense-field" id="actReportLocationField">
+    <label class="expense-label" for="actReportLocation">Location / Link</label>
+    <input id="actReportLocation" type="text" placeholder="Any">
+</div>
+
+<div class="expense-field" id="actReportContactField">
     <label class="expense-label" for="actReportContact">Contact Person</label>
     <input id="actReportContact" type="text" placeholder="Any">
 </div>
 
-<div class="expense-field" id="actReportFollowupField" hidden>
-    <label class="expense-label" for="actReportFollowup">Followup Date</label>
+<div class="expense-field" id="actReportFollowupField">
+    <label class="expense-label" for="actReportFollowup">Follow-up Date</label>
     <input id="actReportFollowup" type="date">
 </div>
-<div class="expense-field" id="actReportEventAssignedField" hidden>
-    <label class="expense-label" for="actReportEventAssigned">Assigned To</label>
-    <input id="actReportEventAssigned" type="text" placeholder="Any">
-</div>
-<div class="expense-field" id="actReportDynamicField">
-    <label class="expense-label" id="actReportDynamicLabel" for="actReportDynamicValue">Assigned To</label>
-    <input id="actReportDynamicValue" type="text" placeholder="Any">
-</div>
-    <div class="expense-field hidden" id="actShowColumnsField">
-    <label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
+<div class="expense-field"><label class="expense-label" for="actFilterPriority">Priority</label><select id="actFilterPriority">${options(priorityOptions,'All',true)}</select></div>
+
+<div class="expense-field" id="actShowColumnsField">
+<label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
 ${custom?`
 <div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div>
 `:''}
@@ -831,7 +835,57 @@ ${custom?`
     <button type="button" id="actReportHome" class="expense-secondary">Home</button>
 </div>
 <div id="activityStatus" class="expense-status" role="status" aria-live="polite"></div></div>`}
-  function renderReports(kind='normal',custom=false,prefetched=null){styleOnce();activeAccess=kind;cached=prefetched||[];const label=kind==='sensitive'?'Sensitive Activities Reports':kind==='all'?'All Activities Reports':custom?'Activities — Custom Search':'Activities Reports';page(shell(label,reportControls(custom),true));bindBack();setupReportControls(kind,custom);}
+  function renderReports(kind='normal',custom=false,prefetched=null){
+    styleOnce();
+    activeAccess=kind;
+    cached=prefetched||[];
+
+    const label=kind==='sensitive'
+        ?'Sensitive Activities Reports'
+        :kind==='all'
+        ?'All Activities Reports'
+        :custom
+        ?'Activities — Custom Search'
+        :'Activities Reports';
+
+    page(shell(label,reportControls(custom),true));
+
+    bindBack();
+    setupReportControls(kind,custom);
+
+    const panel=document.querySelector(
+        '.activity-page .expense-panel:has(.activity-filter-actions)'
+    );
+
+    const actions=panel?.querySelector(
+        '.activity-filter-actions'
+    );
+
+    if(window.activityFilterResize){
+        window.removeEventListener(
+            'resize',window.activityFilterResize
+        );
+    }
+
+    const fitContainer=()=>{
+        if(!panel?.isConnected || !actions) return;
+
+        const availableHeight=
+            actions.getBoundingClientRect().top -
+            panel.getBoundingClientRect().top - 5;
+
+        panel.style.setProperty(
+            '--activity-filter-height',
+            Math.max(0,Math.floor(availableHeight))+'px'
+        );
+    };
+
+    window.activityFilterResize=fitContainer;
+
+    window.addEventListener('resize',fitContainer);
+
+    requestAnimationFrame(fitContainer);
+}
   function setupReportControls(kind,custom){
     const categoryType = $('actReportCategoryType');
 
@@ -1132,130 +1186,46 @@ if(controls){
       if(sortField)sortField.classList.toggle('hidden',hide);
     };
 const syncShowColumnsVisibility = () => {
-    const field = $('actShowColumnsField');
-    const columns = $('actShowColumns');
-
-    if (!field || !columns) return;
-
-    field.classList.remove('hidden');
-
-    const isDetailed = type.value === 'Detailed';
-
-    columns.disabled = !isDetailed;
-
-    columns.style.setProperty(
-        'background-color',
-        isDetailed ? '#ffffff' : '#eaf4ff',
-        'important'
-    );
-
-    columns.style.setProperty('opacity', '1', 'important');
+    $('actShowColumns').disabled = type.value !== 'Detailed';
 };
     const syncActivityReportFields = () => {
-    const activityType =
-        $('actFilterActivityType').value;
-    const label = $('actReportDynamicLabel');
-    const input = $('actReportDynamicValue');
-    const contactField = $('actReportContactField');
-    const followupField = $('actReportFollowupField');
-   const isAppointment = activityType === 'Appointment';
-      const isEvent = activityType === 'Event';
+    const t = $('actFilterActivityType').value;
+    const isAny = !t;
+    const isAppointment = t === 'Appointment';
 
-$('actReportEventAssignedField').hidden = !isEvent;
+    const enableField = (id, enabled) => {
+        const el = $(id);
+        el.disabled = !enabled;
+        if (!enabled) el.value = '';
+    };
 
-if (!isEvent) {
-    $('actReportEventAssigned').value = '';
-}
-    const isVenue =
-        activityType === 'Event' ||
-        activityType === 'Meeting';
+    enableField('actReportAssigned',
+        isAny || ['Daily Activity','Task','Event','Meeting','Others'].includes(t));
 
-   const isAssigned =
-    ['Daily Activity','Task','Others'].includes(activityType);
+    enableField('actReportVenue',
+        !isAppointment);
 
-    contactField.hidden = !isAppointment;
-    followupField.hidden = !isAppointment;
+    enableField('actReportLocation',
+        isAny || isAppointment);
 
-    label.textContent = isAppointment
-        ? 'Location'
-        : isVenue
-            ? 'Venue'
-            : 'Assigned To';
+    enableField('actReportContact',
+        isAny || isAppointment);
 
-    input.disabled =
-        !(isAppointment || isVenue || isAssigned);
-
-    input.value = '';
-
-    input.style.setProperty(
-        'background-color',
-        input.disabled ? '#eaf4ff' : '#ffffff',
-        'important'
-    );
-
-    input.style.setProperty(
-        'opacity', '1', 'important'
-    );
-
-    if (!isAppointment) {
-        $('actReportContact').value = '';
-        $('actReportFollowup').value = '';
-    }
+    enableField('actReportFollowup',
+        isAny || ['Task','Event','Meeting','Appointment'].includes(t));
 };
-    $('actFilterActivityType').addEventListener(
-    'change',
-    syncActivityReportFields
-);
-
-syncActivityReportFields();
-    type.onchange=()=>{
-      syncPeriodOptions();
-      resetPeriodSelectionToCurrent();
-      syncPeriodPickers();
-      syncDateSortVisibility();
-      syncShowColumnsVisibility();
-    };
-    period.onchange=()=>{
-      resetPeriodSelectionToCurrent();
-      syncPeriodPickers();
-      syncDateSortVisibility();
-    };
+    $('actFilterActivityType').addEventListener(    'change',    syncActivityReportFields);
+syncActivityReportFields();    type.onchange=()=>{      syncPeriodOptions();      resetPeriodSelectionToCurrent();      syncPeriodPickers();      syncDateSortVisibility();      syncShowColumnsVisibility();    };
+    period.onchange=()=>{      resetPeriodSelectionToCurrent();      syncPeriodPickers();      syncDateSortVisibility();    };
     type.value='Abstract';syncPeriodOptions();period.value='Date';resetPeriodSelectionToCurrent();syncPeriodPickers();syncDateSortVisibility();syncShowColumnsVisibility();
-    const syncSub=(preserveSelection=false)=>{
-      const previous=preserveSelection?sub.value:'';
-      const relatedSubCategories=cat.value?reportSubCategoryKeys(cat.value):[];
-      sub.innerHTML=options(relatedSubCategories,'All');
-      if(previous&&relatedSubCategories.includes(previous))sub.value=previous;else sub.value='';
-    };
-    cat.onchange=()=>syncSub(false);syncSub(false);
-    const back=$('activityReportBack');if(back)back.onclick=event=>{event.preventDefault();event.stopPropagation();backToMenu()};
-    $('actReportReset').onclick = () => {
-    reportSettings = null;
-    dateAscending = true;
-    renderReports(kind, custom);
-};
-
-$('actReportHome').onclick = () => {
-    reportSettings = null;
-    dateAscending = true;
-
-    const home = $('homeBtn');
-    if (home) home.click();
-    else if (typeof window.showHome === 'function') {
-        window.showHome();
-    }
-};
-    const dateSortBtn=$('actDateSortBtn');
-    if(dateSortBtn)dateSortBtn.onclick=()=>{
-      dateAscending=!dateAscending;
-      dateSortBtn.textContent=dateAscending?'↑ Date Ascending':'↓ Date Descending';
-      dateSortBtn.setAttribute('aria-label',dateAscending?'Sort date ascending':'Sort date descending');
-      dateSortBtn.title=dateAscending?'Sort date ascending':'Sort date descending';
-    };
-    run.onclick=async()=>{
-      if (period.value === 'Between') {
-
-    const fromDate = $('actFromDate').value;
+    const syncSub=(preserveSelection=false)=>{      const previous=preserveSelection?sub.value:'';      const relatedSubCategories=cat.value?reportSubCategoryKeys(cat.value):[];      sub.innerHTML=options(relatedSubCategories,'All');
+      if(previous&&relatedSubCategories.includes(previous))sub.value=previous;else sub.value='';    };
+    cat.onchange=()=>syncSub(false);syncSub(false);    const back=$('activityReportBack');if(back)back.onclick=event=>{event.preventDefault();event.stopPropagation();backToMenu()};    $('actReportReset').onclick = () => {
+    reportSettings = null;    dateAscending = true;    renderReports(kind, custom);};
+$('actReportHome').onclick = () => {    reportSettings = null;    dateAscending = true;    const home = $('homeBtn');    if (home) home.click();    else if (typeof window.showHome === 'function') {        window.showHome();
+    }};    const dateSortBtn=$('actDateSortBtn');    if(dateSortBtn)dateSortBtn.onclick=()=>{      dateAscending=!dateAscending;      dateSortBtn.textContent=dateAscending?'↑ Date Ascending':'↓ Date Descending';
+      dateSortBtn.setAttribute('aria-label',dateAscending?'Sort date ascending':'Sort date descending');      dateSortBtn.title=dateAscending?'Sort date ascending':'Sort date descending';    };
+    run.onclick=async()=>{      if (period.value === 'Between') {    const fromDate = $('actFromDate').value;
     const toDate = $('actToDate').value;
 
     if (!fromDate || !toDate) {
@@ -1285,8 +1255,9 @@ $('actReportHome').onclick = () => {
           periodYear:$('actPeriodYear')?.value||String(new Date().getFullYear()),
 search:$('actSearchText')?.value||'',
 reminder:$('actFilterReminder')?.value||'',
-dynamicValue:$('actReportDynamicValue')?.value||'',
-eventAssigned:$('actReportEventAssigned')?.value||'',
+assignedTo:$('actReportAssigned')?.value||'',
+venue:$('actReportVenue')?.value||'',
+location:$('actReportLocation')?.value||'',
          contact:$('actReportContact')?.value||'',
 followup:$('actReportFollowup')?.value||''        };
       if (kind === 'sensitive' || kind === 'all') {
@@ -1338,8 +1309,9 @@ followup:$('actReportFollowup')?.value||''        };
       syncActivityReportFields();
 
 $('actFilterReminder').value=reportSettings.reminder||'';
-$('actReportDynamicValue').value=reportSettings.dynamicValue||'';
-$('actReportEventAssigned').value=reportSettings.eventAssigned||'';
+$('actReportAssigned').value=reportSettings.assignedTo||'';
+$('actReportVenue').value=reportSettings.venue||'';
+$('actReportLocation').value=reportSettings.location||'';
       $('actReportContact').value=reportSettings.contact||'';
 $('actReportFollowup').value=reportSettings.followup||'';
       dateAscending=reportSettings.dateAscending;
@@ -1769,11 +1741,16 @@ const {from, to} = reportPeriodDetails(p, null);
     const at=$('actFilterActivityType')?.value||'',c=$('actFilterCategory').value,s=$('actFilterSub').value,st=$('actFilterStatus').value,pr=$('actFilterPriority').value;
     const reminderFilter =
     $('actFilterReminder')?.value || '';
-const eventAssignedFilter =
-    ($('actReportEventAssigned')?.value || '')
+const assignedFilter =
+    ($('actReportAssigned')?.value || '')
     .trim().toLowerCase();
-const dynamicFilter =
-    ($('actReportDynamicValue')?.value || '')
+
+const venueFilter =
+    ($('actReportVenue')?.value || '')
+    .trim().toLowerCase();
+
+const locationFilter =
+    ($('actReportLocation')?.value || '')
     .trim().toLowerCase();
 
 const contactFilter =
@@ -1804,51 +1781,27 @@ if (reminderFilter === 'no' && hasReminder)
 
 // Sensitive filter
 
-              // Activity Type based dynamic filtering
-if (eventAssignedFilter && at === 'Event') {
-    if (!String(r.assignedTo || '')
-        .toLowerCase().includes(eventAssignedFilter)) {
-        return false;
-    }
-}
-         if (dynamicFilter) {
+             // Fixed activity field filters
+const fieldFilters = [
+    [assignedFilter, r.assignedTo],
+    [venueFilter, r.venue],
+    [locationFilter, r.locationLink]
+];
 
-    let fieldValue = '';
+if (fieldFilters.some(([filter, value]) =>
+    filter && !String(value || '')
+        .toLowerCase().includes(filter)
+)) return false;
+   // Contact Person and Follow-up Date filters
+if (contactFilter &&
+    !String(r.appointmentPerson || '')
+        .toLowerCase().includes(contactFilter)
+) return false;
 
-if (['Daily Activity','Task','Others'].includes(at)) {
-  fieldValue = r.assignedTo || '';
-    }
-
-    else if (at === 'Event' || at === 'Meeting') {
-        fieldValue = r.venue || '';
-    }
-
-    else if (at === 'Appointment') {
-        fieldValue = r.locationLink || '';
-    }
-
-    if (!String(fieldValue)
-        .toLowerCase()
-        .includes(dynamicFilter)) {
-        return false;
-    }
-}
-      // Appointment specific filters
-if (at === 'Appointment') {
-
-    if (contactFilter &&
-        !String(r.appointmentPerson || '')
-            .toLowerCase()
-            .includes(contactFilter)) {
-        return false;
-    }
-
-    if (followupFilter &&
-        String(r.followUpDate || '')
-            .slice(0, 10) !== followupFilter) {
-        return false;
-    }
-}
+if (followupFilter &&
+    String(r.followUpDate || '')
+        .slice(0, 10) !== followupFilter
+) return false;
       
       if(q&&!`${r.title||''} ${r.category||''} ${r.subCategory||''} ${r.description||''} ${r.tags||''} ${r.status||''} ${r.activityType||''} ${r.assignedTo||''}`.toLowerCase().includes(q))return false;
       if(kind==='normal'&&sensitiveFlag(r.isSensitive))return false;
