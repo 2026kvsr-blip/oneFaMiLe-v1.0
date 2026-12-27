@@ -439,8 +439,8 @@ padding:3px 8px!important;box-sizing:border-box!important;
 
 .activity-page.activity-form-view
 .activity-fields-grid>[data-field="reminderFields"].reminder-active{
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    column-gap:0!important;
+grid-template-columns:20% 30% 30% 20%!important;
+column-gap:0!important;
 }
 .activity-page.activity-form-view #activityForm
 [data-field="reminderFields"].reminder-active
@@ -486,6 +486,25 @@ input,
 select{
     font-size:11px!important;
     padding:3px 2px!important;
+}
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"] input[type="date"],
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"] input[type="time"]{
+    padding:0 2px!important;
+    line-height:normal!important;
+    align-items:center!important;
+}
+
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"] input::-webkit-date-and-time-value{
+    margin:0!important;
+    min-height:0!important;
+}
+
+.activity-page.activity-form-view #activityForm
+[data-field="reminderFields"] input::-webkit-datetime-edit{
+    padding:0!important;
 }
 /* Yearly Reminder - Date and Month partitions */
 
@@ -541,7 +560,7 @@ $('activityReportsBtn').onclick=()=>{
       ${field('Status','status','<select id="status" name="status"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option><option value="Not Necessary">Not Necessary</option></select>')}
       <div class="expense-filter-grid activity-reminder-grid" data-field="reminderFields">
 ${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
-      ${field('Reminder Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
+      ${field('Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
       ${field('Reminder Date','reminderDate','<input id="reminderDate" name="reminderDate" type="date">')}
      ${field('Reminder Date','reminderMonthDay',
     '<select id="reminderMonthDay" name="reminderMonthDay" disabled>'+
@@ -883,19 +902,19 @@ $('reminderYearMonth').addEventListener(
     );
 
     if(dateLabel)
-        dateLabel.textContent = once ? 'Reminder Date *' : 'Reminder Date';
+    dateLabel.textContent = once ? 'Date *' : 'Date';
 
-    if(weekLabel)
-        weekLabel.textContent = 'Reminder Day *';
+if(weekLabel)
+    weekLabel.textContent = 'Week *';
 
-    if(monthLabel)
-        monthLabel.textContent = 'Reminder Date *';
+if(monthLabel)
+    monthLabel.textContent = 'Date *';
 
-    if(yearLabel)
-        yearLabel.textContent = 'Reminder Date *';
+if(yearLabel)
+    yearLabel.textContent = 'Date *';
 
-    if(timeLabel)
-        timeLabel.textContent = enabled ? 'Reminder Time *' : 'Reminder Time';
+if(timeLabel)
+    timeLabel.textContent = enabled ? 'Time *' : 'Time';
 
 syncYearlyReminderDays();
 syncReminderConstraints();}
@@ -913,6 +932,13 @@ syncReminderConstraints();}
       put('category',editRecord.category||'Others');updateSub();put('subCategory',editRecord.subCategory||'Others');
       ['startDate','startTime','description','status','reminderRepeat','reminderDate','reminderWeek','reminderTime','venue','locationLink','appointmentPerson','followUpDate','assignedTo','priority','completedDate'].forEach(id=>put(id,editRecord[id]||''));
 put('reminderEnabled',sensitiveFlag(editRecord.reminderEnabled)?'true':'false');
+      put('reminderMonthDay',editRecord.reminderMonthDay || '');
+
+put('reminderYearMonth',editRecord.reminderYearMonth || '');
+
+syncYearlyReminderDays();
+
+put('reminderYearDay',editRecord.reminderYearDay || '');
       $('visibleTo').value =
     sensitiveFlag(editRecord.isSensitive) ? 'Sensitive' : 'Normal';
       // Keep the original photo selection counter wording while editing.
@@ -956,9 +982,29 @@ formControls.forEach(control => {
 btn.textContent = 'Saving…';
 
 try {        // Send empty reminder date/time when Reminder is No, including edits.
-        if($('reminderEnabled').value!=='true'){
-          if(reminderDateInput)reminderDateInput.value='';
-          if(reminderTimeInput)reminderTimeInput.value='';        }
+        if(fields.reminderEnabled !== 'true'){
+    fields.reminderDate = '';
+    fields.reminderTime = '';
+    fields.reminderWeek = '';
+    fields.reminderMonthDay = '';
+    fields.reminderYearDay = '';
+    fields.reminderYearMonth = '';
+    fields.reminderRepeat = 'Once';
+}else{
+    if(fields.reminderRepeat !== 'Once')
+        fields.reminderDate = '';
+
+    if(fields.reminderRepeat !== 'Weekly')
+        fields.reminderWeek = '';
+
+    if(fields.reminderRepeat !== 'Monthly')
+        fields.reminderMonthDay = '';
+
+    if(fields.reminderRepeat !== 'Yearly'){
+        fields.reminderYearDay = '';
+        fields.reminderYearMonth = '';
+    }
+}
         ['activityType','category','subCategory','status','priority','reminderRepeat','reminderEnabled','reminderWeek'].forEach(id=>{if($(id))fields[id]=val(id)});
         if(fields.reminderEnabled!=='true'){
     fields.reminderDate='';
