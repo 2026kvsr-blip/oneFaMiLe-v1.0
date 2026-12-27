@@ -1219,8 +1219,7 @@ const shareGroupsContainer = document.getElementById('memoryShareGroups');
 const memoryPrivacySelect = document.getElementById('memoryPrivacy');
 const favouritesPanel = document.getElementById('memoryFavouritesPanel');
 const favouriteList = document.getElementById('memoryFavouriteList');
-  const MEMORY_API =
-    "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
+  const MEMORY_API = window.ONEFAMILE_CONFIG.apiUrl;
   
 // INITIALIZE FAVOURITE SESSION
 const memoryCacheSessionToken =
@@ -5972,7 +5971,7 @@ async function loadSecureMemoryMedia(
 });
 
     const response = await fetch(
-        "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec",
+    window.ONEFAMILE_CONFIG.apiUrl,
         {
             method: 'POST',
             headers: {
@@ -6827,8 +6826,8 @@ mediaTypes:['All'],
       const status=$('memRptStatus'),resultBox=$('memRptResults'),
          run=$('memRptGenerate');run.disabled=true;status.textContent='Loading Memories Reports...';
       try{
-        const api='https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
-const params = new URLSearchParams({
+const api = window.ONEFAMILE_CONFIG.apiUrl;
+         const params = new URLSearchParams({
     action: 'getMemoryReports',
     sessionToken: token,
     reportAccess: accessMode,
