@@ -765,7 +765,30 @@ show('reminderTime',reminderOn);
     [type,cat,sub,$('priority'),$('status')].forEach(el=>{if(el)customToggle(el.id)});
     // Cascade refresh: changing a parent selection clears every field after it,
     // while preserving the parent selections that the user just made.
-    const cascadeOrder=['activityType','category','subCategory','startDate','startTime','description','status','reminderEnabled','reminderRepeat','reminderDate','reminderWeek','reminderTime','venue','locationLink','appointmentPerson','followUpDate','assignedTo','priority','completedDate'];
+const cascadeOrder=[
+    'activityType',
+    'category',
+    'subCategory',
+    'startDate',
+    'startTime',
+    'description',
+    'status',
+    'reminderEnabled',
+    'reminderRepeat',
+    'reminderDate',
+    'reminderWeek',
+    'reminderMonthDay',
+    'reminderYearDay',
+    'reminderYearMonth',
+    'reminderTime',
+    'venue',
+    'locationLink',
+    'appointmentPerson',
+    'followUpDate',
+    'assignedTo',
+    'priority',
+    'completedDate'
+];
     function clearFieldValue(id){
       const el=$(id);if(!el)return;
       if(el.type==='checkbox'||el.type==='radio')el.checked=false;
@@ -932,13 +955,26 @@ syncReminderConstraints();}
       put('category',editRecord.category||'Others');updateSub();put('subCategory',editRecord.subCategory||'Others');
       ['startDate','startTime','description','status','reminderRepeat','reminderDate','reminderWeek','reminderTime','venue','locationLink','appointmentPerson','followUpDate','assignedTo','priority','completedDate'].forEach(id=>put(id,editRecord[id]||''));
 put('reminderEnabled',sensitiveFlag(editRecord.reminderEnabled)?'true':'false');
-      put('reminderMonthDay',editRecord.reminderMonthDay || '');
+     const oldScheduledDate = String(
+    editRecord.startDate || ''
+).slice(0,10).split('-');
 
-put('reminderYearMonth',editRecord.reminderYearMonth || '');
+const oldReminderDay = Number(oldScheduledDate[2]) || '';
+const oldReminderMonth = Number(oldScheduledDate[1]) || '';
+
+put('reminderMonthDay',
+    editRecord.reminderMonthDay || oldReminderDay
+);
+
+put('reminderYearMonth',
+    editRecord.reminderYearMonth || oldReminderMonth
+);
 
 syncYearlyReminderDays();
 
-put('reminderYearDay',editRecord.reminderYearDay || '');
+put('reminderYearDay',
+    editRecord.reminderYearDay || oldReminderDay
+);
       $('visibleTo').value =
     sensitiveFlag(editRecord.isSensitive) ? 'Sensitive' : 'Normal';
       // Keep the original photo selection counter wording while editing.
@@ -956,8 +992,47 @@ put('reminderYearDay',editRecord.reminderYearDay || '');
           if(reminderDateValue<today()){activityToast('Reminder Date must be today or a future date.','error');reminderDateInput?.focus();return}
           const reminderDateTime=new Date(reminderDateValue+'T'+reminderTimeValue+':00');
           if(!Number.isFinite(reminderDateTime.getTime())||reminderDateTime.getTime()<=Date.now()){activityToast('Reminder time must be in the future. Please select a later date or time.','error');reminderTimeInput?.focus();return}
-        }else if(repeat==='weekly'&&!reminderWeekValue){activityToast('Please select Reminder Weekday.','error');$('reminderWeek')?.focus();return}
-      }
+}else if(repeat==='weekly'&&!reminderWeekValue){
+
+    activityToast('Please select Reminder Weekday.','error');
+    $('reminderWeek')?.focus();
+    return;
+
+}else if(repeat==='monthly'){
+
+    const day = Number($('reminderMonthDay')?.value || '');
+
+    if(!Number.isInteger(day) || day < 1 || day > 31){
+
+        activityToast('Please select Reminder Date.','error');
+        $('reminderMonthDay')?.focus();
+        return;
+    }
+
+}else if(repeat==='yearly'){
+
+    const day = Number($('reminderYearDay')?.value || '');
+    const month = Number($('reminderYearMonth')?.value || '');
+
+    if(!Number.isInteger(month) || month < 1 || month > 12){
+
+        activityToast('Please select Reminder Month.','error');
+        $('reminderYearMonth')?.focus();
+        return;
+    }
+
+    const daysInMonth = [
+        31,29,31,30,31,30,31,31,30,31,30,31
+    ];
+
+    if(!Number.isInteger(day) ||
+       day < 1 || day > daysInMonth[month-1]){
+
+        activityToast('Please select a valid Reminder Date.','error');
+        $('reminderYearDay')?.focus();
+        return;
+    }
+}      }
       if($('title'))$('title').value=val('subCategory')||val('category')||activityType||'Activity';
         const fd=new FormData(form),fields={};for(const [k,v] of fd.entries())fields[k]=String(v);
 
@@ -981,40 +1056,40 @@ formControls.forEach(control => {
 // Save button text మార్చాలి
 btn.textContent = 'Saving…';
 
-try {        // Send empty reminder date/time when Reminder is No, including edits.
-        if(fields.reminderEnabled !== 'true'){
-    fields.reminderDate = '';
-    fields.reminderTime = '';
-    fields.reminderWeek = '';
-    fields.reminderMonthDay = '';
-    fields.reminderYearDay = '';
-    fields.reminderYearMonth = '';
-    fields.reminderRepeat = 'Once';
-}else{
-    if(fields.reminderRepeat !== 'Once')
+try {
+
+    ['activityType','category','subCategory',
+     'status','priority','reminderRepeat',
+     'reminderEnabled','reminderWeek'].forEach(id=>{
+        if($(id)) fields[id]=val(id);
+    });
+
+    if(fields.reminderEnabled !== 'true'){
+
         fields.reminderDate = '';
-
-    if(fields.reminderRepeat !== 'Weekly')
+        fields.reminderTime = '';
         fields.reminderWeek = '';
-
-    if(fields.reminderRepeat !== 'Monthly')
         fields.reminderMonthDay = '';
-
-    if(fields.reminderRepeat !== 'Yearly'){
         fields.reminderYearDay = '';
         fields.reminderYearMonth = '';
+        fields.reminderRepeat = 'Once';
+
+    }else{
+
+        if(fields.reminderRepeat !== 'Once')
+            fields.reminderDate = '';
+
+        if(fields.reminderRepeat !== 'Weekly')
+            fields.reminderWeek = '';
+
+        if(fields.reminderRepeat !== 'Monthly')
+            fields.reminderMonthDay = '';
+
+        if(fields.reminderRepeat !== 'Yearly'){
+            fields.reminderYearDay = '';
+            fields.reminderYearMonth = '';
+        }
     }
-}
-        ['activityType','category','subCategory','status','priority','reminderRepeat','reminderEnabled','reminderWeek'].forEach(id=>{if($(id))fields[id]=val(id)});
-        if(fields.reminderEnabled!=='true'){
-    fields.reminderDate='';
-    fields.reminderTime='';
-    fields.reminderWeek='';
-    fields.reminderRepeat='Once';
-}else{
-    if(fields.reminderRepeat!=='Once')fields.reminderDate='';
-    if(fields.reminderRepeat!=='Weekly')fields.reminderWeek='';
-}
 fields.activityType=activityType;
 fields.category=category;
 fields.subCategory=subCategory;
@@ -2423,7 +2498,58 @@ if (followupFilter &&
         ['Scheduled Date',r=>showDate(r.startDate||r.createdAt)],['Scheduled Time',r=>timeOnly(r.startTime)],
         ['Status',r=>r.status||''],['Sensitive',r=>yesNo(r.isSensitive)],['Description',r=>r.description||''],
         ['Reminder',r=>yesNo(r.reminderEnabled)],['Reminder Repeat',r=>r.reminderRepeat||''],
-        ['Reminder Date',r=>showDate(r.reminderDate)],['Reminder Time',r=>timeOnly(r.reminderTime)],
+['Reminder Date',r=>{
+
+    if(!sensitiveFlag(r.reminderEnabled)) return '';
+
+    const repeat = String(
+        r.reminderRepeat || 'Once'
+    ).toLowerCase();
+
+    if(repeat === 'once'){
+        return showDate(r.reminderDate);
+    }
+
+    if(repeat === 'daily'){
+        return '';
+    }
+
+    if(repeat === 'weekly'){
+        return r.reminderWeek || '';
+    }
+
+    if(repeat === 'monthly'){
+return String(
+    r.reminderMonthDay ||
+    Number(String(r.startDate || '').slice(0,10).split('-')[2]) ||
+    ''
+);    }
+
+    if(repeat === 'yearly'){
+
+        const months = [
+            'Jan','Feb','Mar','Apr','May','Jun',
+            'Jul','Aug','Sep','Oct','Nov','Dec'
+        ];
+
+        const sp = String(r.startDate || '')
+    .slice(0,10).split('-');
+
+const day = Number(r.reminderYearDay || sp[2]);
+const month = Number(r.reminderYearMonth || sp[1]);
+
+        if(day >= 1 && day <= 31 &&
+           month >= 1 && month <= 12){
+
+            return String(day).padStart(2,'0') +
+                   '-' + months[month-1];
+        }
+    }
+
+    return '';
+
+}],
+['Reminder Time',r=>timeOnly(r.reminderTime)],
         ['Venue',r=>r.venue||''],['Location / Link',r=>r.locationLink||''],['Contact Person',r=>r.appointmentPerson||''],
         ['Follow-up Date',r=>showDate(r.followUpDate)],['Assigned To',r=>r.assignedTo||''],['Priority',r=>r.priority||''],
         ['Completed Date',r=>showDate(r.completedDate)],['No of photos',r=>String(photoValues(r).length)],['Photos',photoHtml],
