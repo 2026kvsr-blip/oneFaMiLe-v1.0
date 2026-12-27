@@ -4,7 +4,7 @@ Part 1A.3
 ===================================== */
 
 /* WELCOME SCREEN */
-const API_URL ="https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
+const API_URL = window.ONEFAMILE_CONFIG.apiUrl;
 // ============================================
 // CORS-SAFE API REQUEST USING HIDDEN IFRAME
 // ============================================
@@ -6078,7 +6078,7 @@ function memoryReportsFilterPage(backFunction) {
         resultBox.textContent = "Loading Memories Reports...";
 
         try {
-            const api = "https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec";
+const api = API_URL;
             const params = new URLSearchParams({
                 action: "getMemoryReports",
                 sessionToken: token
