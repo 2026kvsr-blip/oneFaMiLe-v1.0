@@ -108,7 +108,6 @@ align-items: stretch !important;
     color: #245b91 !important;
     cursor: pointer;
 }
-
         .memory-page .expense-field small {
             font-size: 11px;
             color: #52677b;
