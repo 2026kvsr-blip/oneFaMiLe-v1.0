@@ -1,5 +1,4 @@
 
-
 /* oneFaMiLe Activities module — report page structure follows expense.js */
 (function(){
   'use strict';
@@ -488,6 +487,34 @@ select{
     font-size:11px!important;
     padding:3px 2px!important;
 }
+/* Yearly Reminder - Date and Month partitions */
+
+.activity-page.activity-form-view #activityForm
+.activity-yearly-date{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:0!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+}
+
+.activity-page.activity-form-view #activityForm
+.activity-yearly-date select{
+    width:100%!important;
+    min-width:0!important;
+    height:30px!important;
+    min-height:30px!important;
+    max-height:30px!important;
+    border:1px solid #9bb9d4!important;
+    border-right:0!important;
+    border-radius:0!important;
+    padding:3px 1px!important;
+    margin:0!important;
+    font-size:11px!important;
+    box-shadow:none!important;
+    box-sizing:border-box!important;
+}
   `;document.head.appendChild(st)}
   function openMenu(){const btn=$('activitiesBtn');if(!btn)return;if(typeof window.updateMenuIcon==='function')window.updateMenuIcon();if(typeof window.setActiveButton==='function')window.setActiveButton(btn);page(title('Activities')+`<div class="grid-3x2">
     <button class="grid-btn" id="activityAddBtn"><img src="images/colorbtns/Add1.png" class="btn-icon"><span>Add Activity</span></button>
@@ -514,10 +541,36 @@ $('activityReportsBtn').onclick=()=>{
       ${field('Status','status','<select id="status" name="status"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option><option value="Not Necessary">Not Necessary</option></select>')}
       <div class="expense-filter-grid activity-reminder-grid" data-field="reminderFields">
 ${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
-      ${
-field('Repeat','reminderRepeat',
-      '<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
+      ${field('Reminder Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
       ${field('Reminder Date','reminderDate','<input id="reminderDate" name="reminderDate" type="date">')}
+     ${field('Reminder Date','reminderMonthDay',
+    '<select id="reminderMonthDay" name="reminderMonthDay" disabled>'+
+    '<option value="">Date</option>'+
+    Array.from({length:31},(_,i)=>
+        '<option value="'+(i+1)+'">'+(i+1)+'</option>'
+    ).join('')+
+    '</select>'
+)}
+${field('Reminder Date','reminderYearly',
+    '<div class="activity-yearly-date">'+
+
+    '<select id="reminderYearDay" name="reminderYearDay" aria-label="Day" disabled>'+
+    '<option value="">DD</option>'+
+    Array.from({length:31},(_,i)=>
+        '<option value="'+(i+1)+'">'+(i+1)+'</option>'
+    ).join('')+
+    '</select>'+
+
+    '<select id="reminderYearMonth" name="reminderYearMonth" aria-label="Month" disabled>'+
+    '<option value="">MM</option>'+
+    ['Jan','Feb','Mar','Apr','May','Jun',
+     'Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>
+        '<option value="'+(i+1)+'">'+m+'</option>'
+    ).join('')+
+    '</select>'+
+
+    '</div>'
+)}
       ${field('Reminder Week','reminderWeek','<select id="reminderWeek" name="reminderWeek"><option value="">Select Weekday</option><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday">Saturday</option><option value="Sunday">Sunday</option></select>')}
       ${field('Reminder Time *','reminderTime','<input id="reminderTime" name="reminderTime" type="time">')}</div>
       ${field('Venue','venue','<input id="venue" name="venue" placeholder="Venue">')}
@@ -738,29 +791,122 @@ show('reminderTime',reminderOn);
         }else reminderTimeInput.removeAttribute('min');
       }
     }
-    function syncReminderRequired(){const enabled=$('reminderEnabled').value==='true';const repeat=String($('reminderRepeat').value||'Once').toLowerCase();const once=repeat==='once';const weekly=repeat==='weekly';
-if(reminderDateInput){
-    reminderDateInput.required=enabled&&once;
-    reminderDateInput.disabled=!enabled||repeat==='daily'||weekly;
+    function syncYearlyReminderDays(){
 
-    if(repeat==='daily'){
-        reminderDateInput.value='';
-    }
-}
-                                    if(reminderTimeInput)reminderTimeInput.required=enabled;const weekSelect=$('reminderWeek');if(weekSelect)weekSelect.required=enabled&&weekly;const dateField=document.querySelector('[data-field="reminderDate"]');const weekField=document.querySelector('[data-field="reminderWeek"]');
-                                    if(dateField)dateField.hidden=!enabled||weekly;
-                                    if(weekField)weekField.hidden=!(enabled&&weekly);const dateLabel=document.querySelector('[data-field="reminderDate"] .expense-label');const timeLabel=document.querySelector('[data-field="reminderTime"] .expense-label');const weekLabel=document.querySelector('[data-field="reminderWeek"] .expense-label');
-                                    if(dateLabel)dateLabel.textContent=enabled&&once?'Date *':'Date';
-if(timeLabel)timeLabel.textContent=enabled?'Time *':'Time';
-if(weekLabel)weekLabel.textContent=enabled&&weekly?'Week *':'Week';
+    const monthSelect = $('reminderYearMonth');
+    const daySelect = $('reminderYearDay');
 
-syncReminderConstraints();
+    if(!monthSelect || !daySelect) return;
+
+    const month = Number(monthSelect.value);
+    const oldDay = daySelect.value;
+
+    const daysInMonth = [
+        31,29,31,30,31,30,
+        31,31,30,31,30,31
+    ];
+
+    const maxDays = month
+        ? daysInMonth[month-1]
+        : 31;
+
+    daySelect.innerHTML =
+        '<option value="">DD</option>' +
+        Array.from({length:maxDays},(_,i)=>
+            '<option value="'+(i+1)+'">'+
+            (i+1)+'</option>'
+        ).join('');
+
+    daySelect.value =
+        oldDay && Number(oldDay)<=maxDays
+        ? oldDay
+        : '';
 }
+
+$('reminderYearMonth').addEventListener(
+    'change',
+    syncYearlyReminderDays
+);
+    function syncReminderRequired(){
+
+    const enabled = $('reminderEnabled').value === 'true';
+    const repeat = String(
+        $('reminderRepeat').value || 'Once'
+    ).toLowerCase();
+
+    const once = repeat === 'once';
+    const daily = repeat === 'daily';
+    const weekly = repeat === 'weekly';
+    const monthly = repeat === 'monthly';
+    const yearly = repeat === 'yearly';
+
+    show('reminderDate', enabled && (once || daily));
+    show('reminderWeek', enabled && weekly);
+    show('reminderMonthDay', enabled && monthly);
+    show('reminderYearly', enabled && yearly);
+
+    const setReminderControl = (id, active, required) => {
+        const el = $(id);
+        if(!el) return;
+
+        el.disabled = !active;
+        el.required = active && required;
+
+        if(!active) el.value = '';
+    };
+
+    setReminderControl('reminderDate', enabled && once, true);
+    setReminderControl('reminderWeek', enabled && weekly, true);
+    setReminderControl('reminderMonthDay', enabled && monthly, true);
+    setReminderControl('reminderYearDay', enabled && yearly, true);
+    setReminderControl('reminderYearMonth', enabled && yearly, true);
+    setReminderControl('reminderTime', enabled, true);
+
+    const dateLabel = document.querySelector(
+        '[data-field="reminderDate"] .expense-label'
+    );
+
+    const weekLabel = document.querySelector(
+        '[data-field="reminderWeek"] .expense-label'
+    );
+
+    const monthLabel = document.querySelector(
+        '[data-field="reminderMonthDay"] .expense-label'
+    );
+
+    const yearLabel = document.querySelector(
+        '[data-field="reminderYearly"] .expense-label'
+    );
+
+    const timeLabel = document.querySelector(
+        '[data-field="reminderTime"] .expense-label'
+    );
+
+    if(dateLabel)
+        dateLabel.textContent = once ? 'Reminder Date *' : 'Reminder Date';
+
+    if(weekLabel)
+        weekLabel.textContent = 'Reminder Day *';
+
+    if(monthLabel)
+        monthLabel.textContent = 'Reminder Date *';
+
+    if(yearLabel)
+        yearLabel.textContent = 'Reminder Date *';
+
+    if(timeLabel)
+        timeLabel.textContent = enabled ? 'Reminder Time *' : 'Reminder Time';
+
+syncYearlyReminderDays();
+syncReminderConstraints();}
     if(reminderDateInput){reminderDateInput.addEventListener('input',syncReminderConstraints);reminderDateInput.addEventListener('change',syncReminderConstraints)}
     if(reminderTimeInput){reminderTimeInput.addEventListener('input',syncReminderConstraints);reminderTimeInput.addEventListener('change',syncReminderConstraints)}
-    if($('reminderRepeat'))$('reminderRepeat').addEventListener('change',()=>{const repeat=$('reminderRepeat').value;if(repeat!=='Once'&&reminderDateInput)reminderDateInput.value='';if(repeat!=='Weekly'&&$('reminderWeek'))$('reminderWeek').value='';syncReminderRequired()});
+    if($('reminderRepeat'))$('reminderRepeat').addEventListener('change',()=>{const repeat=$('reminderRepeat').value;if(repeat!=='Once'&&reminderDateInput)reminderDateInput.value='';
+                                                                              if(repeat!=='Weekly'&&$('reminderWeek'))$('reminderWeek').value='';syncReminderRequired()});
     updateCat();$('reminderEnabled').value='false';$('status').value='Pending';$('priority').value='Normal';updateVisibility();
-    function resetForm(){form.reset();selectedActivityPhotos=[null,null,null];if(activityPhotoInput)activityPhotoInput.value='';updateActivityPhotoSlots();$('startDate').value=today();$('status').value='Pending';$('priority').value='Normal';$('reminderEnabled').value='false';if($('reminderWeek'))$('reminderWeek').value='';document.querySelectorAll('.activity-custom-input').forEach(e=>{e.value='';e.hidden=true;e.required=false});updateCat();updateVisibility();status('')}
+    function resetForm(){form.reset();selectedActivityPhotos=[null,null,null];if(activityPhotoInput)activityPhotoInput.value='';
+                         updateActivityPhotoSlots();$('startDate').value=today();$('status').value='Pending';$('priority').value='Normal';$('reminderEnabled').value='false';
+                         if($('reminderWeek'))$('reminderWeek').value='';document.querySelectorAll('.activity-custom-input').forEach(e=>{e.value='';e.hidden=true;e.required=false});updateCat();updateVisibility();status('')}
     if(editRecord){
       const put=(id,value)=>{const el=$(id);if(!el)return;const text=String(value==null?'':value);if(el.tagName==='SELECT'&&text&&!Array.from(el.options).some(o=>o.value===text))el.add(new Option(text,text));el.value=text;};
       put('activityType',editRecord.activityType||'General');updateCat();
