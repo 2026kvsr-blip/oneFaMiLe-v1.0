@@ -2,7 +2,7 @@
 /* oneFaMiLe Activities module — report page structure follows expense.js */
 (function(){
   'use strict';
-  const API = 'https://script.google.com/macros/s/AKfycbzYblwgxrGFDF2MKhiWLvrlSLdJTIgQoplD0Z2-A_tLmwrdUPWsTqzOF9-txnug4DFLpg/exec';
+const API = window.ONEFAMILE_CONFIG.apiUrl;
   const $ = id => document.getElementById(id);
   // Close the Activities download menu on any tap outside the menu wrapper.
   // Use capture-phase pointer/touch events for consistent iPhone Safari behavior.
