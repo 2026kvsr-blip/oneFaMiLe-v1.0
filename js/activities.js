@@ -514,7 +514,9 @@ $('activityReportsBtn').onclick=()=>{
       ${field('Status','status','<select id="status" name="status"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option><option value="Not Necessary">Not Necessary</option></select>')}
       <div class="expense-filter-grid activity-reminder-grid" data-field="reminderFields">
 ${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
-      ${field('Reminder Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
+      ${
+field('Repeat','reminderRepeat',
+      '<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
       ${field('Reminder Date','reminderDate','<input id="reminderDate" name="reminderDate" type="date">')}
       ${field('Reminder Week','reminderWeek','<select id="reminderWeek" name="reminderWeek"><option value="">Select Weekday</option><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday">Saturday</option><option value="Sunday">Sunday</option></select>')}
       ${field('Reminder Time *','reminderTime','<input id="reminderTime" name="reminderTime" type="time">')}</div>
@@ -746,8 +748,14 @@ if(reminderDateInput){
     }
 }
                                     if(reminderTimeInput)reminderTimeInput.required=enabled;const weekSelect=$('reminderWeek');if(weekSelect)weekSelect.required=enabled&&weekly;const dateField=document.querySelector('[data-field="reminderDate"]');const weekField=document.querySelector('[data-field="reminderWeek"]');
-if(dateField)dateField.hidden=!enabled||weekly;
-                                    if(weekField)weekField.hidden=!(enabled&&weekly);const dateLabel=document.querySelector('[data-field="reminderDate"] .expense-label');const timeLabel=document.querySelector('[data-field="reminderTime"] .expense-label');const weekLabel=document.querySelector('[data-field="reminderWeek"] .expense-label');if(dateLabel)dateLabel.textContent=enabled&&once?'Reminder Date *':'Reminder Date';if(timeLabel)timeLabel.textContent=enabled?'Reminder Time *':'Reminder Time';if(weekLabel)weekLabel.textContent=enabled&&weekly?'Reminder Week *':'Reminder Week';syncReminderConstraints()}
+                                    if(dateField)dateField.hidden=!enabled||weekly;
+                                    if(weekField)weekField.hidden=!(enabled&&weekly);const dateLabel=document.querySelector('[data-field="reminderDate"] .expense-label');const timeLabel=document.querySelector('[data-field="reminderTime"] .expense-label');const weekLabel=document.querySelector('[data-field="reminderWeek"] .expense-label');
+                                    if(dateLabel)dateLabel.textContent=enabled&&once?'Date *':'Date';
+if(timeLabel)timeLabel.textContent=enabled?'Time *':'Time';
+if(weekLabel)weekLabel.textContent=enabled&&weekly?'Week *':'Week';
+
+syncReminderConstraints();
+}
     if(reminderDateInput){reminderDateInput.addEventListener('input',syncReminderConstraints);reminderDateInput.addEventListener('change',syncReminderConstraints)}
     if(reminderTimeInput){reminderTimeInput.addEventListener('input',syncReminderConstraints);reminderTimeInput.addEventListener('change',syncReminderConstraints)}
     if($('reminderRepeat'))$('reminderRepeat').addEventListener('change',()=>{const repeat=$('reminderRepeat').value;if(repeat!=='Once'&&reminderDateInput)reminderDateInput.value='';if(repeat!=='Weekly'&&$('reminderWeek'))$('reminderWeek').value='';syncReminderRequired()});
