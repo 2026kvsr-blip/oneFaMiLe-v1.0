@@ -522,6 +522,8 @@ select{
 }
 
 .activity-page.activity-form-view #activityForm
+#reminderMonthPicker,
+.activity-page.activity-form-view #activityForm
 #reminderYearPicker{
     display:flex!important;
     align-items:center!important;
@@ -631,8 +633,9 @@ select{
     font-weight:600!important;
 }
 
-.activity-page #activityYearCalendarCancel{
-    width:100%!important;
+.activity-page #activityYearCalendarCancel,
+.activity-page #activityYearCalendarToday{
+width:100%!important;
     height:32px!important;
     margin:12px 0 0!important;
     padding:0!important;
@@ -671,13 +674,21 @@ $('activityReportsBtn').onclick=()=>{
 ${field('Reminder','reminderEnabled','<select id="reminderEnabled" name="reminderEnabled"><option value="false" selected>No</option><option value="true">Yes</option></select>')}
       ${field('Repeat','reminderRepeat','<select id="reminderRepeat" name="reminderRepeat"><option value="Once" selected>Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select>')}
       ${field('Reminder Date','reminderDate','<input id="reminderDate" name="reminderDate" type="date">')}
-     ${field('Reminder Date','reminderMonthDay',
-    '<select id="reminderMonthDay" name="reminderMonthDay" disabled>'+
+    ${field('Reminder Date','reminderMonthDay',
+    '<div class="activity-yearly-date">'+
+
+    '<button type="button" id="reminderMonthPicker" '+
+    'aria-label="Select Date" aria-haspopup="dialog">'+
+    'Date</button>'+
+
+    '<select id="reminderMonthDay" name="reminderMonthDay" hidden disabled>'+
     '<option value="">Date</option>'+
     Array.from({length:31},(_,i)=>
         '<option value="'+(i+1)+'">'+(i+1)+'</option>'
     ).join('')+
-    '</select>'
+    '</select>'+
+
+    '</div>'
 )}
 ${field('Reminder Date','reminderYearly',
 '<div class="activity-yearly-date">'+
@@ -746,10 +757,17 @@ ${field('Completed Date','completedDate','<input id="completedDate" name="comple
              class="activity-year-calendar-days">
         </div>
 
-        <button type="button"
-                id="activityYearCalendarCancel">
-            Cancel
-        </button>
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+
+    <button type="button" id="activityYearCalendarCancel">
+        Close
+    </button>
+
+    <button type="button" id="activityYearCalendarToday">
+        Today
+    </button>
+
+</div>
 
     </div>
 
@@ -1027,6 +1045,7 @@ const yearlyMonthDays = [
 ];
 
 let yearlyCalendarMonth = 1;
+let calendarMode = 'yearly';
 
 function updateYearlyPickerText(){
 
@@ -1041,13 +1060,38 @@ function updateYearlyPickerText(){
         : 'DD-MMM';
 }
 
+function updateMonthlyPickerText(){
+
+    const picker = $('reminderMonthPicker');
+    if(!picker) return;
+
+    const day = Number($('reminderMonthDay').value);
+
+    picker.textContent =
+        day >= 1 && day <= 31
+        ? String(day).padStart(2,'0')
+        : 'Date';
+}
+
 function renderYearlyCalendar(){
+
+    const monthly = calendarMode === 'monthly';
 
     const savedMonth =
         Number($('reminderYearMonth').value);
 
-    const savedDay =
-        Number($('reminderYearDay').value);
+    const savedDay = monthly
+        ? Number($('reminderMonthDay').value)
+        : Number($('reminderYearDay').value);
+
+    $('activityYearCalendarTitle').textContent =
+        monthly ? 'Select Date' : 'Select Month & Date';
+
+    $('activityYearCalendarMonths').style.display =
+        monthly ? 'none' : '';
+
+    $('activityYearCalendarMonthName').style.display =
+        monthly ? 'none' : '';
 
     $('activityYearCalendarMonths').innerHTML =
         yearlyMonthsShort.map((month,index)=>
@@ -1063,14 +1107,16 @@ function renderYearlyCalendar(){
 
     $('activityYearCalendarDays').innerHTML =
         Array.from({
-            length:yearlyMonthDays[yearlyCalendarMonth-1]
+            length: monthly
+                ? 31
+                : yearlyMonthDays[yearlyCalendarMonth-1]
         },(_,index)=>{
 
             const day = index+1;
 
             const selected =
-                savedMonth === yearlyCalendarMonth &&
-                savedDay === day;
+                (monthly || savedMonth === yearlyCalendarMonth)
+                && savedDay === day;
 
             return '<button type="button" data-day="'+
                 day+'" class="'+
@@ -1082,30 +1128,74 @@ function renderYearlyCalendar(){
 
 function openYearlyCalendar(){
 
+    calendarMode = 'yearly';
+
+    const now = new Date(Date.now()+330*60000);
+
     yearlyCalendarMonth =
         Number($('reminderYearMonth').value) ||
-        new Date().getMonth()+1;
+        now.getUTCMonth()+1;
 
     renderYearlyCalendar();
 
     $('activityYearCalendar').hidden = false;
-    $('reminderYearPicker').setAttribute(
-        'aria-expanded','true'
-    );
+
+    $('reminderYearPicker')
+        .setAttribute('aria-expanded','true');
+}
+
+function openMonthlyCalendar(){
+
+    calendarMode = 'monthly';
+
+    renderYearlyCalendar();
+
+    $('activityYearCalendar').hidden = false;
+
+    $('reminderMonthPicker')
+        .setAttribute('aria-expanded','true');
 }
 
 function closeYearlyCalendar(){
 
     $('activityYearCalendar').hidden = true;
 
-    $('reminderYearPicker').setAttribute(
-        'aria-expanded','false'
-    );
+    const picker = calendarMode === 'monthly'
+        ? $('reminderMonthPicker')
+        : $('reminderYearPicker');
 
-    $('reminderYearPicker').focus();
+    picker?.setAttribute('aria-expanded','false');
+    picker?.focus();
 }
-    $('reminderYearPicker').addEventListener(
+
+function selectCalendarDate(day,month){
+
+    if(calendarMode === 'monthly'){
+
+        $('reminderMonthDay').value = String(day);
+
+        updateMonthlyPickerText();
+
+    }else{
+
+        $('reminderYearMonth').value = String(month);
+
+        syncYearlyReminderDays();
+
+        $('reminderYearDay').value = String(day);
+
+        updateYearlyPickerText();
+    }
+
+    closeYearlyCalendar();
+}
+
+$('reminderYearPicker').addEventListener(
     'click',openYearlyCalendar
+);
+
+$('reminderMonthPicker')?.addEventListener(
+    'click',openMonthlyCalendar
 );
 
 $('activityYearCalendarMonths').addEventListener(
@@ -1131,23 +1221,27 @@ $('activityYearCalendarDays').addEventListener(
 
         if(!button) return;
 
-        const day = Number(button.dataset.day);
-
-        $('reminderYearMonth').value =
-            String(yearlyCalendarMonth);
-
-        syncYearlyReminderDays();
-
-        $('reminderYearDay').value = String(day);
-
-        updateYearlyPickerText();
-
-        closeYearlyCalendar();
+        selectCalendarDate(
+            Number(button.dataset.day),
+            yearlyCalendarMonth
+        );
     }
 );
 
 $('activityYearCalendarCancel').addEventListener(
     'click',closeYearlyCalendar
+);
+
+$('activityYearCalendarToday').addEventListener(
+    'click',()=>{
+
+        const now = new Date(Date.now()+330*60000);
+
+        selectCalendarDate(
+            now.getUTCDate(),
+            now.getUTCMonth()+1
+        );
+    }
 );
 
 $('activityYearCalendar').addEventListener(
@@ -1225,8 +1319,12 @@ $('reminderYearMonth').addEventListener(
 
     setReminderControl('reminderDate', enabled && once, true);
     setReminderControl('reminderWeek', enabled && weekly, true);
-    setReminderControl('reminderMonthDay', enabled && monthly, true);
-   setReminderControl('reminderYearDay', enabled && yearly, false);
+setReminderControl('reminderMonthDay', enabled && monthly, false);
+
+$('reminderMonthPicker').disabled = !(enabled && monthly);
+
+updateMonthlyPickerText();
+      setReminderControl('reminderYearDay', enabled && yearly, false);
 setReminderControl('reminderYearMonth', enabled && yearly, false);
 
 $('reminderYearPicker').disabled = !(enabled && yearly);
@@ -1366,8 +1464,8 @@ if(!Number.isFinite(reminderDateTime.getTime()) ||
     if(!Number.isInteger(day) || day < 1 || day > 31){
 
         activityToast('Please select Reminder Date.','error');
-        $('reminderMonthDay')?.focus();
-        return;
+$('reminderMonthPicker')?.focus();
+      return;
     }
 
 }else if(repeat==='yearly'){
