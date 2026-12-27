@@ -971,15 +971,45 @@ const cascadeOrder=[
     });$('status').addEventListener('change',updateVisibility);
     const reminderDateInput=$('reminderDate'),reminderTimeInput=$('reminderTime');
     function syncReminderConstraints(){
-      const todayValue=today();
-      if(reminderDateInput)reminderDateInput.min=todayValue;
-      if(reminderTimeInput){
-        if(reminderDateInput&&reminderDateInput.value===todayValue){
-          const now=new Date();
-          reminderTimeInput.min=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-        }else reminderTimeInput.removeAttribute('min');
-      }
+
+const istNow = new Date(
+    Date.now() + 330 * 60000
+).toISOString();
+
+const todayValue = istNow.slice(0,10);
+    const unchangedOnce =
+        editRecord &&
+        sensitiveFlag(editRecord.reminderEnabled) &&
+        String(editRecord.reminderRepeat || "").toLowerCase() === "once" &&
+        $('reminderEnabled').value === "true" &&
+        $('reminderRepeat').value === "Once" &&
+        reminderDateInput?.value ===
+            String(editRecord.reminderDate || "") &&
+        reminderTimeInput?.value ===
+            String(editRecord.reminderTime || "");
+
+    if(reminderDateInput){
+
+        if(unchangedOnce){
+            reminderDateInput.removeAttribute('min');
+        }else{
+            reminderDateInput.min = todayValue;
+        }
     }
+
+    if(reminderTimeInput){
+
+        if(!unchangedOnce &&
+           reminderDateInput?.value === todayValue &&
+           $('reminderRepeat').value === "Once"){
+
+           reminderTimeInput.min = istNow.slice(11,16);
+
+        }else{
+            reminderTimeInput.removeAttribute('min');
+        }
+    }
+}
     const yearlyMonthsShort = [
     'Jan','Feb','Mar','Apr','May','Jun',
     'Jul','Aug','Sep','Oct','Nov','Dec'
@@ -1287,11 +1317,43 @@ put('reminderYearDay',
         const reminderDateValue=reminderDateInput?.value||'',reminderTimeValue=reminderTimeInput?.value||'',reminderWeekValue=$('reminderWeek')?.value||'';
         if(!reminderTimeValue){activityToast('Reminder Time is required when Reminder is Yes.','error');reminderTimeInput?.focus();return}
         if(repeat==='once'){
-          if(!reminderDateValue){activityToast('Reminder Date is required for Once reminder.','error');reminderDateInput?.focus();return}
-          if(reminderDateValue<today()){activityToast('Reminder Date must be today or a future date.','error');reminderDateInput?.focus();return}
-          const reminderDateTime=new Date(reminderDateValue+'T'+reminderTimeValue+':00');
-          if(!Number.isFinite(reminderDateTime.getTime())||reminderDateTime.getTime()<=Date.now()){activityToast('Reminder time must be in the future. Please select a later date or time.','error');reminderTimeInput?.focus();return}
-}else if(repeat==='weekly'&&!reminderWeekValue){
+         if(!reminderDateValue){
+    activityToast(
+        'Reminder Date is required for Once reminder.',
+        'error'
+    );
+    reminderDateInput?.focus();
+    return;
+}
+
+const unchangedOnce =
+    editRecord &&
+    sensitiveFlag(editRecord.reminderEnabled) &&
+    String(editRecord.reminderRepeat || "")
+        .trim().toLowerCase() === "once" &&
+    reminderDateValue ===
+        String(editRecord.reminderDate || "") &&
+    reminderTimeValue ===
+        String(editRecord.reminderTime || "");
+
+const reminderDateTime = new Date(
+    reminderDateValue + 'T' +
+    reminderTimeValue + ':00+05:30'
+);
+
+if(!Number.isFinite(reminderDateTime.getTime()) ||
+   (!unchangedOnce &&
+    reminderDateTime.getTime() <= Date.now())){
+
+    activityToast(
+        'Reminder time must be in the future. Please select a later date or time.',
+        'error'
+    );
+
+    reminderTimeInput?.focus();
+    return;
+}
+        }else if(repeat==='weekly'&&!reminderWeekValue){
 
     activityToast('Please select Reminder Weekday.','error');
     $('reminderWeek')?.focus();
