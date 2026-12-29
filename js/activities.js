@@ -1643,13 +1643,16 @@ display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white
         <option value="normal">Normal Reports</option>
         <option value="sensitive">Sensitive Reports</option>
         <option value="all">All Reports</option>
-        <option value="custom">Custom Search</option>
     </select>
 </div>
     <div class="expense-field expense-report-inline"><label class="expense-label" for="actReportType">Report Type</label><select id="actReportType">${reportChoiceOptions(['Abstract','Detailed'],'Abstract')}</select></div>
 
-<div class="expense-field expense-report-inline wide" style="grid-column:1/-1"><div class="activity-period-label-row">
+<div class="expense-field expense-report-inline activity-report-period-field"><div class="activity-period-label-row">
 <label class="expense-label" for="actReportPeriod">Report Period</label><label class="expense-label activity-period-context-label" id="actPeriodContextLabel" for="actPeriodDisplay">Today</label></div><div class="activity-period-controls" id="activityPeriodControls"><select id="actReportPeriod">${reportChoiceOptions(['Date','Week','Month','Year','All'],'Date')}</select><div class="activity-period-value" id="activityPeriodValue"><button type="button" class="activity-period-trigger" id="actPeriodDisplay" aria-haspopup="dialog" aria-expanded="false">01-11-2026</button><input id="actPeriodDate" type="hidden" value="${today()}" aria-label="Selected report date"><input id="actPeriodWeek" type="hidden" value="${today()}" aria-label="Selected report week date"><input id="actPeriodMonth" type="hidden" value="${today().slice(0,7)}" aria-label="Selected report month"><input id="actPeriodYear" type="number" min="1900" max="2100" step="1" value="${new Date().getFullYear()}" aria-label="Select report year" title="Select report year" hidden><div class="activity-period-picker" id="actPeriodPicker" role="dialog" aria-label="Choose report period" hidden></div></div></div></div>
+ <div class="expense-field expense-report-inline">
+    <label class="expense-label" for="actSearchText">Description</label>
+    <input id="actSearchText" type="text" placeholder="Enter text">
+</div>
    <div class="expense-field" id="actFromDateField">
     <label class="expense-label" for="actFromDate">From Date</label>
     <input id="actFromDate" type="date" disabled>
@@ -1659,11 +1662,20 @@ display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white
     <label class="expense-label" for="actToDate">To Date</label>
     <input id="actToDate" type="date" disabled>
 </div>
-       <div class="expense-field"><label class="expense-label" for="actFilterActivityType">Activity Type</label><select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG),'All',true)}</select></div>
+       <div class="expense-field">
+    <label class="expense-label" for="actFilterCategory">Category</label>
+    <select id="actFilterCategory">${options(reportCategoryKeys(),'All')}</select>
+</div>
 
-    <div class="expense-field"><label class="expense-label" for="actFilterCategory">Category</label>
-    <select id="actFilterCategory">${options(reportCategoryKeys(),'All')}</select></div>
-    <div class="expense-field"><label class="expense-label" for="actFilterSub">Sub Category</label><select id="actFilterSub">${options(reportSubCategoryKeys(''),'All')}</select></div>
+<div class="expense-field">
+    <label class="expense-label" for="actFilterSub">Sub Category</label>
+    <select id="actFilterSub">${options(reportSubCategoryKeys(''),'All')}</select>
+</div>
+
+<div class="expense-field">
+    <label class="expense-label" for="actFilterActivityType">Activity Type</label>
+    <select id="actFilterActivityType">${options(Object.keys(ACTIVITY_CONFIG),'All',true)}</select>
+</div>
     <div class="expense-field"><label class="expense-label" for="actFilterStatus">Status</label><select id="actFilterStatus">${options(statusOptions,'All',true)}</select></div>
     <div class="expense-field" id="actReminderField">
     <label class="expense-label" for="actFilterReminder">Reminder</label>
@@ -1704,9 +1716,7 @@ display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white
 
 <div class="expense-field" id="actShowColumnsField">
 <label class="expense-label" for="actShowColumns">Show Columns</label><select id="actShowColumns"><option value="limited" selected>Limited</option><option value="all">All</option></select></div>
-${custom?`
-<div class="expense-field"><label class="expense-label" for="actSearchText">Search Text</label><input id="actSearchText" type="search" placeholder="Activity, description, category…"></div>
-`:''}
+
     </div>
 <div class="expense-report-actions activity-filter-actions">
     <button type="button" id="actRunReport" class="expense-primary">Show Report</button>
@@ -2656,8 +2666,10 @@ const contactFilter =
 
 const followupFilter =
     $('actReportFollowup')?.value || '';
-    const q=custom?($('actSearchText')?.value||'').trim().toLowerCase():'';
-       return rows.filter(r=>{
+const q = ($('actSearchText')?.value || '')
+    .trim()
+    .toLowerCase();
+    return rows.filter(r=>{
       const date=String(r.startDate||r.dueDate||r.createdAt||'').slice(0,10);
       const time=date?new Date(date+'T12:00:00').getTime():0;
       if(start!==null&&time<start)return false;
@@ -2700,7 +2712,11 @@ if (followupFilter &&
         .slice(0, 10) !== followupFilter
 ) return false;
       
-      if(q&&!`${r.title||''} ${r.category||''} ${r.subCategory||''} ${r.description||''} ${r.tags||''} ${r.status||''} ${r.activityType||''} ${r.assignedTo||''}`.toLowerCase().includes(q))return false;
+if (q &&
+    !String(r.description || '')
+        .toLowerCase()
+        .includes(q)
+) return false;
       if(kind==='normal'&&sensitiveFlag(r.isSensitive))return false;
       if(kind==='sensitive'&&!sensitiveFlag(r.isSensitive))return false;
       return true;
