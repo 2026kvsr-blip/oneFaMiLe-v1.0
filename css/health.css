@@ -1,0 +1,52 @@
+/* oneFaMiLe - Health & Medical (scoped; does not affect other modules) */
+.ofa-health{max-width:840px;width:100%;box-sizing:border-box;margin:0 auto;padding:5px 10px 20px;color:#17324d;font-family:inherit}
+.ofa-health h2{text-align:center;margin:0 0 8px;font-size:22px;color:#2a6eb0;font-weight:700}
+.ofa-health h3{font-size:15px;color:#2a6eb0;margin:0 0 7px}
+.ofa-health-panel{padding:10px 12px;border:1px solid #c4d4ff;border-radius:14px;background:#f0f7ff;box-sizing:border-box;min-width:0}
+.ofa-health-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:480px;margin:auto}
+.ofa-health-menu .grid-btn{min-width:0;width:100%;margin:0}
+.ofa-health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:start}
+.ofa-health-grid>.wide,.ofa-health-field.wide{grid-column:1/-1}
+.ofa-health-field{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0!important}
+.ofa-health-field label{color:#2d5274;line-height:1.2;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.ofa-health input:not([type=file]),.ofa-health select,.ofa-health textarea{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#20364b;font-family:inherit;font-size:16px;min-height:34px;padding:5px 8px;margin:0!important;line-height:1.2}
+.ofa-health input:not([type=file]),.ofa-health select{height:34px}
+.ofa-health textarea{height:58px;min-height:58px;resize:vertical}
+.ofa-health input[type=date],.ofa-health input[type=time]{-webkit-appearance:none;appearance:none;text-align:left;text-align-last:left}
+.ofa-health input[type=date]::-webkit-date-and-time-value,.ofa-health input[type=time]::-webkit-date-and-time-value{text-align:left}
+.ofa-health input:disabled,.ofa-health select:disabled,.ofa-health textarea:disabled{background:#eaf4ff!important;opacity:1;color:#526b80}
+.ofa-health input:focus,.ofa-health select:focus,.ofa-health textarea:focus{outline:2px solid #4a9fe8;outline-offset:0}
+.ofa-health-section{padding:9px 8px;background:#fff;border:1px solid #c4d4ff;border-radius:10px;margin:2px 0}
+.ofa-health-detail-row{border-top:1px solid #d8e5ef;padding:8px 0;margin-top:7px}
+.ofa-health-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:13px;color:#2d5274}
+.ofa-health-reminder{display:grid;grid-template-columns:minmax(0,20fr) minmax(0,30fr) minmax(0,30fr) minmax(0,20fr);gap:0;border:1px solid #9bb9d4;border-radius:8px;background:#eaf4ff;overflow:hidden}
+.ofa-health-reminder .ofa-health-field{min-width:0;padding:3px!important}
+.ofa-health-reminder .ofa-health-field+.ofa-health-field{border-left:1px solid #9bb9d4}
+.ofa-health-reminder label{text-align:center;font-size:12px}
+.ofa-health-reminder input:not([type=file]),.ofa-health-reminder select{font-size:13px;padding:2px 1px;text-align:center}
+.ofa-health-actions{display:flex;gap:7px;align-items:stretch;justify-content:center;margin:8px 0 0;flex-wrap:wrap}
+.ofa-health-btn{box-sizing:border-box;font-family:inherit;font-weight:600;background:#fff;color:#2477c8;border:1px solid #b8cce2;border-radius:9px;min-height:34px;min-width:0;padding:5px 12px;cursor:pointer;font-size:14px}
+.ofa-health-btn.primary{background:#4a9fe8;color:#fff;border-color:#4a9fe8}
+.ofa-health-actions>.ofa-health-btn{flex:1 1 0}
+.ofa-health-btn:disabled,.ofa-health-remove:disabled{opacity:.55;cursor:not-allowed}
+.ofa-health-status{min-height:0;text-align:center;font-size:13px;margin:5px 0;color:#2d5274;overflow-wrap:anywhere}
+.ofa-health-status:empty{display:none}
+.ofa-health-status.error{color:#b42318}
+.ofa-health-status.success{color:#18794e}
+.ofa-health-file{display:flex;align-items:center;gap:6px;padding:4px 0;justify-content:space-between;overflow-wrap:anywhere;font-size:13px}
+.ofa-health-file span,.ofa-health-file .ofa-health-link{min-width:0;overflow-wrap:anywhere}
+.ofa-health-link,.ofa-health-remove{font:inherit;text-align:left;border:0;min-height:28px;color:#2477c8;background:transparent;padding:3px;cursor:pointer;text-decoration:underline}
+.ofa-health-remove{color:#b42318;flex:0 0 auto}
+.ofa-health small{font-size:12px;color:#526b80}
+.ofa-health-date-range{font-size:13px;min-height:34px;display:flex;align-items:center;overflow-wrap:anywhere;background:#eaf4ff;padding:0 5px;border:1px solid #9bb9d4;border-radius:8px;box-sizing:border-box}
+.ofa-health-table{overflow:auto;max-width:100%;background:white;border-radius:8px}
+.ofa-health table{border-collapse:collapse;min-width:100%;font-size:13px}
+.ofa-health th,.ofa-health td{border:1px solid #dae6f0;padding:6px;vertical-align:top;white-space:pre-wrap;min-width:80px;max-width:320px;overflow-wrap:anywhere}
+.ofa-health th{background:#eaf4ff;color:#2d5274;text-align:left}
+.ofa-health td:first-child,.ofa-health th:first-child{min-width:36px}
+.ofa-health td .ofa-health-link{display:block;white-space:normal}
+.ofa-health-count{font-weight:600;color:#2a6eb0;margin-bottom:6px;font-size:14px}
+.ofa-health-modal{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.ofa-health-dialog{background:#fff;padding:16px;border:1px solid #b8cce2;border-radius:14px;width:min(320px,100%);box-sizing:border-box}
+.ofa-health-dialog label{display:block;margin:6px 0;font-size:14px}
+@media(max-width:600px){.ofa-health{padding:4px 7px 18px}.ofa-health-panel{padding:8px}.ofa-health-grid{gap:5px 7px}.ofa-health h2{font-size:20px}.ofa-health-field label{font-size:12px}.ofa-health-btn{padding:4px 6px;font-size:12px;min-height:34px}.ofa-health-reminder .ofa-health-field{padding:2px!important}.ofa-health-reminder input:not([type=file]),.ofa-health-reminder select{font-size:11px;padding:1px 0}.ofa-health-reminder label{font-size:10px}.ofa-health-reminder{grid-template-columns:minmax(0,20fr) minmax(0,30fr) minmax(0,30fr) minmax(0,20fr)}}
