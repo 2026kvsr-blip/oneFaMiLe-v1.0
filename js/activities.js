@@ -1635,6 +1635,47 @@ display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white
   .activity-page .activity-period-controls>#actReportPeriod{align-self:end}
   .activity-page .activity-period-value input[type="hidden"]{display:none!important}@media(max-width:600px){.activity-page .activity-period-picker{width:290px;max-width:calc(100vw - 28px);right:0;padding:9px}
   .activity-page .activity-calendar-day{height:34px}.activity-page .activity-period-label-row{gap:0}}
+ .activity-page .activity-report-period-field {
+    position: relative;
+    z-index: 6;
+}
+
+.activity-page .activity-report-period-field
+.activity-period-value {
+    position: static;
+}
+
+.activity-page .activity-report-period-field
+.activity-period-picker {
+    left: 0;
+    right: auto;
+}
+
+.activity-page .activity-period-label-row {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 2px !important;
+}
+
+.activity-page .activity-period-label-row
+.expense-label {
+    width: auto !important;
+}
+
+.activity-page .activity-week-range {
+    white-space: pre-line !important;
+    font-size: 11px !important;
+    line-height: 12px !important;
+}
+
+@media (min-width: 601px) {
+
+    .activity-page .activity-week-range {
+        white-space: normal !important;
+        font-size: 12px !important;
+    }
+
+}
   .activity-page:not(.activity-report-view) .expense-panel>.expense-report-actions>button{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;box-sizing:border-box!important}</style><div class="expense-panel">
 <div class="expense-filter-grid activity-report-filter-grid">
 <div class="expense-field expense-report-inline">
@@ -1913,7 +1954,18 @@ text = `${fullDate(start)} to ${fullDate(end)}`;
         const offset=Number(value)-currentDate.getFullYear();
         caption=offset===0?'This Year':offset===-1?'Last Year':offset===1?'Next Year':'';
       }
-      if(periodDisplay)periodDisplay.textContent=text;
+if (periodDisplay) {
+
+    periodDisplay.classList.toggle(
+        'activity-week-range',
+        p === 'Week'
+    );
+
+    periodDisplay.textContent =
+        p === 'Week'
+        ? text.replace(' to ', '\nto ')
+        : text;
+}
       if(periodContextLabel){
         periodContextLabel.textContent=caption;
         periodContextLabel.hidden=!caption;
