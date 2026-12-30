@@ -1,3 +1,214 @@
+/* oneFaMiLe Health - Reminder UI. Integrated into health.js.
+   Preserves the existing backend reminder date/time format. */
+(function(){
+    'use strict';
+
+    const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const FULL_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MONTH_DAYS=[31,29,31,30,31,30,31,31,30,31,30,31];
+    const REPEATS=['Once','Daily','Weekly','Monthly','Yearly'];
+    const pad=n=>String(n).padStart(2,'0');
+    const istNow=()=>new Date(Date.now()+330*60000).toISOString();
+    const datePart=s=>String(s||'').slice(0,10);
+    const timePart=s=>String(s||'').slice(0,5);
+    const parseDate=str=>{
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(str))return null;
+        const d=new Date(str+'T00:00:00Z');
+        return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===str?d:null;
+    };
+    const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    function options(items,blank){
+        return (blank?'<option value="">'+blank+'</option>':'')+
+            items.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+    }
+    function markup(){
+        return '<div class="ofa-health-reminder wide" id="healthReminderBox">'+
+        '<div class="ofa-health-field"><label for="healthReminder">Reminder</label><select id="healthReminder"><option value="false">No</option><option value="true">Yes</option></select></div>'+
+        '<div class="ofa-health-field"><label for="healthRepeat">Repeat</label><select id="healthRepeat">'+options(REPEATS)+'</select></div>'+
+        '<div class="ofa-health-field health-rem-date-cell"><label id="healthRemDateLabel" for="healthRemDate">Date/Week</label>'+
+        '<input id="healthRemDate" type="date" aria-label="Reminder date">'+
+        '<select id="healthRemWeekday" aria-label="Reminder weekday" hidden>'+options(DAYS.slice(1).concat(DAYS[0]),'Select Week')+'</select>'+
+        '<button type="button" id="healthRemDayPicker" aria-haspopup="dialog" aria-expanded="false" hidden>Date</button>'+
+        '</div>'+
+        '<div class="ofa-health-field"><label for="healthRemTime">Time</label><input id="healthRemTime" type="time"></div>'+
+        '</div>';
+    }
+
+    /* Recurrences are represented by an ISO start date in the existing Health.gs.
+       Choose the first matching occurrence on or after the current IST minute. */
+    function nextAnchor(repeat,week,day,month,time,now=istNow()){
+        if(!validTime(time))throw Error('Please select Reminder Time.');
+        if(repeat==='Weekly'&&!DAYS.includes(week))throw Error('Please select Weekday.');
+        if(repeat==='Monthly'&&!(day>=1&&day<=31))throw Error('Please select Date.');
+        if(repeat==='Yearly'&&!(month>=1&&month<=12&&day>=1&&day<=MONTH_DAYS[month-1]))throw Error('Please select Month and Date.');
+        if(!['Daily','Weekly','Monthly','Yearly'].includes(repeat))throw Error('Invalid Reminder Repeat.');
+        const today=now.slice(0,10);
+        const d=parseDate(today);
+        for(let i=0;i<366*8;i++){
+            const iso=d.toISOString().slice(0,10);
+            if(Number(iso.slice(0,4))>2100)break;
+            const match=repeat==='Daily' ||
+                (repeat==='Weekly'&&DAYS[d.getUTCDay()]===week) ||
+                (repeat==='Monthly'&&d.getUTCDate()===day) ||
+                (repeat==='Yearly'&&d.getUTCDate()===day&&d.getUTCMonth()+1===month);
+            if(match&&(iso!==today||time>=now.slice(11,16)))return iso;
+            d.setUTCDate(d.getUTCDate()+1);
+        }
+        throw Error('Please select a valid Reminder Date.');
+    }
+
+    function bind(root,oldReminder={}){
+        const get=id=>root.querySelector('#'+id);
+        const enabled=get('healthReminder'),repeat=get('healthRepeat'),date=get('healthRemDate'),
+              week=get('healthRemWeekday'),picker=get('healthRemDayPicker'),time=get('healthRemTime');
+        if(!enabled||!repeat||!date||!week||!picker||!time)throw Error('Missing Health reminder fields.');
+        const oldDate=datePart(oldReminder.date),oldTime=timePart(oldReminder.time),
+              oldRepeat=REPEATS.includes(oldReminder.repeat)?oldReminder.repeat:'Once',
+              original=parseDate(oldDate);
+        let selectedDay=0,selectedMonth=0,calendarMonth=1,overlay=null;
+        enabled.value=oldReminder.enabled===true?'true':'false';
+        repeat.value=oldRepeat;
+        time.value=validTime(oldTime)?oldTime:'';
+        if(original){
+            if(oldRepeat==='Once')date.value=oldDate;
+            if(oldRepeat==='Weekly')week.value=DAYS[original.getUTCDay()];
+            if(oldRepeat==='Monthly'||oldRepeat==='Yearly'){
+                selectedDay=original.getUTCDate();
+                selectedMonth=original.getUTCMonth()+1;
+            }
+        }
+
+        function show(el,visible,active){
+            el.hidden=!visible;
+            el.disabled=!active;
+            if(el.tagName!=='BUTTON')el.required=active;
+        }
+        function closeCalendar(focus=true){
+            if(overlay){overlay.remove();overlay=null;}
+            picker.setAttribute('aria-expanded','false');
+            if(focus&&!picker.disabled&&!picker.hidden)picker.focus();
+        }
+        function pickerLabel(){
+            picker.textContent=repeat.value==='Monthly'
+                ?(selectedDay?pad(selectedDay):'Date')
+                :(selectedDay&&selectedMonth?pad(selectedDay)+'-'+MONTHS[selectedMonth-1]:'DD-MMM');
+        }
+        function sync(){
+            const yes=enabled.value==='true',kind=repeat.value;
+            repeat.disabled=!yes;time.disabled=!yes;time.required=yes;
+            show(date,!yes||kind==='Once'||kind==='Daily',yes&&kind==='Once');
+            show(week,yes&&kind==='Weekly',yes&&kind==='Weekly');
+            show(picker,yes&&(kind==='Monthly'||kind==='Yearly'),yes&&(kind==='Monthly'||kind==='Yearly'));
+            if(!yes||kind==='Daily')date.value='';
+            if(yes&&kind==='Once'){
+                const nowDate=istNow().slice(0,10);
+                date.min=oldRepeat==='Once'&&original&&oldReminder.enabled&&oldDate<nowDate?oldDate:nowDate;
+                date.max='2100-12-31';
+            }
+            pickerLabel();
+        }
+        function resetDate(){
+            date.value='';week.value='';selectedDay=0;selectedMonth=0;
+        }
+        enabled.addEventListener('change',()=>{
+            closeCalendar(false);
+            if(enabled.value==='false'){repeat.value='Once';time.value='';resetDate();}
+            sync();
+        });
+        repeat.addEventListener('change',()=>{closeCalendar(false);resetDate();sync();});
+
+        function choose(day,month){
+            selectedDay=day;
+            selectedMonth=month;
+            pickerLabel();
+            closeCalendar();
+        }
+        function draw(){
+            if(!overlay)return;
+            const monthly=repeat.value==='Monthly',now=parseDate(istNow().slice(0,10));
+            const days=monthly?31:MONTH_DAYS[calendarMonth-1];
+            const monthArea=overlay.querySelector('.health-rem-calendar-months');
+            monthArea.hidden=monthly;
+            monthArea.innerHTML=monthly?'':MONTHS.map((m,i)=>'<button type="button" data-month="'+(i+1)+'" class="'+(calendarMonth===i+1?'selected':'')+'">'+m+'</button>').join('');
+            const title=overlay.querySelector('.health-rem-calendar-month-name');
+            title.hidden=monthly;
+            title.textContent=monthly?'':FULL_MONTHS[calendarMonth-1];
+            overlay.querySelector('.health-rem-calendar-days').innerHTML=Array.from({length:days},(_,i)=>{
+                const n=i+1,selected=selectedDay===n&&(monthly||selectedMonth===calendarMonth),
+                      isToday=n===now.getUTCDate()&&(monthly||calendarMonth===now.getUTCMonth()+1);
+                return '<button type="button" data-day="'+n+'" class="'+(selected?'selected ':'')+(isToday?'today':'')+'">'+n+'</button>';
+            }).join('');
+        }
+        function openCalendar(){
+            if(picker.disabled||!['Monthly','Yearly'].includes(repeat.value))return;
+            closeCalendar(false);
+            const now=parseDate(istNow().slice(0,10));
+            calendarMonth=selectedMonth||now.getUTCMonth()+1;
+            overlay=document.createElement('div');
+            overlay.className='health-rem-calendar-overlay';
+            overlay.innerHTML='<div class="health-rem-calendar" role="dialog" aria-modal="true" aria-label="Select Reminder Date">'+
+            '<h3>'+ (repeat.value==='Monthly'?'Select Date':'Select Month &amp; Date') +'</h3>'+
+            '<div class="health-rem-calendar-months"></div>'+
+            '<div class="health-rem-calendar-month-name"></div>'+
+            '<div class="health-rem-calendar-days"></div>'+
+            '<div class="health-rem-calendar-actions"><button type="button" data-close>Close</button><button type="button" data-today>Today</button></div>'+
+            '</div>';
+            root.appendChild(overlay);
+            picker.setAttribute('aria-expanded','true');
+            draw();
+            overlay.addEventListener('click',ev=>{
+                if(ev.target===overlay){closeCalendar();return;}
+                const b=ev.target.closest('button');if(!b)return;
+                if(b.hasAttribute('data-month')){calendarMonth=Number(b.dataset.month);draw();}
+                else if(b.hasAttribute('data-day'))choose(Number(b.dataset.day),calendarMonth);
+                else if(b.hasAttribute('data-close'))closeCalendar();
+                else if(b.hasAttribute('data-today')){
+                    const day=parseDate(istNow().slice(0,10));
+                    choose(day.getUTCDate(),day.getUTCMonth()+1);
+                }
+            });
+            overlay.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeCalendar();});
+            overlay.querySelector('[data-day]')?.focus();
+        }
+        picker.addEventListener('click',openCalendar);
+        sync();
+
+        return {
+            read(){
+                if(enabled.value!=='true')return {enabled:false,repeat:'Once',date:'',time:''};
+                const kind=repeat.value,value=time.value,now=istNow(),today=now.slice(0,10);
+                if(!validTime(value))throw Error('Please select Reminder Time.');
+                const sameSchedule=oldReminder.enabled===true&&oldRepeat===kind&&oldTime===value&&original;
+                let anchor='';
+                if(kind==='Once'){
+                    anchor=date.value;
+                    if(!parseDate(anchor)||anchor>'2100-12-31')throw Error('Please select Reminder Date.');
+                    if(!(sameSchedule&&anchor===oldDate)&&(anchor<today||anchor===today&&value<now.slice(11,16)))throw Error('Reminder date and time cannot be in the past.');
+                }else{
+                    const sameChoice=sameSchedule&&(
+                        kind==='Daily' ||
+                        kind==='Weekly'&&week.value===DAYS[original.getUTCDay()] ||
+                        kind==='Monthly'&&selectedDay===original.getUTCDate() ||
+                        kind==='Yearly'&&selectedDay===original.getUTCDate()&&selectedMonth===original.getUTCMonth()+1
+                    );
+                    anchor=sameChoice?oldDate:nextAnchor(kind,week.value,selectedDay,selectedMonth,value,now);
+                }
+                return {enabled:true,repeat:kind,date:anchor,time:value};
+            }
+        };
+    }
+    function format(r){
+        if(!r||!r.enabled)return 'No';
+        const d=parseDate(datePart(r.date)),t=timePart(r.time);
+        if(!d)return [r.repeat,t].filter(Boolean).join(' ');
+        const info=r.repeat==='Daily'?'':r.repeat==='Weekly'?DAYS[d.getUTCDay()]:r.repeat==='Monthly'?pad(d.getUTCDate()):r.repeat==='Yearly'?pad(d.getUTCDate())+'-'+MONTHS[d.getUTCMonth()]:pad(d.getUTCDate())+'-'+pad(d.getUTCMonth()+1)+'-'+d.getUTCFullYear();
+        return [r.repeat,info,t].filter(Boolean).join(' ');
+    }
+    window.ONEFAMILE_HEALTH_REMINDER=Object.freeze({markup,bind,format,nextAnchor});
+})();
+
+
 /* oneFaMiLe - Health & Medical. Load AFTER common.js and app.js. */
 (function () {
   'use strict';
@@ -12,6 +223,8 @@
     return {familyId:String(f.familyId||''),sessionToken:sessionStorage.getItem('sessionToken')||''};
   };
   let access=null;
+  let healthMemberCache=null;
+  let healthMemberPending=null;
   const same=(a,b)=>a.familyId===b.familyId&&a.sessionToken===b.sessionToken;
   const accessToken=()=>{
     if(!access||access.expires<=Date.now()||!same(access.context,current())){access=null;return '';}
@@ -42,11 +255,11 @@
   function nav(root){bind(root,'healthBack',openMenu);bind(root,'healthHome',goHome);}
   function openMenu(){
     access=null;
+    loadMembers(null,current()).catch(()=>{});
     const b=$('healthBtn');if(typeof window.updateMenuIcon==='function')window.updateMenuIcon();if(b&&typeof window.setActiveButton==='function')window.setActiveButton(b);
     const items=[['healthProfile','Health Profile','Health1.png'],['healthAdd','Add Health','Add1.png'],['healthReports','Medical Reports','Reports1.png'],['healthAbout','About','About1.png']];
     const root=page('Health & Medical','<div class="ofa-health-menu">'+items.map(x=>'<button class="grid-btn" id="'+x[0]+'"><img class="btn-icon" src="images/colorbtns/'+x[2]+'" alt=""><span>'+x[1]+'</span></button>').join('')+'</div>',actions([button('healthHome','Back')]));
-bind(root,'healthProfile',()=>openProfile());
-    bind(root,'healthAdd',()=>openForm());bind(root,'healthReports',openReports);bind(root,'healthAbout',openAbout);nav(root);
+    bind(root,'healthProfile',()=>openProfile());bind(root,'healthAdd',()=>openForm());bind(root,'healthReports',openReports);bind(root,'healthAbout',openAbout);nav(root);
   }
   function options(items,placeholder='Select',selected=''){
     return (placeholder===null?'':'<option value="">'+esc(placeholder)+'</option>')+items.map(x=>{
@@ -91,17 +304,34 @@ bind(root,'healthProfile',()=>openProfile());
       pin.focus();
     });
   }
+  function cachedHealthMembers(ctx=current()){
+    return healthMemberCache&&same(healthMemberCache.context,ctx)&&healthMemberCache.expires>Date.now()?healthMemberCache.members:null;
+  }
   async function loadMembers(root,ctx=current()){
-    const res=await request('healthMembers',{},ctx);
-    if(!root.isConnected)throw Error('Page closed.');
-    if(!res.members.length)throw Error('Add family members before creating a Health record.');
-    return res.members;
+    if(root&&!root.isConnected)throw Error('Page closed.');
+    const cached=cachedHealthMembers(ctx);
+    if(cached)return cached;
+    if(!healthMemberPending||!same(healthMemberPending.context,ctx)){
+      healthMemberPending={context:ctx,promise:request('healthMembers',{},ctx)};
+    }
+    const pending=healthMemberPending;
+    try{
+      const res=await pending.promise;
+      if(!same(ctx,current()))throw Error('Family or login changed. Please reopen Health.');
+      if(!res.members.length)throw Error('Add family members before creating a Health record.');
+      healthMemberCache={context:ctx,members:res.members,expires:Date.now()+300000};
+      if(root&&!root.isConnected)throw Error('Page closed.');
+      return res.members;
+    }finally{
+      if(healthMemberPending===pending)healthMemberPending=null;
+    }
   }
   const blank=(memberId='',profile=false)=>({recordId:unique(),version:0,memberId:memberId,recordType:profile?'Health Profile':'',recordDate:today(),recordTime:'',category:'',subCategory:'',doctor:'',facility:'',description:'',followUpDate:'',privacy:'Sensitive',details:{},reminder:{enabled:false,repeat:'Once',date:'',time:''},attachments:[]});
   async function openForm(existing=null,members=null,fromReports=false,profile=false){
     const ctx=current(),r=existing||blank('',profile);
     profile=r.recordType==='Health Profile'||profile;
-    const root=page(profile?'Health Profile':r.version?'Edit Health Record':'Add Health','<p>Loading family members…</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));
+    members=members||cachedHealthMembers(ctx);
+    const root=page(profile?'Health Profile':r.version?'Edit Health Record':'Add Health',members?'':'<p>Loading family members…</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);
     try{
       members=members||await loadMembers(root,ctx);
@@ -114,17 +344,11 @@ bind(root,'healthProfile',()=>openProfile());
         field('healthDescription','Description',r.description,'textarea',false,true)+
         '<div id="healthDetails" class="wide"></div>'+
         (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,true)+
-        '<div class="ofa-health-reminder wide">'+select('healthReminder','Reminder',[{memberId:'false',name:'No'},{memberId:'true',name:'Yes'}],r.reminder.enabled?'true':'false',null,true)+select('healthRepeat','Repeat',['Once','Daily','Weekly','Monthly','Yearly'],r.reminder.repeat||'Once',null)+field('healthRemDate','Date',r.reminder.date,'date')+field('healthRemTime','Time',r.reminder.time,'time')+'</div>')+
-'<div class="wide ofa-health-field">'+
-'<label>Attachments (PDF / Photos)</label>'+
-'<div class="ofa-health-file-picker">'+
-'<button type="button" id="healthChooseFiles">Choose File</button>'+
-'<span id="healthFileCount">0 files selected</span>'+
-'</div>'+
-'<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
-'<small>Maximum 5 files • 2 MB each • 5 MB total</small>'+
-'<div id="healthAttachments"></div>'+
-'</div></div></form>';
+        window.ONEFAMILE_HEALTH_REMINDER.markup())+
+        '<div class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
+        '<div class="ofa-health-file-picker"><button type="button" id="healthChooseFiles">Choose File</button><span id="healthFileCount">0 files selected</span></div>'+
+        '<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
+        '<small>Maximum 5 files • 2 MB each • 5 MB total</small><div id="healthAttachments"></div></div></div></form>';
       root.querySelector('.ofa-health-actions').outerHTML=actions([button('healthSave','Save',true),button('healthReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]);
       nav(root);if(profile)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openProfile();};
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
@@ -153,17 +377,10 @@ bind(root,'healthProfile',()=>openProfile());
       if(cat)cat.onchange=()=>syncSub();
       type.onchange=()=>syncType();
       syncType(r.details||{},r.category,r.subCategory);
-      function syncReminder(){
-        if(profile)return;
-        const yes=val(root,'healthReminder')==='true';
-        ['healthRepeat','healthRemDate','healthRemTime'].forEach(id=>{const el=root.querySelector('#'+id);el.disabled=!yes;el.required=yes;});
-        if(!yes){root.querySelector('#healthRepeat').value='Once';root.querySelector('#healthRemDate').value='';root.querySelector('#healthRemTime').value='';}
-        else if(!val(root,'healthRemDate'))root.querySelector('#healthRemDate').value=val(root,'healthFollow')||today();
-      }
-      if(!profile){root.querySelector('#healthReminder').onchange=syncReminder;syncReminder();}
+      const reminderControl=profile?null:window.ONEFAMILE_HEALTH_REMINDER.bind(root,r.reminder||{});
       function renderFiles(){
-        root.querySelector('#healthFileCount').textContent =
-    (kept.length + pending.length) + ' files selected';
+        const count=kept.length+pending.length;
+        root.querySelector('#healthFileCount').textContent=count+(count===1?' file selected':' files selected');
         const list=root.querySelector('#healthAttachments');list.innerHTML='';
         kept.forEach(item=>{
           const row=document.createElement('div');row.className='ofa-health-file';
@@ -177,11 +394,7 @@ bind(root,'healthProfile',()=>openProfile());
           row.append(span,remove);list.appendChild(row);
         });
       }
-      root.querySelector('#healthChooseFiles').onclick=()=>{
-
-    root.querySelector('#healthFiles').click();
-
-};
+      root.querySelector('#healthChooseFiles').onclick=()=>root.querySelector('#healthFiles').click();
       root.querySelector('#healthFiles').onchange=e=>{
         const files=Array.from(e.target.files||[]);e.target.value='';
         const allowed=['application/pdf','image/jpeg','image/png','image/webp'];
@@ -191,20 +404,7 @@ bind(root,'healthProfile',()=>openProfile());
         pending=all;renderFiles();status(root,'');
       };
       renderFiles();
-bind(root,'healthReset',()=>{
-
-    if(!busy){
-
-        openForm(
-            existing,
-            members,
-            fromReports,
-            profile
-        );
-
-    }
-
-});
+      bind(root,'healthReset',()=>{if(!busy)openForm(existing,members,fromReports,profile);});
       bind(root,'healthSave',()=>form.requestSubmit());
       form.onsubmit=async e=>{
         e.preventDefault();if(busy||!form.reportValidity())return;
@@ -216,7 +416,10 @@ bind(root,'healthReset',()=>{
           });
           if(!extra[s.rows.key].length){status(root,'Add at least one '+s.rows.label+'.','error');return;}
         }
-        const payload={recordId:r.recordId,version:r.version||0,memberId:val(root,'healthMember'),recordType:t,recordDate:val(root,'healthDate'),recordTime:val(root,'healthTime'),category:val(root,'healthCategory'),subCategory:val(root,'healthSub'),doctor:val(root,'healthDoctor'),facility:val(root,'healthFacility'),description:val(root,'healthDescription'),followUpDate:val(root,'healthFollow'),privacy:profile?'Sensitive':val(root,'healthPrivacy'),details:extra,reminder:{enabled:!profile&&val(root,'healthReminder')==='true',repeat:val(root,'healthRepeat'),date:val(root,'healthRemDate'),time:val(root,'healthRemTime')},retainAttachments:kept.map(x=>x.id)};
+        let savedReminder={enabled:false,repeat:'Once',date:'',time:''};
+        try{if(reminderControl)savedReminder=reminderControl.read();}
+        catch(err){status(root,err.message,'error');return;}
+        const payload={recordId:r.recordId,version:r.version||0,memberId:val(root,'healthMember'),recordType:t,recordDate:val(root,'healthDate'),recordTime:val(root,'healthTime'),category:val(root,'healthCategory'),subCategory:val(root,'healthSub'),doctor:val(root,'healthDoctor'),facility:val(root,'healthFacility'),description:val(root,'healthDescription'),followUpDate:val(root,'healthFollow'),privacy:profile?'Sensitive':val(root,'healthPrivacy'),details:extra,reminder:savedReminder,retainAttachments:kept.map(x=>x.id)};
         busy=true;const controls=Array.from(root.querySelectorAll('button,input,select,textarea'));const disabled=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);
         status(root,'Saving health record…');
         try{
@@ -245,6 +448,7 @@ bind(root,'healthReset',()=>{
     }catch(err){if(root.isConnected)status(root,err.message,'error');}
   }
   async function openProfile(message=''){
+    if(typeof message!=='string')message='';
     const ctx=current(),root=page('Health Profile','<div class="ofa-health-grid">'+select('healthProfileMember','Family Member',[],'','Loading members',true)+'</div>'+button('healthOpenProfile','Open Profile',true),actions([button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);if(message)status(root,message,'success');
     try{
@@ -329,7 +533,7 @@ bind(root,'healthReset',()=>{
     if(type==='Abstract'){
       const groups=new Map();records.forEach(r=>{const key=JSON.stringify([r.memberId,r.recordType]);const item=groups.get(key)||[names.get(r.memberId)||r.memberId,r.recordType,0];item[2]++;groups.set(key,item);});
       data=Array.from(groups.values()).map((r,i)=>[i+1,...r]);
-    }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,detailText(r),r.followUpDate,r.reminder.enabled?[r.reminder.repeat,r.reminder.date,r.reminder.time].join(' '):'No',r.privacy,r.attachments.map(a=>a.name).join('; ')]);
+    }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,detailText(r),r.followUpDate,window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')]);
     const pureTable='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
     const table='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit / Files</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button>'+records[i].attachments.map((a,j)=>'<button class="ofa-health-link" data-attachment="'+i+':'+j+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>':'')+'</tr>').join('')+'</tbody></table>';
     const root=page(type+' Medical Reports','<div class="ofa-health-count">'+records.length+' record(s)</div><div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([button('healthExcel','Excel CSV'),button('healthWord','Word'),button('healthPDF','Print / PDF'),button('healthReportBack','Back'),button('healthHome','Home')]));
