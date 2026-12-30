@@ -569,9 +569,12 @@
         (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,true)+
         window.ONEFAMILE_HEALTH_REMINDER.markup())+
         '<div class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
-        '<div class="ofa-health-file-picker"><button type="button" id="healthChooseFiles">Choose File</button><span id="healthFileCount">0 files selected</span></div>'+
-        '<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
-        '<small>Maximum 5 files • 2 MB each • 5 MB total</small><div id="healthAttachments"></div></div></div></form>';
+        '<div class="ofa-health-file-picker'+(profile?' ofa-health-profile-picker':'')+'"><button type="button" id="healthChooseFiles">Choose File</button>'+
+(profile?'<div id="healthAttachments" class="ofa-health-profile-slots"></div>':'<span id="healthFileCount">0 files selected</span>')+'</div>'+
+(profile?'<span id="healthFileCount">0 files selected</span>':'')+
+'<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
+'<small>Maximum 5 files • 2 MB each • 5 MB total</small>'+
+(profile?'':'<div id="healthAttachments"></div>')+'</div></div></form>';
       root.querySelector('.ofa-health-actions').outerHTML=actions([button('healthSave','Save',true),button('healthReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]);
       nav(root);if(profile)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openProfile();};
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
@@ -606,6 +609,90 @@
         const count=kept.length+pending.length;
         root.querySelector('#healthFileCount').textContent=count+(count===1?' file selected':' files selected');
         const list=root.querySelector('#healthAttachments');list.innerHTML='';
+         if(profile){
+
+    const files=[
+        ...kept.map(item=>({item,saved:true})),
+        ...pending.map((item,index)=>({
+            item,index,saved:false
+        }))
+    ];
+
+    for(let i=0;i<5;i++){
+
+        const slot=document.createElement('div');
+        const entry=files[i];
+
+        slot.className='ofa-health-profile-slot'+
+            (entry?' filled':'');
+
+        if(entry){
+
+            const item=entry.item;
+
+            const label=document.createElement(
+                entry.saved?'button':'span'
+            );
+
+            label.className='ofa-health-profile-slot-label';
+
+            label.textContent=
+                (item.mime||item.type)==='application/pdf'
+                ?'PDF':'Photo';
+
+            label.title=item.name;
+
+            if(entry.saved){
+
+                label.type='button';
+
+                label.setAttribute(
+                    'aria-label','Open '+item.name
+                );
+
+                label.onclick=()=>
+                    downloadAttachment(root,r,item,ctx);
+
+            }
+
+            const remove=document.createElement('button');
+
+            remove.type='button';
+            remove.className='ofa-health-profile-slot-remove';
+            remove.textContent='×';
+            remove.title='Remove '+item.name;
+
+            remove.setAttribute(
+                'aria-label','Remove '+item.name
+            );
+
+            remove.onclick=()=>{
+
+                if(entry.saved){
+
+                    kept=kept.filter(a=>a.id!==item.id);
+
+                }else{
+
+                    pending.splice(entry.index,1);
+
+                }
+
+                renderFiles();
+
+            };
+
+            slot.append(label,remove);
+
+        }
+
+        list.appendChild(slot);
+
+    }
+
+    return;
+
+}
         kept.forEach(item=>{
           const row=document.createElement('div');row.className='ofa-health-file';
           const name=document.createElement('button');name.type='button';name.className='ofa-health-link';name.textContent=item.name;name.onclick=()=>downloadAttachment(root,r,item,ctx);
