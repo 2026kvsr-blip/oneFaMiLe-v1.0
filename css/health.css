@@ -332,3 +332,8 @@
     padding: 4px !important;
     margin: 0 !important;
 }
+.ofa-health #healthDownloadBtn {
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
