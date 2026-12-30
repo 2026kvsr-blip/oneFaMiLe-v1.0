@@ -338,3 +338,74 @@
     min-width: 0 !important;
     white-space: nowrap !important;
 }
+/* HEALTH PROFILE - FIVE ATTACHMENT BOXES */
+
+.ofa-health .ofa-health-profile-picker {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+}
+
+.ofa-health .ofa-health-profile-picker #healthChooseFiles {
+    flex: 0 0 auto !important;
+    padding: 0 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+}
+
+.ofa-health .ofa-health-profile-slots {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+    gap: 3px !important;
+}
+
+.ofa-health .ofa-health-profile-slot {
+    position: relative !important;
+    height: 48px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    border: 1px solid #b8c9d9 !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+}
+
+.ofa-health .ofa-health-profile-slot.filled {
+    background: #e3f4e8 !important;
+    border-color: #8bc69d !important;
+}
+
+.ofa-health .ofa-health-profile-slot-label {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 24px !important;
+    font-size: 11px !important;
+    padding: 3px 0 !important;
+    text-align: center !important;
+    border: none !important;
+    background: transparent !important;
+    color: #2477c8 !important;
+    margin: 0 !important;
+}
+
+.ofa-health .ofa-health-profile-slot-remove {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    min-height: 22px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: red !important;
+    font-size: 19px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+}
