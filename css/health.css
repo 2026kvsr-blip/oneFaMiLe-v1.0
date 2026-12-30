@@ -49,47 +49,166 @@
 .ofa-health-modal{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .ofa-health-dialog{background:#fff;padding:16px;border:1px solid #b8cce2;border-radius:14px;width:min(320px,100%);box-sizing:border-box}
 .ofa-health-dialog label{display:block;margin:6px 0;font-size:14px}
-@media(max-width:600px){.ofa-health{padding:4px 7px 18px}.ofa-health-panel{padding:8px}.ofa-health-grid{gap:5px 7px}.ofa-health h2{font-size:20px}.ofa-health-field label{font-size:12px}.ofa-health-btn{padding:4px 6px;font-size:12px;min-height:34px}.ofa-health-reminder .ofa-health-field{padding:2px!important}.ofa-health-reminder input:not([type=file]),
-                        .ofa-health-reminder select{font-size:11px;padding:1px 0}.ofa-health-reminder label{font-size:10px}.ofa-health-reminder{grid-template-columns:minmax(0,20fr) minmax(0,30fr) minmax(0,30fr) minmax(0,20fr)}}
+@media(max-width:600px){.ofa-health{padding:4px 7px 18px}.ofa-health-panel{padding:8px}.ofa-health-grid{gap:5px 7px}.ofa-health h2{font-size:20px}.ofa-health-field label{font-size:12px}.ofa-health-btn{padding:4px 6px;font-size:12px;min-height:34px}.ofa-health-reminder .ofa-health-field{padding:2px!important}.ofa-health-reminder input:not([type=file]),.ofa-health-reminder select{font-size:11px;padding:1px 0}.ofa-health-reminder label{font-size:10px}.ofa-health-reminder{grid-template-columns:minmax(0,20fr) minmax(0,30fr) minmax(0,30fr) minmax(0,20fr)}}
+
 /* HEALTH ATTACHMENTS BUTTON */
-
-.ofa-health #healthFiles[hidden] {
-
-    display: none !important;
-
+.ofa-health #healthFiles[hidden]{display:none!important;}
+.ofa-health-file-picker{display:flex;align-items:center;gap:10px;}
+.ofa-health #healthChooseFiles{
+    height:34px;min-height:34px;padding:0 12px;
+    border:1px solid #9bb9d4;border-radius:8px;
+    background:#eaf4ff;color:#2477c8;
+    font-size:13px;font-weight:600;cursor:pointer;
 }
+.ofa-health #healthFileCount{font-size:12px;color:#526b80;}
 
-.ofa-health-file-picker {
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
+/* oneFaMiLe Health Reminder — 4 compartments, same model as Activities */
+.ofa-health .ofa-health-reminder {
+    display:grid!important;
+    grid-template-columns:minmax(0,20fr) minmax(0,30fr) minmax(0,30fr) minmax(0,20fr)!important;
+    align-items:stretch;
+    gap:0!important;
+    border:1px solid #9bb9d4;
+    border-radius:8px;
+    overflow:hidden;
+    box-sizing:border-box;
 }
-
-.ofa-health #healthChooseFiles {
-
-    height: 34px;
-    min-height: 34px;
-
-    padding: 0 12px;
-
-    border: 1px solid #9bb9d4;
-    border-radius: 8px;
-
-    background: #eaf4ff;
-    color: #2477c8;
-
-    font-size: 13px;
-    font-weight: 600;
-
-    cursor: pointer;
-
+.ofa-health .ofa-health-reminder .ofa-health-field{
+    min-width:0;
+    padding:3px!important;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
-
-.ofa-health #healthFileCount {
-
-    font-size: 12px;
-    color: #526b80;
-
+.ofa-health .ofa-health-reminder .ofa-health-field+.ofa-health-field{
+    border-left:1px solid #9bb9d4;
+}
+.ofa-health .ofa-health-reminder label{
+    font-size:12px;
+    text-align:center;
+    white-space:nowrap;
+}
+.ofa-health .ofa-health-reminder input:not([type=file]),
+.ofa-health .ofa-health-reminder select,
+.ofa-health #healthRemDayPicker{
+    width:100%!important;
+    min-width:0!important;
+    height:34px!important;
+    min-height:34px!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:0 2px!important;
+    border:1px solid #9bb9d4;
+    border-radius:6px;
+    background:#fff;
+    color:#20364b;
+    font-size:12px;
+    font-family:inherit;
+    text-align:center!important;
+    text-align-last:center!important;
+    vertical-align:middle;
+}
+.ofa-health #healthRemDayPicker{
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:400;
+}
+.ofa-health .ofa-health-reminder [hidden]{
+    display:none!important;
+}
+.ofa-health .ofa-health-reminder :disabled{
+    background:#eaf4ff!important;
+    color:#526b80!important;
+    opacity:1;
+}
+.ofa-health .ofa-health-reminder input[type=date]::-webkit-date-and-time-value,
+.ofa-health .ofa-health-reminder input[type=time]::-webkit-date-and-time-value{
+    text-align:center!important;
+}
+.health-rem-calendar-overlay{
+    position:fixed;
+    inset:0;
+    z-index:2147483646;
+    background:rgba(0,0,0,.38);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+    box-sizing:border-box;
+}
+.health-rem-calendar{
+    width:min(320px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:#fff;
+    border:1px solid #b8cce2;
+    border-radius:14px;
+    padding:13px;
+    box-sizing:border-box;
+    color:#20364b;
+}
+.health-rem-calendar h3{
+    text-align:center;
+    color:#2477c8;
+    margin:0 0 9px;
+    font-size:16px;
+}
+.health-rem-calendar-months{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:5px;
+}
+.health-rem-calendar-month-name{
+    text-align:center;
+    font-size:14px;
+    font-weight:600;
+    margin:10px 0 5px;
+}
+.health-rem-calendar-days{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:4px;
+}
+.health-rem-calendar [hidden]{display:none!important;}
+.health-rem-calendar button{
+    min-width:0;
+    height:34px;
+    margin:0;
+    padding:0;
+    border:1px solid #dce6f0;
+    border-radius:6px;
+    background:#fff;
+    color:#20364b;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:400;
+    cursor:pointer;
+    box-shadow:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.health-rem-calendar button.today{border-color:#2477c8;}
+.health-rem-calendar button.selected{background:#2477c8;color:#fff;border-color:#2477c8;}
+.health-rem-calendar-actions{
+    margin-top:10px;
+    display:flex;
+    justify-content:space-between;
+    border-top:1px solid #dce6f0;
+    padding-top:6px;
+}
+.health-rem-calendar-actions button{
+    border:none;
+    color:#2477c8;
+    padding:0 12px;
+    font-weight:600;
+}
+@media(max-width:600px){
+    .ofa-health .ofa-health-reminder .ofa-health-field{padding:2px!important;}
+    .ofa-health .ofa-health-reminder label{font-size:10px;}
+    .ofa-health .ofa-health-reminder input:not([type=file]),
+    .ofa-health .ofa-health-reminder select,
+    .ofa-health #healthRemDayPicker{font-size:11px!important;padding:0 1px!important;}
 }
