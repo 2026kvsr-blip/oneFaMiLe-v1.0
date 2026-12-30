@@ -685,6 +685,7 @@
   async function openReports(){
     access=null;
     const ctx=current(),root=page('Medical Reports','<form id="healthReportForm"><div class="ofa-health-grid">'+
+   healthMemberSelect('healthReportMember',cachedHealthMembers(ctx)||[],'','Select Member',true)+select('healthReportRecordType','Record Type',TYPES,'','Any')+
       select('healthReportPrivacy','Category Type',[{memberId:'Normal',name:'Normal Reports'},{memberId:'Sensitive',name:'Sensitive Reports'},{memberId:'All',name:'All Reports'}],'Normal',null,true)+
       select('healthReportType','Report Type',['Abstract','Detailed'],'Abstract',null,true)+
       select('healthReportPeriod','Report Period',['Date','Week','Month','Year','All','Between'],'Date',null,true)+
@@ -692,7 +693,6 @@
       '<div class="ofa-health-field"><label>Date Range</label><div class="ofa-health-date-range" id="healthReportRange"></div></div>'+
       field('healthReportFrom','From Date','','date')+field('healthReportTo','To Date','','date')+
       select('healthReportCategory','Category',[],'','Any')+select('healthReportSub','Sub Category',[],'','Any')+
-      healthMemberSelect('healthReportMember',cachedHealthMembers(ctx)||[],'','Any')+select('healthReportRecordType','Record Type',TYPES,'','Any')+
       field('healthReportDoctor','Doctor Name')+field('healthReportFacility','Hospital / Clinic / Lab')+'</div></form>',actions([button('healthRunReport','Show Report',true),button('healthReportReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);bind(root,'healthReportReset',openReports);
     const get=id=>root.querySelector('#'+id),form=get('healthReportForm');
@@ -709,11 +709,17 @@
     syncCategory();syncPeriod();
     bind(root,'healthRunReport',()=>form.requestSubmit());
     try{
-      const members=await loadMembers(root,ctx);get('healthReportMember').innerHTML=healthMemberOptions(members,'Any');
-      installHealthMemberSearch(root,'healthReportMember');
+      const members=await loadMembers(root,ctx);
+get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member');
+       installHealthMemberSearch(root,'healthReportMember');
       form.onsubmit=async e=>{
         e.preventDefault();if(root.querySelector('.ofa-health-member-search-overlay'))return;const run=get('healthRunReport');run.disabled=true;
         try{
+           if(!val(root,'healthReportMember')){
+    status(root,'Please select a Member.','error');
+    get('healthReportMemberSearchButton')?.focus();
+    return;
+}
           const privacy=val(root,'healthReportPrivacy'),reportType=val(root,'healthReportType');
           const dates=periodDates(val(root,'healthReportPeriod'),val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
           const filters=Object.assign({privacy,memberId:val(root,'healthReportMember'),recordType:val(root,'healthReportRecordType'),category:val(root,'healthReportCategory'),subCategory:val(root,'healthReportSub'),doctor:val(root,'healthReportDoctor'),facility:val(root,'healthReportFacility'),description:val(root,'healthReportDescription')},dates);
