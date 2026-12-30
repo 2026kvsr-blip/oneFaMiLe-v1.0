@@ -251,6 +251,29 @@
   }
   function actions(items){return '<div class="ofa-health-actions">'+items.join('')+'</div>';}
   function status(root,msg,type=''){const s=root.querySelector('#ofaHealthStatus');if(s){s.textContent=msg;s.className='ofa-health-status '+type;}}
+  function healthMemberRequired(root,id){
+    const memberId=val(root,id);
+    if(memberId&&memberId!==ADD_OTHER_MEMBER)return true;
+    if(!root.isConnected)return false;
+    const previous=root.querySelector('.ofa-health-member-notice');
+    if(previous)previous.remove();
+    status(root,'');
+    const popup=document.createElement('div');
+    popup.className='ofa-health-modal ofa-health-member-notice';
+    const message=document.createElement('div');
+    message.className='ofa-health-dialog ofa-health-member-notice-message';
+    message.setAttribute('role','alert');
+    message.textContent='Please select a Member.';
+    popup.appendChild(message);
+    root.appendChild(popup);
+    setTimeout(()=>{
+      if(!popup.isConnected)return;
+      popup.remove();
+      const trigger=root.querySelector('#'+id+'SearchButton');
+      if(trigger&&!trigger.disabled&&!root.querySelector('.ofa-health-modal'))trigger.focus({preventScroll:true});
+    },2000);
+    return false;
+  }
   function bind(root,id,fn){const e=root.querySelector('#'+id);if(e)e.onclick=fn;}
   function nav(root){bind(root,'healthBack',openMenu);bind(root,'healthHome',goHome);}
   function openMenu(){
@@ -606,10 +629,13 @@
       };
       renderFiles();
       bind(root,'healthReset',()=>{if(!busy)openForm(existing,members,fromReports,profile);});
-      bind(root,'healthSave',()=>form.requestSubmit());
+      bind(root,'healthSave',()=>{
+        if(busy||root.querySelector('#healthOtherMemberForm,.ofa-health-member-search-overlay'))return;
+        if(healthMemberRequired(root,'healthMember'))form.requestSubmit();
+      });
       form.onsubmit=async e=>{
-        e.preventDefault();if(busy||root.querySelector('#healthOtherMemberForm,.ofa-health-member-search-overlay')||!form.reportValidity())return;
-        if(!val(root,'healthMember')||val(root,'healthMember')===ADD_OTHER_MEMBER){status(root,'Select Member.','error');root.querySelector('#healthMemberSearchButton')?.focus();return;}
+        e.preventDefault();if(busy||root.querySelector('#healthOtherMemberForm,.ofa-health-member-search-overlay'))return;
+        if(!healthMemberRequired(root,'healthMember')||!form.reportValidity())return;
         const t=type.value,s=SCHEMA[t];if(!s){status(root,'Select Record Type.','error');return;}
         const extra={};s.fields.forEach(d=>extra[d.key]=val(root,'healthDetail_'+d.key));
         if(s.rows){
@@ -660,7 +686,8 @@
       installHealthMemberSearch(root,'healthProfileMember');
       bind(root,'healthOpenProfile',async()=>{
         if(root.querySelector('.ofa-health-member-search-overlay,#healthOtherMemberForm'))return;
-        const memberId=val(root,'healthProfileMember');if(!memberId||memberId===ADD_OTHER_MEMBER){status(root,'Select Member.','error');return;}
+        if(!healthMemberRequired(root,'healthProfileMember'))return;
+        const memberId=val(root,'healthProfileMember');
         try{
           await ensureAccess(root);const res=await request('healthList',{filters:JSON.stringify({profile:true,privacy:'Sensitive',memberId})},ctx);
           if(!root.isConnected)return;
@@ -685,7 +712,7 @@
   async function openReports(){
     access=null;
     const ctx=current(),root=page('Medical Reports','<form id="healthReportForm"><div class="ofa-health-grid">'+
-   healthMemberSelect('healthReportMember',cachedHealthMembers(ctx)||[],'','Select Member',true)+select('healthReportRecordType','Record Type',TYPES,'','Any')+
+      healthMemberSelect('healthReportMember',cachedHealthMembers(ctx)||[],'','Select Member',true)+select('healthReportRecordType','Record Type',TYPES,'','Any')+
       select('healthReportPrivacy','Category Type',[{memberId:'Normal',name:'Normal Reports'},{memberId:'Sensitive',name:'Sensitive Reports'},{memberId:'All',name:'All Reports'}],'Normal',null,true)+
       select('healthReportType','Report Type',['Abstract','Detailed'],'Abstract',null,true)+
       select('healthReportPeriod','Report Period',['Date','Week','Month','Year','All','Between'],'Date',null,true)+
@@ -707,19 +734,17 @@
     get('healthReportRecordType').onchange=syncCategory;get('healthReportCategory').onchange=syncSub;
     get('healthReportPrivacy').onchange=()=>{access=null;};
     syncCategory();syncPeriod();
-    bind(root,'healthRunReport',()=>form.requestSubmit());
+    bind(root,'healthRunReport',()=>{
+      if(root.querySelector('.ofa-health-member-search-overlay'))return;
+      if(healthMemberRequired(root,'healthReportMember'))form.requestSubmit();
+    });
     try{
-      const members=await loadMembers(root,ctx);
-get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member');
-       installHealthMemberSearch(root,'healthReportMember');
+      const members=await loadMembers(root,ctx);get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member');
+      installHealthMemberSearch(root,'healthReportMember');
       form.onsubmit=async e=>{
-        e.preventDefault();if(root.querySelector('.ofa-health-member-search-overlay'))return;const run=get('healthRunReport');run.disabled=true;
+        e.preventDefault();if(root.querySelector('.ofa-health-member-search-overlay')||!healthMemberRequired(root,'healthReportMember'))return;
+        const run=get('healthRunReport');run.disabled=true;
         try{
-           if(!val(root,'healthReportMember')){
-    status(root,'Please select a Member.','error');
-    get('healthReportMemberSearchButton')?.focus();
-    return;
-}
           const privacy=val(root,'healthReportPrivacy'),reportType=val(root,'healthReportType');
           const dates=periodDates(val(root,'healthReportPeriod'),val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
           const filters=Object.assign({privacy,memberId:val(root,'healthReportMember'),recordType:val(root,'healthReportRecordType'),category:val(root,'healthReportCategory'),subCategory:val(root,'healthReportSub'),doctor:val(root,'healthReportDoctor'),facility:val(root,'healthReportFacility'),description:val(root,'healthReportDescription')},dates);
@@ -738,6 +763,36 @@ get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member')
     if(s.rows)(o[s.rows.key]||[]).forEach((row,i)=>lines.push(s.rows.label+' '+(i+1)+': '+s.rows.fields.filter(d=>row[d.key]).map(d=>d.label+': '+row[d.key]).join('; ')));
     return lines.join('\n');
   }
+  function healthDownloadMarkup(){
+    return '<div class="ofa-health-download-wrap">'+
+      '<button type="button" id="healthDownloadBtn" class="ofa-health-btn" aria-expanded="false" aria-controls="healthDownloadMenu">Download ▾</button>'+
+      '<div id="healthDownloadMenu" class="ofa-health-download-menu" hidden>'+
+        button('healthPDF','PDF')+button('healthWord','Word')+button('healthExcel','Excel')+
+      '</div></div>';
+  }
+  function bindHealthDownload(root){
+    const trigger=root.querySelector('#healthDownloadBtn'),menu=root.querySelector('#healthDownloadMenu');
+    const wrap=trigger.parentElement;
+    function close(restoreFocus=false){
+      menu.hidden=true;
+      trigger.setAttribute('aria-expanded','false');
+      document.removeEventListener('click',outside);
+      document.removeEventListener('keydown',escape);
+      if(restoreFocus&&trigger.isConnected&&!trigger.disabled)trigger.focus();
+    }
+    function outside(e){if(!root.isConnected||!wrap.contains(e.target))close();}
+    function escape(e){if(e.key==='Escape'){e.preventDefault();close(true);}}
+    trigger.onclick=()=>{
+      if(trigger.disabled)return;
+      if(!menu.hidden){close();return;}
+      menu.hidden=false;
+      trigger.setAttribute('aria-expanded','true');
+      document.addEventListener('click',outside);
+      document.addEventListener('keydown',escape);
+    };
+    menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>close(true),{capture:true}));
+    return close;
+  }
   function renderReport(records,members,type,ctx,privacy){
     const names=new Map(members.map(m=>[m.memberId,m.name+(m.source==='Other'?' (Other)':'')]));
     const headers=type==='Abstract'?['S.No','Member','Record Type','Total']:['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Details','Follow-up Date','Reminder','Privacy','Attachments'];
@@ -748,8 +803,10 @@ get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member')
     }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,detailText(r),r.followUpDate,window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')]);
     const pureTable='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
     const table='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit / Files</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button>'+records[i].attachments.map((a,j)=>'<button class="ofa-health-link" data-attachment="'+i+':'+j+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>':'')+'</tr>').join('')+'</tbody></table>';
-    const root=page(type+' Medical Reports','<div class="ofa-health-count">'+records.length+' record(s)</div><div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([button('healthExcel','Excel CSV'),button('healthWord','Word'),button('healthPDF','Print / PDF'),button('healthReportBack','Back'),button('healthHome','Home')]));
-    bind(root,'healthReportBack',openReports);bind(root,'healthHome',goHome);
+    const root=page(type+' Medical Reports','<div class="ofa-health-count">'+records.length+' record(s)</div><div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([healthDownloadMarkup(),button('healthReportBack','Back'),button('healthHome','Home')]));
+    const closeDownload=bindHealthDownload(root);
+    bind(root,'healthReportBack',()=>{closeDownload();openReports();});
+    bind(root,'healthHome',()=>{closeDownload();goHome();});
     async function confirmExport(fn){try{if(privacy!=='Normal')await ensureAccess(root);if(!same(ctx,current())||!root.isConnected)return;fn();}catch(err){status(root,err.message,'error');}}
     const csvCell=v=>{let s=String(v==null?'':v);if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
     bind(root,'healthExcel',()=>confirmExport(()=>saveBlob(new Blob(['\ufeff'+[headers,...data].map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'oneFaMiLe_Medical_Report.csv')));
@@ -766,7 +823,7 @@ get('healthReportMember').innerHTML=healthMemberOptions(members,'Select Member')
     root.querySelectorAll('[data-attachment]').forEach(el=>el.onclick=()=>{const [i,j]=el.dataset.attachment.split(':').map(Number);downloadAttachment(root,records[i],records[i].attachments[j],ctx);});
     // Do not leave sensitive results displayed after the temporary authorization expires.
     if(privacy!=='Normal'){
-      const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);return;}if(!accessToken()||!same(ctx,current())){clearInterval(timer);root.querySelector('.ofa-health-panel').textContent='Sensitive access expired. Reopen Medical Reports.';root.querySelectorAll('.ofa-health-actions button').forEach(b=>{if(!['healthReportBack','healthHome'].includes(b.id))b.disabled=true;});}},1000);
+      const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);return;}if(!accessToken()||!same(ctx,current())){clearInterval(timer);closeDownload();root.querySelector('.ofa-health-panel').textContent='Sensitive access expired. Reopen Medical Reports.';root.querySelectorAll('.ofa-health-actions button').forEach(b=>{if(!['healthReportBack','healthHome'].includes(b.id))b.disabled=true;});}},1000);
     }
   }
   function openAbout(){
