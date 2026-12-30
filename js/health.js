@@ -666,21 +666,62 @@
                 'aria-label','Remove '+item.name
             );
 
-            remove.onclick=()=>{
+           remove.onclick=()=>{
 
-                if(entry.saved){
+    if(root.querySelector('.ofa-health-confirm-remove'))return;
 
-                    kept=kept.filter(a=>a.id!==item.id);
+    const popup=document.createElement('div');
 
-                }else{
+    popup.className=
+        'ofa-health-modal ofa-health-confirm-remove';
 
-                    pending.splice(entry.index,1);
+    popup.innerHTML=
+        '<div class="ofa-health-dialog" role="dialog" aria-modal="true">'+
+        '<h3 style="text-align:center">Remove File?</h3>'+
+        '<div style="text-align:center">Are you sure you want to remove this file?</div>'+
+        '<div class="ofa-health-actions">'+
+        button('healthConfirmRemove','Yes',true)+
+        button('healthCancelRemove','No')+
+        '</div></div>';
 
-                }
+    root.appendChild(popup);
 
-                renderFiles();
+    const cancel=()=>{
+        popup.remove();
+        remove.focus();
+    };
 
-            };
+    popup.querySelector('#healthCancelRemove').onclick=cancel;
+
+    popup.querySelector('#healthConfirmRemove').onclick=()=>{
+
+        popup.remove();
+
+        if(entry.saved){
+
+            kept=kept.filter(a=>a.id!==item.id);
+
+        }else{
+
+            const index=pending.indexOf(item);
+
+            if(index!==-1)pending.splice(index,1);
+
+        }
+
+        renderFiles();
+
+    };
+
+    popup.addEventListener('keydown',e=>{
+
+        if(e.key==='Escape')cancel();
+
+    });
+
+    popup.querySelector('#healthCancelRemove').focus();
+
+};
 
             slot.append(label,remove);
 
