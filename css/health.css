@@ -265,3 +265,65 @@
 .ofa-health-member-search-footer{border-top:1px solid #c4d4ff;margin-top:4px;padding-top:4px;flex-shrink:0;}
 .ofa-health-member-search-footer[hidden]{display:none!important;}
 .ofa-health .ofa-health-member-search-option.add{color:#2477c8;font-weight:600;border-bottom:none;}
+
+
+/* HEALTH - temporary member validation message */
+.ofa-health .ofa-health-member-notice-message{
+    width:min(300px,100%);
+    padding:18px 14px;
+    margin:0;
+    text-align:center;
+    color:#b42318;
+    font-size:16px;
+    font-weight:600;
+    line-height:1.4;
+    box-shadow:0 6px 22px rgba(0,0,0,.16);
+}
+
+/* HEALTH REPORTS - compact Download menu (opens above the button) */
+.ofa-health .ofa-health-download-wrap{
+    position:relative;
+    flex:1 1 0;
+    min-width:0;
+    display:flex;
+}
+.ofa-health #healthDownloadBtn{
+    width:100%;
+    min-width:0;
+    white-space:nowrap;
+}
+.ofa-health .ofa-health-download-menu{
+    display:flex;
+    position:absolute;
+    bottom:calc(100% + 6px);
+    left:0;
+    width:100%;
+    min-width:100px;
+    flex-direction:column;
+    padding:4px;
+    box-sizing:border-box;
+    border:1px solid #2477c8;
+    border-radius:8px;
+    background:#fff;
+    box-shadow:0 3px 12px rgba(0,0,0,.15);
+    z-index:999999;
+}
+.ofa-health .ofa-health-download-menu[hidden]{display:none!important;}
+.ofa-health .ofa-health-download-menu button{
+    display:block;
+    width:100%;
+    min-width:0;
+    min-height:34px;
+    padding:6px;
+    margin:0;
+    border:0;
+    border-radius:4px;
+    background:#fff;
+    color:#2d5274;
+    font-size:14px;
+    font-weight:500;
+    text-align:center;
+    box-shadow:none;
+}
+.ofa-health .ofa-health-download-menu button:hover,
+.ofa-health .ofa-health-download-menu button:focus-visible{background:#eaf4ff;}
