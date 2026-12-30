@@ -227,3 +227,41 @@
 }
 .ofa-health optgroup{font-weight:600;color:#2d5274;}
 .ofa-health optgroup option{font-weight:400;color:#20364b;}
+/* Searchable Health Member picker */
+.ofa-health .ofa-health-member-native{display:none!important;}
+.ofa-health .ofa-health-member-search-button{
+    display:flex!important;align-items:center;justify-content:space-between;
+    gap:5px;width:100%!important;min-width:0!important;max-width:100%!important;
+    height:34px!important;min-height:34px!important;padding:0 8px!important;
+    margin:0!important;border:1px solid #9bb9d4;border-radius:8px;
+    background:#fff;color:#20364b;font:inherit;font-size:16px;font-weight:400;
+    box-sizing:border-box;cursor:pointer;text-align:left;
+}
+.ofa-health-member-search-button:disabled{background:#eaf4ff!important;opacity:1;cursor:default;}
+.ofa-health-member-search-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ofa-health-member-search-arrow{width:8px;height:8px;border-bottom:2px solid #526b80;border-right:2px solid #526b80;transform:rotate(45deg);margin-top:-4px;flex:0 0 8px;}
+.ofa-health .ofa-health-member-search-dialog{
+    width:min(425px,100%);
+    display:flex;flex-direction:column;min-height:0;
+    max-height:78vh;max-height:78dvh;
+    box-sizing:border-box;overflow:hidden;
+}
+.ofa-health-member-search-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ofa-health-member-search-head h3{margin:0!important;}
+.ofa-health-member-search-close{font-size:24px!important;line-height:1!important;border:0!important;background:transparent!important;color:#526b80!important;padding:0 5px!important;min-width:30px!important;min-height:30px!important;cursor:pointer;box-shadow:none!important;}
+.ofa-health .ofa-health-member-search-dialog label{margin:7px 0 3px;font-size:13px;}
+.ofa-health .ofa-health-member-search-dialog input{flex:0 0 36px;}
+.ofa-health-member-search-results{overflow:auto;min-height:70px;max-height:46vh;max-height:46dvh;margin-top:7px;-webkit-overflow-scrolling:touch;}
+.ofa-health-member-search-group{font-size:12px;font-weight:700;color:#2d5274;padding:6px 8px;background:#eaf4ff;position:sticky;top:0;z-index:1;}
+.ofa-health .ofa-health-member-search-option{
+    display:block!important;width:100%!important;min-height:35px!important;
+    border:0;border-bottom:1px solid #e1eaf3;border-radius:0!important;
+    padding:7px 8px!important;margin:0!important;background:#fff;
+    color:#20364b;font:inherit;font-size:14px;text-align:left;cursor:pointer;
+    white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;box-shadow:none!important;
+}
+.ofa-health .ofa-health-member-search-option.selected{background:#e0f0ff;color:#2477c8;font-weight:600;}
+.ofa-health-member-search-empty{padding:14px 8px;font-size:13px;color:#526b80;text-align:center;}
+.ofa-health-member-search-footer{border-top:1px solid #c4d4ff;margin-top:4px;padding-top:4px;flex-shrink:0;}
+.ofa-health-member-search-footer[hidden]{display:none!important;}
+.ofa-health .ofa-health-member-search-option.add{color:#2477c8;font-weight:600;border-bottom:none;}
