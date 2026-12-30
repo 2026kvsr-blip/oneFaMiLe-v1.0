@@ -333,6 +333,115 @@
       name.focus();
     });
   }
+  /* Searchable Member selector. The original select retains the actual member ID
+     and its existing change listeners; the searchable picker is only its UI. */
+  const matchesHealthMember=(name,query)=>String(name||'').toLocaleLowerCase().includes(String(query||'').trim().toLocaleLowerCase());
+  function syncHealthMemberSearch(el){
+    const button=el.parentElement?.querySelector('.ofa-health-member-search-button');
+    if(!button)return;
+    const selected=el.selectedOptions[0],label=selected?selected.textContent:'Select Member';
+    button.querySelector('.ofa-health-member-search-label').textContent=label;
+    button.title=label;
+    button.disabled=el.disabled;
+  }
+  function installHealthMemberSearch(root,id){
+    const el=root.querySelector('#'+id);
+    if(!el||el.disabled||el.dataset.healthSearchInstalled)return;
+    el.dataset.healthSearchInstalled='true';
+    el.classList.add('ofa-health-member-native');
+    el.setAttribute('aria-hidden','true');
+    el.tabIndex=-1;
+    // The underlying select is not focusable; validate required Member explicitly.
+    el.required=false;
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.id=id+'SearchButton';
+    trigger.className='ofa-health-member-search-button';
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-label','Select or search Member');
+    trigger.innerHTML='<span class="ofa-health-member-search-label"></span><span class="ofa-health-member-search-arrow" aria-hidden="true"></span>';
+    el.insertAdjacentElement('afterend',trigger);
+    const fieldLabel=el.parentElement.querySelector('label[for="'+id+'"]');
+    if(fieldLabel)fieldLabel.htmlFor=trigger.id;
+    syncHealthMemberSearch(el);
+    el.addEventListener('change',()=>syncHealthMemberSearch(el));
+    let popup=null;
+    function closePicker(restoreFocus=true){
+      if(!popup)return;
+      popup.remove();popup=null;
+      trigger.setAttribute('aria-expanded','false');
+      if(restoreFocus&&trigger.isConnected&&!trigger.disabled)trigger.focus();
+    }
+    function openPicker(){
+      if(!root.isConnected||el.disabled||popup)return;
+      popup=document.createElement('div');
+      popup.className='ofa-health-modal ofa-health-member-search-overlay';
+      popup.innerHTML='<div class="ofa-health-dialog ofa-health-member-search-dialog" role="dialog" aria-modal="true" aria-labelledby="ofaHealthSearchTitle">'+
+        '<div class="ofa-health-member-search-head"><h3 id="ofaHealthSearchTitle">Select Member</h3><button type="button" class="ofa-health-member-search-close" aria-label="Close member selection">×</button></div>'+
+        '<label for="ofaHealthMemberQuery">Search Member</label><input id="ofaHealthMemberQuery" type="search" maxlength="150" placeholder="Enter name" autocomplete="off" spellcheck="false">'+
+        '<div class="ofa-health-member-search-results" role="list"></div>'+
+        '<div class="ofa-health-member-search-footer"></div></div>';
+      root.appendChild(popup);
+      trigger.setAttribute('aria-expanded','true');
+      const query=popup.querySelector('#ofaHealthMemberQuery'),results=popup.querySelector('.ofa-health-member-search-results'),
+            footer=popup.querySelector('.ofa-health-member-search-footer');
+      function choose(option){
+        if(!option||option.disabled)return;
+        const value=option.value;
+        closePicker(value!==ADD_OTHER_MEMBER);
+        el.value=value;
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+        syncHealthMemberSearch(el);
+      }
+      function optionButton(option,kind='member'){
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='ofa-health-member-search-option'+(kind==='add'?' add':'')+(option.value===el.value?' selected':'');
+        btn.textContent=option.textContent;
+        btn.setAttribute('aria-pressed',String(option.value===el.value));
+        btn.dataset.value=option.value;
+        btn.onclick=()=>choose(option);
+        return btn;
+      }
+      function render(){
+        results.replaceChildren();footer.replaceChildren();
+        const text=query.value.trim(),all=Array.from(el.options);
+        const empty=all.find(o=>o.value==='');
+        if(empty&&!text)results.appendChild(optionButton(empty,'empty'));
+        let count=0;
+        Array.from(el.querySelectorAll('optgroup')).forEach(group=>{
+          const found=Array.from(group.querySelectorAll('option')).filter(o=>!o.disabled&&matchesHealthMember(o.textContent,text));
+          if(!found.length)return;
+          const header=document.createElement('div');header.className='ofa-health-member-search-group';header.textContent=group.label;
+          results.appendChild(header);
+          found.forEach(o=>{results.appendChild(optionButton(o));count++;});
+        });
+        if(!count){
+          const msg=document.createElement('div');msg.className='ofa-health-member-search-empty';msg.textContent='No matching members.';
+          results.appendChild(msg);
+        }
+        const add=all.find(o=>o.value===ADD_OTHER_MEMBER);
+        if(add)footer.appendChild(optionButton(add,'add'));
+        footer.hidden=!add;
+      }
+      query.oninput=render;
+      popup.querySelector('.ofa-health-member-search-close').onclick=()=>closePicker();
+      popup.onclick=e=>{if(e.target===popup)closePicker();};
+      popup.addEventListener('keydown',e=>{
+        if(e.key==='Escape'){e.preventDefault();closePicker();}
+        if(e.key==='Enter'&&e.target===query){
+          e.preventDefault();
+          const first=Array.from(results.querySelectorAll('button')).find(b=>b.dataset.value);
+          if(first)first.click();
+        }
+        if(e.key==='ArrowDown'&&e.target===query){
+          e.preventDefault();results.querySelector('button')?.focus();
+        }
+      });
+      render();query.focus();
+    }
+    trigger.onclick=openPicker;
+  }
   function installOtherMemberPicker(root,id,members,ctx){
     const el=root.querySelector('#'+id);
     if(!el||el.disabled)return;
@@ -355,7 +464,7 @@
         el.value=member.memberId;previous=member.memberId;
         status(root,res.alreadyExists?'Other Member already exists. Selected.':'Other Member added successfully.','success');
       }catch(err){if(root.isConnected)status(root,err.message,'error');}
-      finally{opening=false;if(el.isConnected){el.disabled=false;el.focus();}}
+      finally{opening=false;if(el.isConnected){el.disabled=false;syncHealthMemberSearch(el);const trigger=el.parentElement.querySelector('.ofa-health-member-search-button');if(trigger)trigger.focus();else el.focus();}}
     });
   }
   function select(id,label,items,value='',placeholder='Select',required=false,disabled=false){
@@ -446,7 +555,7 @@
       const form=root.querySelector('#ofaHealthForm'),type=root.querySelector('#healthType'),details=root.querySelector('#healthDetails');
       const cat=root.querySelector('#healthCategory'),sub=root.querySelector('#healthSub');
       let rowCounter=0,kept=(r.attachments||[]).slice(),pending=[],busy=false;
-      if(!profile)installOtherMemberPicker(root,'healthMember',members,ctx);
+      if(!profile){installOtherMemberPicker(root,'healthMember',members,ctx);installHealthMemberSearch(root,'healthMember');}
       function syncSub(selected=''){if(!sub)return;const s=SCHEMA[type.value];sub.innerHTML=options(s&&cat.value?s.categories[cat.value]||[]:[],'Select Sub Category',selected);sub.disabled=!cat.value;}
       function addDetailRow(cfg,data={}){
         const list=details.querySelector('#healthDetailRows');
@@ -499,7 +608,8 @@
       bind(root,'healthReset',()=>{if(!busy)openForm(existing,members,fromReports,profile);});
       bind(root,'healthSave',()=>form.requestSubmit());
       form.onsubmit=async e=>{
-        e.preventDefault();if(busy||root.querySelector('#healthOtherMemberForm')||!form.reportValidity())return;
+        e.preventDefault();if(busy||root.querySelector('#healthOtherMemberForm,.ofa-health-member-search-overlay')||!form.reportValidity())return;
+        if(!val(root,'healthMember')||val(root,'healthMember')===ADD_OTHER_MEMBER){status(root,'Select Member.','error');root.querySelector('#healthMemberSearchButton')?.focus();return;}
         const t=type.value,s=SCHEMA[t];if(!s){status(root,'Select Record Type.','error');return;}
         const extra={};s.fields.forEach(d=>extra[d.key]=val(root,'healthDetail_'+d.key));
         if(s.rows){
@@ -547,7 +657,9 @@
       const members=await loadMembers(root,ctx);
       root.querySelector('#healthProfileMember').innerHTML=healthMemberOptions(members,'Select Member','',true);
       installOtherMemberPicker(root,'healthProfileMember',members,ctx);
+      installHealthMemberSearch(root,'healthProfileMember');
       bind(root,'healthOpenProfile',async()=>{
+        if(root.querySelector('.ofa-health-member-search-overlay,#healthOtherMemberForm'))return;
         const memberId=val(root,'healthProfileMember');if(!memberId||memberId===ADD_OTHER_MEMBER){status(root,'Select Member.','error');return;}
         try{
           await ensureAccess(root);const res=await request('healthList',{filters:JSON.stringify({profile:true,privacy:'Sensitive',memberId})},ctx);
@@ -598,8 +710,9 @@
     bind(root,'healthRunReport',()=>form.requestSubmit());
     try{
       const members=await loadMembers(root,ctx);get('healthReportMember').innerHTML=healthMemberOptions(members,'Any');
+      installHealthMemberSearch(root,'healthReportMember');
       form.onsubmit=async e=>{
-        e.preventDefault();const run=get('healthRunReport');run.disabled=true;
+        e.preventDefault();if(root.querySelector('.ofa-health-member-search-overlay'))return;const run=get('healthRunReport');run.disabled=true;
         try{
           const privacy=val(root,'healthReportPrivacy'),reportType=val(root,'healthReportType');
           const dates=periodDates(val(root,'healthReportPeriod'),val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
