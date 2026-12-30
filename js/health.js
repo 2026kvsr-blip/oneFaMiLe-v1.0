@@ -45,7 +45,8 @@
     const b=$('healthBtn');if(typeof window.updateMenuIcon==='function')window.updateMenuIcon();if(b&&typeof window.setActiveButton==='function')window.setActiveButton(b);
     const items=[['healthProfile','Health Profile','Health1.png'],['healthAdd','Add Health','Add1.png'],['healthReports','Medical Reports','Reports1.png'],['healthAbout','About','About1.png']];
     const root=page('Health & Medical','<div class="ofa-health-menu">'+items.map(x=>'<button class="grid-btn" id="'+x[0]+'"><img class="btn-icon" src="images/colorbtns/'+x[2]+'" alt=""><span>'+x[1]+'</span></button>').join('')+'</div>',actions([button('healthHome','Back')]));
-    bind(root,'healthProfile',openProfile);bind(root,'healthAdd',()=>openForm());bind(root,'healthReports',openReports);bind(root,'healthAbout',openAbout);nav(root);
+bind(root,'healthProfile',()=>openProfile());
+    bind(root,'healthAdd',()=>openForm());bind(root,'healthReports',openReports);bind(root,'healthAbout',openAbout);nav(root);
   }
   function options(items,placeholder='Select',selected=''){
     return (placeholder===null?'':'<option value="">'+esc(placeholder)+'</option>')+items.map(x=>{
@@ -114,7 +115,16 @@
         '<div id="healthDetails" class="wide"></div>'+
         (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,true)+
         '<div class="ofa-health-reminder wide">'+select('healthReminder','Reminder',[{memberId:'false',name:'No'},{memberId:'true',name:'Yes'}],r.reminder.enabled?'true':'false',null,true)+select('healthRepeat','Repeat',['Once','Daily','Weekly','Monthly','Yearly'],r.reminder.repeat||'Once',null)+field('healthRemDate','Date',r.reminder.date,'date')+field('healthRemTime','Time',r.reminder.time,'time')+'</div>')+
-        '<div class="wide ofa-health-field"><label for="healthFiles">Attachments (PDF / Photos)</label><input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple><small>Maximum 5 files • 2 MB each • 5 MB total</small><div id="healthAttachments"></div></div></div></form>';
+'<div class="wide ofa-health-field">'+
+'<label>Attachments (PDF / Photos)</label>'+
+'<div class="ofa-health-file-picker">'+
+'<button type="button" id="healthChooseFiles">Choose File</button>'+
+'<span id="healthFileCount">0 files selected</span>'+
+'</div>'+
+'<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
+'<small>Maximum 5 files • 2 MB each • 5 MB total</small>'+
+'<div id="healthAttachments"></div>'+
+'</div></div></form>';
       root.querySelector('.ofa-health-actions').outerHTML=actions([button('healthSave','Save',true),button('healthReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]);
       nav(root);if(profile)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openProfile();};
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
@@ -152,6 +162,8 @@
       }
       if(!profile){root.querySelector('#healthReminder').onchange=syncReminder;syncReminder();}
       function renderFiles(){
+        root.querySelector('#healthFileCount').textContent =
+    (kept.length + pending.length) + ' files selected';
         const list=root.querySelector('#healthAttachments');list.innerHTML='';
         kept.forEach(item=>{
           const row=document.createElement('div');row.className='ofa-health-file';
@@ -165,6 +177,11 @@
           row.append(span,remove);list.appendChild(row);
         });
       }
+      root.querySelector('#healthChooseFiles').onclick=()=>{
+
+    root.querySelector('#healthFiles').click();
+
+};
       root.querySelector('#healthFiles').onchange=e=>{
         const files=Array.from(e.target.files||[]);e.target.value='';
         const allowed=['application/pdf','image/jpeg','image/png','image/webp'];
@@ -174,7 +191,20 @@
         pending=all;renderFiles();status(root,'');
       };
       renderFiles();
-      bind(root,'healthReset',()=>{if(!busy&&window.confirm('Reset this form? Unsaved changes will be discarded.'))openForm(existing,members,fromReports,profile);});
+bind(root,'healthReset',()=>{
+
+    if(!busy){
+
+        openForm(
+            existing,
+            members,
+            fromReports,
+            profile
+        );
+
+    }
+
+});
       bind(root,'healthSave',()=>form.requestSubmit());
       form.onsubmit=async e=>{
         e.preventDefault();if(busy||!form.reportValidity())return;
