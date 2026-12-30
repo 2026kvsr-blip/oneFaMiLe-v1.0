@@ -807,14 +807,153 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
     const closeDownload=bindHealthDownload(root);
     bind(root,'healthReportBack',()=>{closeDownload();openReports();});
     bind(root,'healthHome',()=>{closeDownload();goHome();});
-    async function confirmExport(fn){try{if(privacy!=='Normal')await ensureAccess(root);if(!same(ctx,current())||!root.isConnected)return;fn();}catch(err){status(root,err.message,'error');}}
+    async function confirmExport(fn){try{if(privacy!=='Normal')await ensureAccess(root);if(!same(ctx,current())||!root.isConnected)return;await fn();}catch(err){status(root,err.message,'error');}}
     const csvCell=v=>{let s=String(v==null?'':v);if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
     bind(root,'healthExcel',()=>confirmExport(()=>saveBlob(new Blob(['\ufeff'+[headers,...data].map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'oneFaMiLe_Medical_Report.csv')));
     bind(root,'healthWord',()=>confirmExport(()=>saveBlob(new Blob(['<html><meta charset="utf-8"><h2>Medical Report</h2>'+pureTable+'</html>'],{type:'application/msword'}),'oneFaMiLe_Medical_Report.doc')));
-    bind(root,'healthPDF',()=>confirmExport(()=>{
-      const w=window.open('','_blank');if(!w){status(root,'Allow popup windows to print.','error');return;}
-      w.opener=null;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Medical Report</title><style>body{font:13px Arial}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:5px;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#eaf4ff}@page{size:landscape}</style></head><body><h2>Medical Report</h2>'+pureTable+'</body></html>');w.document.close();w.focus();w.print();
-    }));
+    bind(root,'healthPDF',()=>confirmExport(async()=>{
+
+    const downloadBtn = root.querySelector('#healthDownloadBtn');
+
+    if(downloadBtn.disabled)return;
+
+    downloadBtn.disabled = true;
+
+    try {
+
+        const loadPdfScript = src => new Promise((resolve,reject)=>{
+
+            const script = document.createElement('script');
+
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = ()=>{
+                script.remove();
+                reject(new Error('PDF library loading failed.'));
+            };
+
+            document.head.appendChild(script);
+
+        });
+
+        if(!window.jspdf?.jsPDF){
+
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'
+            );
+
+        }
+
+        const {jsPDF} = window.jspdf;
+
+        if(typeof jsPDF.API.autoTable !== 'function'){
+
+            await loadPdfScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js'
+            );
+
+        }
+
+        if(!root.isConnected || !same(ctx,current()) ||
+           (privacy !== 'Normal' && !accessToken())){
+
+            throw new Error('Report access expired. Please reopen the report.');
+
+        }
+
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+        });
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(15);
+        doc.setTextColor(45,82,116);
+
+        doc.text(
+            type + ' Medical Report',
+            pageWidth / 2,
+            12,
+            {align:'center'}
+        );
+
+        doc.autoTable({
+
+            head: [headers],
+            body: data,
+
+            startY: 18,
+            theme: 'grid',
+
+            margin: {
+                top: 10,
+                bottom: 10,
+                left: 8,
+                right: 8
+            },
+
+            showHead: 'everyPage',
+
+            horizontalPageBreak: true,
+            horizontalPageBreakRepeat: 0,
+
+            styles: {
+                font: 'helvetica',
+                fontSize: 7,
+                cellPadding: 1.5,
+                overflow: 'linebreak',
+                valign: 'middle'
+            },
+
+            headStyles: {
+                fillColor: [234,244,255],
+                textColor: [45,82,116]
+            }
+
+        });
+
+        const totalPages = doc.getNumberOfPages();
+
+        for(let p=1;p<=totalPages;p++){
+
+            doc.setPage(p);
+            doc.setFontSize(8);
+            doc.setTextColor(100);
+
+            doc.text(
+                p + ' / ' + totalPages,
+                pageWidth / 2,
+                pageHeight - 4,
+                {align:'center'}
+            );
+
+        }
+
+        if(!root.isConnected || !same(ctx,current()) ||
+           (privacy !== 'Normal' && !accessToken())){
+
+            throw new Error('Report access expired.');
+
+        }
+
+        doc.save('oneFaMiLe_Medical_Report.pdf');
+
+    } finally {
+
+        if(root.isConnected && same(ctx,current()) &&
+           (privacy === 'Normal' || accessToken())){
+
+            downloadBtn.disabled = false;
+
+        }
+
+    }
+
+}));
     root.querySelectorAll('[data-edit]').forEach(el=>el.onclick=async()=>{
       const r=records[Number(el.dataset.edit)];
       try{if(r.privacy==='Sensitive')await ensureAccess(root);if(root.isConnected)openForm(r,members,true);}
