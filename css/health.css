@@ -363,7 +363,7 @@
 
 .ofa-health .ofa-health-profile-slot {
     position: relative !important;
-    height: 48px !important;
+height: 34px !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
     border: 1px solid #b8c9d9 !important;
