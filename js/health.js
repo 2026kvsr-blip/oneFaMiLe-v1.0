@@ -767,8 +767,8 @@
     return '<div class="ofa-health-download-wrap">'+
       '<button type="button" id="healthDownloadBtn" class="ofa-health-btn" aria-expanded="false" aria-controls="healthDownloadMenu">Download ▾</button>'+
       '<div id="healthDownloadMenu" class="ofa-health-download-menu" hidden>'+
-        button('healthPDF','PDF')+button('healthWord','Word')+button('healthExcel','Excel')+
-      '</div></div>';
+button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PDF')+
+       '</div></div>';
   }
   function bindHealthDownload(root){
     const trigger=root.querySelector('#healthDownloadBtn'),menu=root.querySelector('#healthDownloadMenu');
