@@ -292,15 +292,12 @@
   }
   const ADD_OTHER_MEMBER='__add_other_member__';
   function healthMemberOptions(members,placeholder='Select Member',selected='',allowAdd=false){
-    const items=Array.isArray(members)?members:[];
-    const sorted=source=>items.filter(m=>(m.source==='Other'?'Other':'Family')===source)
+    // Registry members only. Do not show Family Tree people.
+    const items=(Array.isArray(members)?members:[]).filter(m=>m.source==='Other')
       .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-    const group=(label,values)=>values.length
-      ?'<optgroup label="'+label+'">'+options(values,null,selected)+'</optgroup>':'';
     return '<option value="">'+esc(placeholder)+'</option>'+
-      group('Family Members',sorted('Family'))+
-      group('Other Members',sorted('Other'))+
-      (allowAdd?'<option value="'+ADD_OTHER_MEMBER+'">＋ Add Other Member</option>':'');
+      (items.length?'<optgroup label="Health Members">'+options(items,null,selected)+'</optgroup>':'')+
+      (allowAdd?'<option value="'+ADD_OTHER_MEMBER+'">＋ Add New Member</option>':'');
   }
   function healthMemberSelect(id,members,value='',placeholder='Select Member',required=false,disabled=false,allowAdd=false){
     return '<div class="ofa-health-field"><label for="'+id+'">Member'+(required?' *':'')+'</label>'+
@@ -312,8 +309,8 @@
     return new Promise(resolve=>{
       const modal=document.createElement('div');
       modal.className='ofa-health-modal';
-      modal.innerHTML='<div class="ofa-health-dialog ofa-health-member-dialog" role="dialog" aria-modal="true" aria-label="Add Other Member">'+
-        '<h3>Add Other Member</h3><form id="healthOtherMemberForm" autocomplete="off">'+
+      modal.innerHTML='<div class="ofa-health-dialog ofa-health-member-dialog" role="dialog" aria-modal="true" aria-label="Add New Member">'+
+        '<h3>Add New Member</h3><form id="healthOtherMemberForm" autocomplete="off">'+
         '<div class="ofa-health-grid">'+
         '<div class="ofa-health-field wide"><label for="healthOtherName">Member Name *</label><input id="healthOtherName" type="text" maxlength="150" required></div>'+
         select('healthOtherGender','Gender',['Male','Female','Other','Prefer not to say'],'','Optional')+
@@ -344,7 +341,7 @@
         try{
           const res=await request('healthAddMember',{member:JSON.stringify(data)},ctx);
           if(!root.isConnected||!same(ctx,current())){modal.remove();resolve(null);return;}
-          if(!res.member||!res.member.memberId||res.member.source!=='Other')throw Error('Unable to register Other Member.');
+          if(!res.member||!res.member.memberId||res.member.source!=='Other')throw Error('Unable to register Health Member.');
           finish(res);
         }catch(err){
           if(modal.isConnected){
@@ -485,7 +482,7 @@
         healthMemberCache={context:ctx,members:members,expires:Date.now()+300000};
         el.innerHTML=healthMemberOptions(members,'Select Member',member.memberId,true);
         el.value=member.memberId;previous=member.memberId;
-        status(root,res.alreadyExists?'Other Member already exists. Selected.':'Other Member added successfully.','success');
+        status(root,res.alreadyExists?'Health Member already exists. Selected.':'Health Member added successfully.','success');
       }catch(err){if(root.isConnected)status(root,err.message,'error');}
       finally{opening=false;if(el.isConnected){el.disabled=false;syncHealthMemberSearch(el);const trigger=el.parentElement.querySelector('.ofa-health-member-search-button');if(trigger)trigger.focus();else el.focus();}}
     });
@@ -563,7 +560,7 @@
     const ctx=current(),r=existing||blank('',profile);
     profile=r.recordType==='Health Profile'||profile;
     members=members||cachedHealthMembers(ctx);
-    const root=page(profile?'Health Profile':r.version?'Edit Health Record':'Add Health',members?'':'<p>Loading family members…</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));
+    const root=page(profile?'Health Profile':r.version?'Edit Health Record':'Add Health',members?'':'<p>Loading Health Members…</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);
     try{
       members=members||await loadMembers(root,ctx);
@@ -595,17 +592,11 @@
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
         const i=++rowCounter,block=document.createElement('div');block.className='ofa-health-detail-row';block.dataset.row=String(i);
         block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
-       if(cfg.key==='testResults'){
-
-    const heading=block.querySelector(
-        '.ofa-health-detail-head strong'
-    );
-
-    heading.style.color='#18864b';
-    heading.style.fontWeight='700';
-
-}
-         block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
+        if(cfg.key==='testResults'){
+          const heading=block.querySelector('.ofa-health-detail-head strong');
+          heading.style.color='#18864b';heading.style.fontWeight='700';
+        }
+        block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
       }
       function syncType(data={},category='',subCategory=''){
         const s=SCHEMA[type.value];
@@ -1057,7 +1048,7 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
     return Array.from(groups.values()).sort((a,b)=>b.date.key.localeCompare(a.date.key)||a.name.localeCompare(b.name)||a.type.localeCompare(b.type)).map((row,i)=>[i+1,...(grouped?[row.date.label]:[]),row.name,row.type,row.count]);
   }
   function renderReport(records,members,type,ctx,privacy,period='All'){
-    const names=new Map(members.map(m=>[m.memberId,m.name+(m.source==='Other'?' (Other)':'')]));
+    const names=new Map(members.map(m=>[m.memberId,m.name]));
     const grouped=['Daily','Weekly','Monthly','Yearly'].includes(period);
     const headers=type==='Abstract'?['S.No',...(grouped?[{Daily:'Date',Weekly:'Week',Monthly:'Month',Yearly:'Year'}[period]]:[]),'Member','Record Type','Total']:['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Test Type / Name','Vaccination','Details','Follow-up Date','Reminder','Privacy','Attachments'];
     let data=[];
@@ -1229,7 +1220,7 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
     }
   }
   function openAbout(){
-    const root=page('About Health & Medical','<p>Record family medical visits, measurements, tests, prescriptions, hospital stays, procedures and vaccinations.</p><p>Health Profile and sensitive records require your Sensitive Pass Code to view. Normal records are also restricted to the authenticated family owner.</p><p>Use Medical Reports to search and edit. Attachments are retrieved through the authorized app, not public Drive links.</p><p>Record medicines only as prescribed. Reminders are optional record-level notifications, not a substitute for clinical care.</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));nav(root);
+    const root=page('About Health & Medical','<p>Record medical visits, measurements, tests, prescriptions, hospital stays, procedures and vaccinations for your registered Health Members.</p><p>Health Profile and sensitive records require your Sensitive Pass Code to view. Normal records are also restricted to the authenticated family owner.</p><p>Use Medical Reports to search and edit. Attachments are retrieved through the authorized app, not public Drive links.</p><p>Record medicines only as prescribed. Reminders are optional record-level notifications, not a substitute for clinical care.</p>',actions([button('healthBack','Back'),button('healthHome','Home')]));nav(root);
   }
   function install(){const b=$('healthBtn');if(!b){setTimeout(install,250);return;}b.onclick=openMenu;}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
