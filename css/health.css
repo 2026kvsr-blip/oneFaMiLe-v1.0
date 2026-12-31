@@ -365,22 +365,3 @@
 .ofa-health .ofa-health-period-month-year{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;}
 .ofa-health .ofa-health-period-preview{text-align:center;font-size:13px;padding:7px 0;color:#2d5274;}
 @media(max-width:600px){.ofa-health #healthReportPeriodDisplay{font-size:10px!important;padding:0 1px!important;}.ofa-health .ofa-health-period-control:not(.is-full) #healthReportPeriod{font-size:12px!important;}}
-
-
-/* LAB TESTS - upload next to Remarks; thumbnails share a full-width row */
-.ofa-health #healthAttachmentHome[hidden]{display:none!important;}
-.ofa-health .ofa-health-lab-upload{min-width:0!important;justify-content:flex-start!important;}
-.ofa-health .ofa-health-lab-upload #healthChooseFiles{
-    width:100%!important;
-    height:34px!important;
-    min-height:34px!important;
-    box-sizing:border-box!important;
-    margin:0!important;
-    padding:0 6px!important;
-    white-space:nowrap!important;
-    font-size:12px!important;
-}
-.ofa-health .ofa-health-lab-files{grid-column:1/-1!important;}
-.ofa-health .ofa-health-lab-files>label{display:none!important;}
-.ofa-health .ofa-health-lab-files .ofa-health-file-picker{width:100%!important;}
-.ofa-health .ofa-health-lab-files .ofa-health-profile-slots{width:100%!important;}
