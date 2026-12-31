@@ -595,7 +595,17 @@
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
         const i=++rowCounter,block=document.createElement('div');block.className='ofa-health-detail-row';block.dataset.row=String(i);
         block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
-        block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
+       if(cfg.key==='testResults'){
+
+    const heading=block.querySelector(
+        '.ofa-health-detail-head strong'
+    );
+
+    heading.style.color='#18864b';
+    heading.style.fontWeight='700';
+
+}
+         block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
       }
       function syncType(data={},category='',subCategory=''){
         const s=SCHEMA[type.value];
