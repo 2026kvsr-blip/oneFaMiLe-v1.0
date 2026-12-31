@@ -250,28 +250,69 @@
     return $('ofaHealthPage');
   }
   function actions(items){return '<div class="ofa-health-actions">'+items.join('')+'</div>';}
-  function status(root,msg,type=''){const s=root.querySelector('#ofaHealthStatus');if(s){s.textContent=msg;s.className='ofa-health-status '+type;}}
+  // Health result messages: common modal with OK and 2-second auto-close.
+  const healthMessagePopups=new WeakMap();
+  function showHealthMessage(root,message,type,focusTarget){
+    if(!root||!root.isConnected)return;
+    const previous=healthMessagePopups.get(root);
+    const restore=focusTarget||(previous&&previous.restore)||document.activeElement;
+    if(previous)previous.close(false);
+    const popup=document.createElement('div');
+    popup.className='ofa-health-modal ofa-health-message-popup';
+    popup.style.setProperty('z-index','2147483647','important');
+    const dialog=document.createElement('div');
+    dialog.className='ofa-health-dialog';
+    dialog.setAttribute('role','alertdialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-labelledby','ofaHealthMessageTitle');
+    dialog.setAttribute('aria-describedby','ofaHealthMessageText');
+    Object.assign(dialog.style,{textAlign:'center',maxWidth:'320px',maxHeight:'calc(100vh - 32px)',overflowY:'auto'});
+    const heading=document.createElement('h3');
+    heading.id='ofaHealthMessageTitle';
+    heading.textContent=type==='success'?'Success':'Error';
+    Object.assign(heading.style,{color:type==='success'?'#18794e':'#b42318',fontSize:'17px',margin:'0 0 10px'});
+    const msg=document.createElement('div');
+    msg.id='ofaHealthMessageText';
+    msg.textContent=String(message||'');
+    Object.assign(msg.style,{fontSize:'14px',lineHeight:'1.45',overflowWrap:'anywhere'});
+    const ok=document.createElement('button');
+    ok.type='button';
+    ok.className='ofa-health-btn primary';
+    ok.textContent='OK';
+    Object.assign(ok.style,{display:'block',width:'100px',minWidth:'100px',margin:'14px auto 0'});
+    dialog.append(heading,msg,ok);popup.appendChild(dialog);
+    let timer;
+    function close(restoreFocus=true){
+      clearTimeout(timer);
+      const focused=popup.contains(document.activeElement);
+      popup.remove();
+      if(healthMessagePopups.get(root)?.close===close)healthMessagePopups.delete(root);
+      if(restoreFocus&&focused&&root.isConnected&&restore&&restore.isConnected&&!restore.disabled&&typeof restore.focus==='function'){
+        restore.focus({preventScroll:true});
+      }
+    }
+    healthMessagePopups.set(root,{close,restore});
+    ok.onclick=()=>close();
+    popup.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}
+      if(e.key==='Tab'){e.preventDefault();ok.focus({preventScroll:true});}
+    });
+    root.appendChild(popup);
+    ok.focus({preventScroll:true});
+    timer=setTimeout(close,2000);
+  }
+  function status(root,msg,type='',focusTarget){
+    if(!root||!root.isConnected)return;
+    const result=type==='success'||type==='error';
+    const s=root.querySelector('#ofaHealthStatus');
+    if(s){s.textContent=result?'':msg;s.className='ofa-health-status';}
+    if(result&&msg)showHealthMessage(root,msg,type,focusTarget);
+  }
   function healthMemberRequired(root,id){
     const memberId=val(root,id);
     if(memberId&&memberId!==ADD_OTHER_MEMBER)return true;
     if(!root.isConnected)return false;
-    const previous=root.querySelector('.ofa-health-member-notice');
-    if(previous)previous.remove();
-    status(root,'');
-    const popup=document.createElement('div');
-    popup.className='ofa-health-modal ofa-health-member-notice';
-    const message=document.createElement('div');
-    message.className='ofa-health-dialog ofa-health-member-notice-message';
-    message.setAttribute('role','alert');
-    message.textContent='Please select a Member.';
-    popup.appendChild(message);
-    root.appendChild(popup);
-    setTimeout(()=>{
-      if(!popup.isConnected)return;
-      popup.remove();
-      const trigger=root.querySelector('#'+id+'SearchButton');
-      if(trigger&&!trigger.disabled&&!root.querySelector('.ofa-health-modal'))trigger.focus({preventScroll:true});
-    },2000);
+    status(root,'Please select a Member.','error',root.querySelector('#'+id+'SearchButton'));
     return false;
   }
   function bind(root,id,fn){const e=root.querySelector('#'+id);if(e)e.onclick=fn;}
@@ -334,7 +375,7 @@
         e.preventDefault();if(busy||!form.reportValidity())return;
         const data={name:val(modal,'healthOtherName'),gender:val(modal,'healthOtherGender'),
           dob:val(modal,'healthOtherDOB'),relationship:val(modal,'healthOtherRelation')};
-        if(!data.name){msg.textContent='Please enter Member Name.';msg.className='ofa-health-status error';return;}
+        if(!data.name){msg.textContent='';showHealthMessage(root,'Please enter Member Name.','error',name);return;}
         const controls=Array.from(form.querySelectorAll('button,input,select'));
         busy=true;controls.forEach(el=>el.disabled=true);
         msg.className='ofa-health-status';msg.textContent='Saving member…';
@@ -345,8 +386,9 @@
           finish(res);
         }catch(err){
           if(modal.isConnected){
-            msg.className='ofa-health-status error';msg.textContent=err.message;
+            msg.textContent='';
             busy=false;controls.forEach(el=>el.disabled=false);
+            showHealthMessage(root,err.message,'error',name);
           }else resolve(null);
         }
       };
@@ -519,7 +561,7 @@
           if(!modal.isConnected||!same(ctx,current()))throw Error('Page closed.');
           access={context:ctx,token:result.healthAccessToken,expires:Date.now()+Math.min(result.expiresIn,300)*1000-3000};
           modal.remove();resolve();
-        }catch(err){pin.value='';if(modal.isConnected)pinStatus.textContent=err.message;submit.disabled=false;}
+        }catch(err){pin.value='';submit.disabled=false;if(modal.isConnected){pinStatus.textContent='';showHealthMessage(root,err.message,'error',pin);}}
       };
       pin.focus();
     });
@@ -904,14 +946,14 @@
         const row=document.createElement('div');row.className='ofa-health-period-month-year';monthInput=document.createElement('select');monthInput.setAttribute('aria-label','Month');
         HEALTH_MONTHS.forEach((name,i)=>{const opt=document.createElement('option');opt.value=String(i+1).padStart(2,'0');opt.textContent=name;monthInput.appendChild(opt);});monthInput.value=String(month).padStart(2,'0');yearInput=numericYear();row.append(monthInput,yearInput);dialog.appendChild(row);
       }else{yearInput=numericYear();dialog.appendChild(yearInput);}
-      const msg=document.createElement('div');msg.className='ofa-health-status error';msg.setAttribute('role','status');dialog.appendChild(msg);
+      const invalidPeriod=(message,target)=>showHealthMessage(root,message,'error',target);
       const actionsBox=document.createElement('div');actionsBox.className='ofa-health-actions';actionsBox.innerHTML=button('healthPeriodToday','Today')+button('healthPeriodApply','Select',true)+button('healthPeriodClose','Close');dialog.appendChild(actionsBox);popup.appendChild(dialog);root.appendChild(popup);display.setAttribute('aria-expanded','true');
       const close=()=>{popup.remove();display.setAttribute('aria-expanded','false');if(display.isConnected)display.focus();};
-      const accept=v=>{if(!v||v>today()||v<'1900-01-01'){msg.textContent='Please select a valid date.';return;}anchor.value=v;sync();close();};
+      const accept=v=>{if(!v||v>today()||v<'1900-01-01'){invalidPeriod('Please select a valid date.',dateInput||yearInput);return;}anchor.value=v;sync();close();};
       popup.querySelector('#healthPeriodToday').onclick=()=>accept(today());
       popup.querySelector('#healthPeriodApply').onclick=()=>{
-        if(dateInput){if(!dateInput.checkValidity()||!dateInput.value){msg.textContent='Please select a valid date.';return;}accept(dateInput.value);return;}
-        if(!yearInput.checkValidity()||!Number.isInteger(Number(yearInput.value))||Number(yearInput.value)<1900){msg.textContent='Please select a valid year.';return;}
+        if(dateInput){if(!dateInput.checkValidity()||!dateInput.value){invalidPeriod('Please select a valid date.',dateInput||yearInput);return;}accept(dateInput.value);return;}
+        if(!yearInput.checkValidity()||!Number.isInteger(Number(yearInput.value))||Number(yearInput.value)<1900){invalidPeriod('Please select a valid year.',yearInput);return;}
         accept(String(Number(yearInput.value)).padStart(4,'0')+'-'+(kind==='Month'?monthInput.value:'01')+'-01');
       };
       popup.querySelector('#healthPeriodClose').onclick=close;
