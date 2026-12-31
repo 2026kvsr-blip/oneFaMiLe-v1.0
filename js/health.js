@@ -721,7 +721,7 @@
             const label=document.createElement(entry.saved?'button':'div');label.className='ofa-health-profile-slot-label';
             label.title=item.name;
             const fallback=document.createElement('span');fallback.className='ofa-health-slot-fallback';fallback.textContent=isPdf?'PDF':'Photo';label.appendChild(fallback);
-            if(entry.saved){label.type='button';label.setAttribute('aria-label','Open '+item.name);label.onclick=()=>{if(!busy)downloadAttachment(root,r,item,ctx);};}
+            if(entry.saved){label.type='button';label.setAttribute('aria-label','Open '+item.name);label.onclick=()=>{if(!busy)openHealthAttachment(root,r,item,ctx);};}
             const remove=document.createElement('button');remove.type='button';remove.className='ofa-health-profile-slot-remove';remove.textContent='×';remove.title='Remove '+item.name;remove.setAttribute('aria-label','Remove '+item.name);remove.onclick=()=>confirmRemove(entry,remove);
             slot.append(label,remove);
             preview(entry).then(url=>{
@@ -850,16 +850,115 @@
   }
   function readFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Unable to read '+file.name));reader.readAsDataURL(file);});}
   function saveBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-  async function downloadAttachment(root,r,item,ctx=current()){
+  // Open authorized attachments in an in-app viewer; download is an explicit action.
+  const healthAttachmentOpening=new WeakSet();
+  async function openHealthAttachment(root,r,item,ctx=current(),reportProtected=false){
+    if(!root.isConnected||healthAttachmentOpening.has(root)||root.querySelector('.ofa-health-attachment-viewer'))return;
+    healthAttachmentOpening.add(root);
+    const protectedView=reportProtected||r.privacy==='Sensitive';
+    const trigger=document.activeElement;
+    let closeViewer=null;
+    const allowed=()=>root.isConnected&&same(ctx,current())&&(!protectedView||!!accessToken());
     try{
+      // An expired report must be reopened; profile/edit views may verify again.
+      if(reportProtected&&!accessToken())throw Error('Sensitive access expired. Reopen Medical Reports.');
       if(r.privacy==='Sensitive')await ensureAccess(root);
+      if(!allowed())return;
       status(root,'Opening attachment…');
       const res=await request('healthAttachment',{recordId:r.recordId,attachmentId:item.id},ctx);
-      if(!root.isConnected)return;
-      const raw=atob(res.data),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-      saveBlob(new Blob([bytes],{type:res.mime}),res.name);
-      status(root,'Attachment ready.','success');
-    }catch(err){if(root.isConnected)status(root,err.message,'error');}
+      if(!allowed()){if(root.isConnected)status(root,'');return;}
+      const blob=healthBlobFromResponse(res);
+      const modal=document.createElement('div');
+      modal.className='ofa-health-modal ofa-health-attachment-viewer';
+      modal.innerHTML='<div class="ofa-health-dialog" role="dialog" aria-modal="true" aria-label="Attachment Preview">'+
+        '<h3 style="text-align:center;overflow-wrap:anywhere"></h3>'+
+        '<div class="ofa-health-view-body" style="text-align:center;min-height:80px;overflow:auto;flex:1;min-width:0"></div>'+
+        '<div class="ofa-health-actions" data-pdf-nav hidden style="display:none">'+
+        '<button type="button" class="ofa-health-btn" data-prev>Previous</button><span data-page style="align-self:center"></span>'+
+        '<button type="button" class="ofa-health-btn" data-next>Next</button></div>'+
+        '<div class="ofa-health-actions"><button type="button" class="ofa-health-btn" data-download>Download</button>'+
+        '<button type="button" class="ofa-health-btn primary" data-close>Close</button></div></div>';
+      const dialog=modal.firstElementChild,body=modal.querySelector('.ofa-health-view-body'),
+        download=modal.querySelector('[data-download]'),close=modal.querySelector('[data-close]'),
+        nav=modal.querySelector('[data-pdf-nav]'),prev=modal.querySelector('[data-prev]'),next=modal.querySelector('[data-next]'),
+        pageLabel=modal.querySelector('[data-page]');
+      Object.assign(dialog.style,{width:'min(900px,100%)',maxHeight:'calc(100vh - 32px)',display:'flex',flexDirection:'column',overflow:'hidden'});
+      dialog.querySelector('h3').textContent=res.name||item.name||'Attachment Preview';
+      body.textContent='Loading preview…';
+      let url='',task=null,renderTask=null,canvas=null,closed=false,timer=null,pdf=null,pageNo=1,rendering=false;
+      const alive=()=>!closed&&modal.isConnected&&allowed();
+      const cleanup=()=>{
+        if(closed)return;
+        closed=true;clearInterval(timer);
+        if(renderTask){try{renderTask.cancel();}catch(_){}}
+        if(task){try{Promise.resolve(task.destroy()).catch(()=>{});}catch(_){}}
+        if(canvas){canvas.width=0;canvas.height=0;}
+        body.replaceChildren();modal.remove();
+        if(url)URL.revokeObjectURL(url);
+        if(root.isConnected&&trigger&&trigger.isConnected&&!trigger.disabled&&typeof trigger.focus==='function')trigger.focus({preventScroll:true});
+      };
+      closeViewer=cleanup;
+      function failPreview(message){
+        if(!alive())return;
+        body.textContent='Preview unavailable. You can download this file.';
+        nav.hidden=true;nav.style.display='none';
+        status(root,message||'Unable to open preview.','error',download);
+      }
+      close.onclick=cleanup;
+      download.onclick=()=>{
+        if(!alive()){cleanup();return;}
+        saveBlob(blob,res.name||item.name||'Health attachment');
+      };
+      modal.addEventListener('keydown',e=>{
+        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cleanup();}
+        if(e.key==='Tab'){
+          const controls=Array.from(modal.querySelectorAll('button')).filter(b=>!b.disabled&&(b===download||b===close||!nav.hidden));
+          if(controls.length){e.preventDefault();const i=controls.indexOf(document.activeElement);controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();}
+        }
+      });
+      root.appendChild(modal);status(root,'');close.focus({preventScroll:true});
+      timer=setInterval(()=>{if(!alive())cleanup();},500);
+      if(blob.type!=='application/pdf'){
+        const img=document.createElement('img');
+        img.alt='Health attachment';Object.assign(img.style,{display:'block',maxWidth:'100%',height:'auto',margin:'0 auto'});
+        img.onerror=()=>failPreview('Unable to display photo.');
+        url=URL.createObjectURL(blob);img.src=url;body.replaceChildren(img);
+        return;
+      }
+      // Use the existing PDF.js library for page-by-page PDF viewing, including iPhone Safari.
+      try{
+        const lib=await loadHealthPdfPreviewLibrary();
+        if(!alive())return;
+        const bytes=new Uint8Array(await blob.arrayBuffer());
+        if(!alive())return;
+        task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false,disableFontFace:true,useSystemFonts:true,stopAtErrors:true});
+        pdf=await task.promise;
+        if(!alive())return;
+        async function renderPage(n){
+          if(!alive()||rendering||n<1||n>pdf.numPages)return;
+          rendering=true;prev.disabled=true;next.disabled=true;
+          try{
+            const page=await pdf.getPage(n);if(!alive())return;
+            const original=page.getViewport({scale:1});
+            const viewport=page.getViewport({scale:Math.min(2.5,2000/Math.max(original.width,original.height))});
+            const target=document.createElement('canvas');
+            target.width=Math.max(1,Math.ceil(viewport.width));target.height=Math.max(1,Math.ceil(viewport.height));
+            Object.assign(target.style,{display:'block',maxWidth:'100%',height:'auto',margin:'0 auto'});
+            renderTask=page.render({canvasContext:target.getContext('2d'),viewport,background:'rgb(255,255,255)'});
+            await renderTask.promise;
+            if(!alive()){target.width=0;target.height=0;return;}
+            if(canvas){canvas.width=0;canvas.height=0;}
+            canvas=target;body.replaceChildren(canvas);body.scrollTop=0;
+            pageNo=n;pageLabel.textContent='Page '+pageNo+' / '+pdf.numPages;
+          }catch(err){if(alive())failPreview(err.message);}
+          finally{renderTask=null;rendering=false;if(alive()){prev.disabled=pageNo<=1;next.disabled=pageNo>=pdf.numPages;}}
+        }
+        prev.onclick=()=>renderPage(pageNo-1);next.onclick=()=>renderPage(pageNo+1);
+        nav.hidden=false;nav.style.display='flex';
+        await renderPage(1);
+      }catch(err){if(alive())failPreview(err.message);}
+    }catch(err){if(closeViewer)closeViewer();if(root.isConnected)status(root,err.message||'Unable to open attachment.','error');}
+    finally{healthAttachmentOpening.delete(root);}
   }
   async function openProfile(message=''){
     if(typeof message!=='string')message='';
@@ -1098,7 +1197,13 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
       data=healthAbstractData(records,names,period);
     }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,healthTestTypeText(r),healthVaccinationText(r),detailText(r),r.followUpDate,window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')]);
     const pureTable='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-    const table='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit / Files</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button>'+records[i].attachments.map((a,j)=>'<button class="ofa-health-link" data-attachment="'+i+':'+j+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>':'')+'</tr>').join('')+'</tbody></table>';
+    // Attachment links live in their own column; the last column is Edit only.
+    const table='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map((v,j)=>{
+      if(type==='Detailed'&&j===headers.length-1){
+        return '<td>'+records[i].attachments.map((a,k)=>'<button class="ofa-health-link" data-attachment="'+i+':'+k+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>';
+      }
+      return '<td>'+esc(v)+'</td>';
+    }).join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button></td>':'')+'</tr>').join('')+'</tbody></table>';
     const root=page(type+' Medical Reports','<div class="ofa-health-count">'+records.length+' record(s)</div><div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([healthDownloadMarkup(),button('healthReportBack','Back'),button('healthHome','Home')]));
     const closeDownload=bindHealthDownload(root);
     bind(root,'healthReportBack',()=>{closeDownload();openReports();});
@@ -1255,7 +1360,7 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
       try{if(r.privacy==='Sensitive')await ensureAccess(root);if(root.isConnected)openForm(r,members,true);}
       catch(err){status(root,err.message,'error');}
     });
-    root.querySelectorAll('[data-attachment]').forEach(el=>el.onclick=()=>{const [i,j]=el.dataset.attachment.split(':').map(Number);downloadAttachment(root,records[i],records[i].attachments[j],ctx);});
+    root.querySelectorAll('[data-attachment]').forEach(el=>el.onclick=()=>{const [i,j]=el.dataset.attachment.split(':').map(Number);openHealthAttachment(root,records[i],records[i].attachments[j],ctx,privacy!=='Normal');});
     // Do not leave sensitive results displayed after the temporary authorization expires.
     if(privacy!=='Normal'){
       const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);return;}if(!accessToken()||!same(ctx,current())){clearInterval(timer);closeDownload();root.querySelector('.ofa-health-panel').textContent='Sensitive access expired. Reopen Medical Reports.';root.querySelectorAll('.ofa-health-actions button').forEach(b=>{if(!['healthReportBack','healthHome'].includes(b.id))b.disabled=true;});}},1000);
