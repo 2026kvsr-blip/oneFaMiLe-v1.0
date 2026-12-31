@@ -568,11 +568,11 @@
         '<div id="healthDetails" class="wide"></div>'+
         (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,true)+
         window.ONEFAMILE_HEALTH_REMINDER.markup())+
-        '<div class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
+        '<div id="healthAttachmentHome" class="wide"><div id="healthAttachmentField" class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
         '<div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="healthChooseFiles">Choose File</button><div id="healthAttachments" class="ofa-health-profile-slots"></div></div>'+
         '<span id="healthFileCount">0 files selected</span>'+
         '<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
-        '<small>Max 5 files • Photo 8 MB before compression • PDF 2 MB • 5 MB total saved</small></div></div></form>';
+        '<small>Max 5 files • Photo 8 MB before compression • PDF 2 MB • 5 MB total saved</small></div></div></div></form>';
       root.querySelector('.ofa-health-actions').outerHTML=actions([button('healthSave','Save',true),button('healthReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]);
       nav(root);if(profile)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openProfile();};
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
@@ -588,12 +588,38 @@
         block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(cfg.key==='testResults'?Object.assign({},d,{required:false}):d,'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
         block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
       }
+      const attachmentHome=root.querySelector('#healthAttachmentHome'),attachmentField=root.querySelector('#healthAttachmentField'),
+        attachmentPicker=attachmentField.querySelector('.ofa-health-file-picker'),chooseFile=root.querySelector('#healthChooseFiles');
+      function restoreAttachmentLayout(){
+        attachmentPicker.prepend(chooseFile);
+        attachmentField.classList.remove('ofa-health-lab-files');
+        attachmentHome.appendChild(attachmentField);
+        attachmentHome.hidden=false;
+      }
+      function placeLabAttachments(){
+        const grid=details.querySelector('.ofa-health-section > .ofa-health-grid'),remarks=details.querySelector('#healthDetail_remarks');
+        if(!grid||!remarks)return;
+        const remarksField=remarks.closest('.ofa-health-field');
+        if(!remarksField)return;
+        remarksField.classList.remove('wide');
+        const upload=document.createElement('div');
+        upload.className='ofa-health-field ofa-health-lab-upload';
+        const label=document.createElement('label');label.htmlFor='healthChooseFiles';label.textContent='Upload File (Photo / PDF)';
+        upload.append(label,chooseFile);
+        grid.append(upload,attachmentField);
+        attachmentField.classList.add('ofa-health-lab-files');
+        attachmentHome.hidden=true;
+      }
       function syncType(data={},category='',subCategory=''){
+        // Move the original attachment controls out before replacing the details grid.
+        // This preserves chosen files, listeners, previews and the file count.
+        restoreAttachmentLayout();
         const s=SCHEMA[type.value];
         if(cat){cat.innerHTML=options(s?Object.keys(s.categories):[],'Select Category',category);cat.disabled=!s;syncSub(subCategory);}
         if(!s){details.innerHTML='';return;}
         details.innerHTML='<div class="ofa-health-section"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+s.fields.map(d=>dynamicField(d,'healthDetail_'+d.key,data[d.key]||'')).join('')+'</div>'+
-        (s.rows?((type.value==='Lab Tests'?'<small>Enter test results manually or attach a scanned photo/PDF below. At least one is required.</small>':'')+'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label)):'')+'</div>';
+        (s.rows?((type.value==='Lab Tests'?'<small>Enter test results manually or upload a scanned report above. At least one is required.</small>':'')+'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label)):'')+'</div>';
+        if(type.value==='Lab Tests')placeLabAttachments();
         if(s.rows){
           const rows=data[s.rows.key];(Array.isArray(rows)&&rows.length?rows:[{}]).forEach(row=>addDetailRow(s.rows,row));
           details.querySelector('#healthAddRow').onclick=()=>addDetailRow(s.rows);
