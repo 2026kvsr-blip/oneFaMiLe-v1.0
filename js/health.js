@@ -550,6 +550,15 @@
     }
   }
   const blank=(memberId='',profile=false)=>({recordId:unique(),version:0,memberId:memberId,recordType:profile?'Health Profile':'',recordDate:today(),recordTime:'',category:'',subCategory:'',doctor:'',facility:'',description:'',followUpDate:'',privacy:'Sensitive',details:{},reminder:{enabled:false,repeat:'Once',date:'',time:''},attachments:[]});
+  function healthEnteredValue(value){
+    if(Array.isArray(value))return value.some(healthEnteredValue);
+    if(value&&typeof value==='object')return Object.values(value).some(healthEnteredValue);
+    return typeof value==='string'&&!!value.trim();
+  }
+  function healthHasManualData(record){
+    // Exclude mandatory identifiers, record date/time, privacy and reminder settings.
+    return ['category','subCategory','doctor','facility','description','followUpDate','details'].some(key=>healthEnteredValue(record[key]));
+  }
   async function openForm(existing=null,members=null,fromReports=false,profile=false){
     const ctx=current(),r=existing||blank('',profile);
     profile=r.recordType==='Health Profile'||profile;
@@ -566,13 +575,13 @@
         (profile?'':select('healthCategory','Category',[],r.category,'Select Type first')+select('healthSub','Sub Category',[],r.subCategory,'Select Category first')+field('healthDoctor','Doctor Name',r.doctor)+field('healthFacility','Hospital / Clinic / Lab',r.facility))+
         field('healthDescription','Description',r.description,'textarea',false,true)+
         '<div id="healthDetails" class="wide"></div>'+
-        (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,true)+
+        (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,false)+
         window.ONEFAMILE_HEALTH_REMINDER.markup())+
-        '<div id="healthAttachmentHome" class="wide"><div id="healthAttachmentField" class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
+        '<div class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
         '<div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="healthChooseFiles">Choose File</button><div id="healthAttachments" class="ofa-health-profile-slots"></div></div>'+
         '<span id="healthFileCount">0 files selected</span>'+
         '<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
-        '<small>Max 5 files • Photo 8 MB before compression • PDF 2 MB • 5 MB total saved</small></div></div></div></form>';
+        '<small>Max 5 files • Photo 8 MB before compression • PDF 2 MB • 5 MB total saved</small><small>Enter medical details or attach at least one photo/PDF.</small></div></div></form>';
       root.querySelector('.ofa-health-actions').outerHTML=actions([button('healthSave','Save',true),button('healthReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]);
       nav(root);if(profile)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openProfile();};
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
@@ -585,41 +594,15 @@
         const list=details.querySelector('#healthDetailRows');
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
         const i=++rowCounter,block=document.createElement('div');block.className='ofa-health-detail-row';block.dataset.row=String(i);
-        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(cfg.key==='testResults'?Object.assign({},d,{required:false}):d,'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
+        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
         block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
       }
-      const attachmentHome=root.querySelector('#healthAttachmentHome'),attachmentField=root.querySelector('#healthAttachmentField'),
-        attachmentPicker=attachmentField.querySelector('.ofa-health-file-picker'),chooseFile=root.querySelector('#healthChooseFiles');
-      function restoreAttachmentLayout(){
-        attachmentPicker.prepend(chooseFile);
-        attachmentField.classList.remove('ofa-health-lab-files');
-        attachmentHome.appendChild(attachmentField);
-        attachmentHome.hidden=false;
-      }
-      function placeLabAttachments(){
-        const grid=details.querySelector('.ofa-health-section > .ofa-health-grid'),remarks=details.querySelector('#healthDetail_remarks');
-        if(!grid||!remarks)return;
-        const remarksField=remarks.closest('.ofa-health-field');
-        if(!remarksField)return;
-        remarksField.classList.remove('wide');
-        const upload=document.createElement('div');
-        upload.className='ofa-health-field ofa-health-lab-upload';
-        const label=document.createElement('label');label.htmlFor='healthChooseFiles';label.textContent='Upload File (Photo / PDF)';
-        upload.append(label,chooseFile);
-        grid.append(upload,attachmentField);
-        attachmentField.classList.add('ofa-health-lab-files');
-        attachmentHome.hidden=true;
-      }
       function syncType(data={},category='',subCategory=''){
-        // Move the original attachment controls out before replacing the details grid.
-        // This preserves chosen files, listeners, previews and the file count.
-        restoreAttachmentLayout();
         const s=SCHEMA[type.value];
         if(cat){cat.innerHTML=options(s?Object.keys(s.categories):[],'Select Category',category);cat.disabled=!s;syncSub(subCategory);}
         if(!s){details.innerHTML='';return;}
-        details.innerHTML='<div class="ofa-health-section"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+s.fields.map(d=>dynamicField(d,'healthDetail_'+d.key,data[d.key]||'')).join('')+'</div>'+
-        (s.rows?((type.value==='Lab Tests'?'<small>Enter test results manually or upload a scanned report above. At least one is required.</small>':'')+'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label)):'')+'</div>';
-        if(type.value==='Lab Tests')placeLabAttachments();
+        details.innerHTML='<div class="ofa-health-section"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+s.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthDetail_'+d.key,data[d.key]||'')).join('')+'</div>'+
+        (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+'</div>';
         if(s.rows){
           const rows=data[s.rows.key];(Array.isArray(rows)&&rows.length?rows:[{}]).forEach(row=>addDetailRow(s.rows,row));
           details.querySelector('#healthAddRow').onclick=()=>addDetailRow(s.rows);
@@ -738,18 +721,16 @@
           extra[s.rows.key]=Array.from(details.querySelectorAll('[data-row]')).map(row=>{
             const record={};s.rows.fields.forEach(d=>record[d.key]=val(row,'healthRow'+row.dataset.row+'_'+d.key));return record;
           });
-          if(t==='Lab Tests'){
-            extra.testResults=extra.testResults.filter(row=>Object.values(row).some(v=>String(v||'').trim()));
-            if(extra.testResults.some(row=>!row.name)){status(root,'Please enter Test Name for every manual test result.','error');return;}
-            if(!extra.testResults.length&&!kept.length&&!pending.length){
-              status(root,'Enter at least one test result or attach a scanned photo/PDF.','error');return;
-            }
-          }else if(!extra[s.rows.key].length){status(root,'Add at least one '+s.rows.label+'.','error');return;}
+          extra[s.rows.key]=extra[s.rows.key].filter(healthEnteredValue);
         }
         let savedReminder={enabled:false,repeat:'Once',date:'',time:''};
         try{if(reminderControl)savedReminder=reminderControl.read();}
         catch(err){status(root,err.message,'error');return;}
         const payload={recordId:r.recordId,version:r.version||0,memberId:val(root,'healthMember'),recordType:t,recordDate:val(root,'healthDate'),recordTime:val(root,'healthTime'),category:val(root,'healthCategory'),subCategory:val(root,'healthSub'),doctor:val(root,'healthDoctor'),facility:val(root,'healthFacility'),description:val(root,'healthDescription'),followUpDate:val(root,'healthFollow'),privacy:profile?'Sensitive':val(root,'healthPrivacy'),details:extra,reminder:savedReminder,retainAttachments:kept.map(x=>x.id)};
+        if(!healthHasManualData(payload)&&!kept.length&&!pending.length){
+          status(root,'Please enter medical details or attach at least one photo/PDF.','error');
+          return;
+        }
         busy=true;const controls=Array.from(root.querySelectorAll('button,input,select,textarea'));const disabled=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);
         status(root,'Saving health record…');
         try{
