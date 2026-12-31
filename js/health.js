@@ -1113,8 +1113,37 @@
           const dates=periodDates(periodChoice,val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
           const filters=Object.assign({privacy,memberId:val(root,'healthReportMember'),recordType:val(root,'healthReportRecordType'),category:val(root,'healthReportCategory'),subCategory:val(root,'healthReportSub'),doctor:val(root,'healthReportDoctor'),facility:val(root,'healthReportFacility'),description:val(root,'healthReportDescription'),followUpDate:val(root,'healthReportFollow'),testType:val(root,'healthReportTest'),vaccination:val(root,'healthReportVaccine')},dates);
           if(privacy!=='Normal')await ensureAccess(root);
-          status(root,'Loading report…');const res=await request('healthList',{filters:JSON.stringify(filters)},ctx);
-          if(root.isConnected)renderReport(res.records,members,reportType,ctx,privacy,periodChoice);
+          const loading = document.createElement('div');
+
+loading.className = 'ofa-health-modal';
+
+loading.innerHTML = `
+    <div class="ofa-health-dialog"
+         role="status"
+         style="text-align:center;padding:22px;">
+        <h3>Opening Report...</h3>
+        <div>Please wait</div>
+    </div>
+`;
+
+root.appendChild(loading);
+
+try {
+
+    const res = await request(
+        'healthList',
+        {filters:JSON.stringify(filters)},
+        ctx
+    );
+
+    if(root.isConnected)
+        renderReport(res.records,members,reportType,ctx,privacy,periodChoice);
+
+} finally {
+
+    loading.remove();
+
+}
         }catch(err){if(root.isConnected)status(root,err.message,'error');}
         finally{run.disabled=false;}
       };
