@@ -585,7 +585,7 @@
         const list=details.querySelector('#healthDetailRows');
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
         const i=++rowCounter,block=document.createElement('div');block.className='ofa-health-detail-row';block.dataset.row=String(i);
-        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(d,'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
+        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(cfg.key==='testResults'?Object.assign({},d,{required:false}):d,'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
         block.querySelector('button').onclick=()=>{block.remove();};list.appendChild(block);
       }
       function syncType(data={},category='',subCategory=''){
@@ -593,7 +593,7 @@
         if(cat){cat.innerHTML=options(s?Object.keys(s.categories):[],'Select Category',category);cat.disabled=!s;syncSub(subCategory);}
         if(!s){details.innerHTML='';return;}
         details.innerHTML='<div class="ofa-health-section"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+s.fields.map(d=>dynamicField(d,'healthDetail_'+d.key,data[d.key]||'')).join('')+'</div>'+
-        (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+'</div>';
+        (s.rows?((type.value==='Lab Tests'?'<small>Enter test results manually or attach a scanned photo/PDF below. At least one is required.</small>':'')+'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label)):'')+'</div>';
         if(s.rows){
           const rows=data[s.rows.key];(Array.isArray(rows)&&rows.length?rows:[{}]).forEach(row=>addDetailRow(s.rows,row));
           details.querySelector('#healthAddRow').onclick=()=>addDetailRow(s.rows);
@@ -712,7 +712,13 @@
           extra[s.rows.key]=Array.from(details.querySelectorAll('[data-row]')).map(row=>{
             const record={};s.rows.fields.forEach(d=>record[d.key]=val(row,'healthRow'+row.dataset.row+'_'+d.key));return record;
           });
-          if(!extra[s.rows.key].length){status(root,'Add at least one '+s.rows.label+'.','error');return;}
+          if(t==='Lab Tests'){
+            extra.testResults=extra.testResults.filter(row=>Object.values(row).some(v=>String(v||'').trim()));
+            if(extra.testResults.some(row=>!row.name)){status(root,'Please enter Test Name for every manual test result.','error');return;}
+            if(!extra.testResults.length&&!kept.length&&!pending.length){
+              status(root,'Enter at least one test result or attach a scanned photo/PDF.','error');return;
+            }
+          }else if(!extra[s.rows.key].length){status(root,'Add at least one '+s.rows.label+'.','error');return;}
         }
         let savedReminder={enabled:false,repeat:'Once',date:'',time:''};
         try{if(reminderControl)savedReminder=reminderControl.read();}
@@ -829,7 +835,9 @@
     }catch(err){if(root.isConnected)status(root,err.message,'error');}
   }
   function periodDates(period,anchor,from,to){
-    if(period==='All')return {};
+    const currentPeriods={'Today':'Date','This Week':'Week','This Month':'Month','This Year':'Year'};
+    if(Object.prototype.hasOwnProperty.call(currentPeriods,period))return periodDates(currentPeriods[period],today(),'','');
+    if(['All','Daily','Weekly','Monthly','Yearly'].includes(period))return {};
     if(period==='Between'){if(!from||!to||from>to)throw Error('Select valid From Date and To Date.');return {from,to};}
     if(!anchor)throw Error('Select a report date.');
     const d=new Date(anchor+'T12:00:00');if(!Number.isFinite(d.getTime()))throw Error('Select a report date.');
@@ -841,18 +849,23 @@
   }
   const healthDisplayDate=value=>String(value||'').split('-').reverse().join('-');
   const HEALTH_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const HEALTH_ABSTRACT_PERIODS=['Today','This Week','This Month','This Year','All','Daily','Weekly','Monthly','Yearly','Between'];
+  const HEALTH_DETAILED_PERIODS=['Date','Week','Month','Year','All','Between'];
+  const HEALTH_ANCHORED_PERIODS=['Date','Week','Month','Year'];
+  function healthReportPeriodChoices(type){return type==='Abstract'?HEALTH_ABSTRACT_PERIODS:HEALTH_DETAILED_PERIODS;}
   function healthReportPeriodMarkup(){
     return '<div class="ofa-health-field"><label for="healthReportPeriod">Report Period</label><div class="ofa-health-period-control" id="healthReportPeriodControl">'+
-      '<select id="healthReportPeriod" required>'+options(['Date','Week','Month','Year','All','Between'],null,'Date')+'</select>'+
+      '<select id="healthReportPeriod" required>'+options(HEALTH_ABSTRACT_PERIODS,null,'Today')+'</select>'+
       '<button type="button" id="healthReportPeriodDisplay" aria-haspopup="dialog" aria-expanded="false" class="ofa-health-period-display"></button>'+
       '<input type="hidden" id="healthReportAnchor" value="'+today()+'"></div></div>';
   }
   function bindHealthReportPeriod(root){
     const get=id=>root.querySelector('#'+id),period=get('healthReportPeriod'),control=get('healthReportPeriodControl'),display=get('healthReportPeriodDisplay'),anchor=get('healthReportAnchor'),from=get('healthReportFrom'),to=get('healthReportTo');
     function sync(){
-      const kind=period.value,full=kind==='All'||kind==='Between';
+      const kind=period.value,full=!HEALTH_ANCHORED_PERIODS.includes(kind);
       control.classList.toggle('is-full',full);display.hidden=full;from.disabled=kind!=='Between';to.disabled=kind!=='Between';
       from.max=today();to.max=today();
+      if(kind!=='Between'){from.value='';to.value='';}
       if(full)return;
       const value=anchor.value||today();
       if(kind==='Date')display.textContent=healthDisplayDate(value);
@@ -897,7 +910,15 @@
       popup.onclick=e=>{if(e.target===popup)close();};popup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
       (dateInput||monthInput||yearInput).focus();
     }
-    period.onchange=sync;display.onclick=openPicker;sync();
+    function updateOptions(){
+      const previous=period.value,choices=healthReportPeriodChoices(get('healthReportType').value);
+      const next=choices.includes(previous)?previous:choices[0];
+      period.innerHTML=options(choices,null,next);period.value=next;
+      sync();
+    }
+    period.onchange=sync;display.onclick=openPicker;
+    get('healthReportType').addEventListener('change',updateOptions);
+    updateOptions();
   }
   async function openReports(){
     access=null;
@@ -908,15 +929,25 @@
       healthReportPeriodMarkup()+field('healthReportDescription','Description')+
       field('healthReportFrom','From Date','','date')+field('healthReportTo','To Date','','date')+
       select('healthReportCategory','Category',[],'','Any')+select('healthReportSub','Sub Category',[],'','Any')+
-      field('healthReportDoctor','Doctor Name')+field('healthReportFacility','Hospital / Clinic / Lab')+'</div></form>',actions([button('healthRunReport','Show Report',true),button('healthReportReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]));
+      field('healthReportDoctor','Doctor Name')+field('healthReportFacility','Hospital / Clinic / Lab')+
+      field('healthReportFollow','Follow-up Date','','date')+field('healthReportTest','Test Type / Name')+
+      field('healthReportVaccine','Vaccination')+'</div></form>',actions([button('healthRunReport','Show Report',true),button('healthReportReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);bind(root,'healthReportReset',openReports);
     const get=id=>root.querySelector('#'+id),form=get('healthReportForm');
     const syncCategory=()=>{const t=get('healthReportRecordType').value,all=t?Object.keys(SCHEMA[t].categories):[...new Set(TYPES.flatMap(t=>Object.keys(SCHEMA[t].categories)))];get('healthReportCategory').innerHTML=options(all,'Any');syncSub();};
     const syncSub=()=>{const cat=get('healthReportCategory').value,t=get('healthReportRecordType').value;const list=t?(SCHEMA[t].categories[cat]||[]):[...new Set(TYPES.flatMap(t=>SCHEMA[t].categories[cat]||[]))];get('healthReportSub').innerHTML=options(list,'Any');get('healthReportSub').disabled=!cat;};
     bindHealthReportPeriod(root);
-    get('healthReportRecordType').onchange=syncCategory;get('healthReportCategory').onchange=syncSub;
+    function syncRecordFilters(){
+      syncCategory();
+      const type=get('healthReportRecordType').value,test=get('healthReportTest'),vaccine=get('healthReportVaccine');
+      test.disabled=!!type&&!['Lab Tests','Diagnostic Tests'].includes(type);
+      vaccine.disabled=!!type&&type!=='Vaccination';
+      if(test.disabled)test.value='';
+      if(vaccine.disabled)vaccine.value='';
+    }
+    get('healthReportRecordType').onchange=syncRecordFilters;get('healthReportCategory').onchange=syncSub;
     get('healthReportPrivacy').onchange=()=>{access=null;};
-    syncCategory();
+    syncRecordFilters();
     bind(root,'healthRunReport',()=>{
       if(root.querySelector('.ofa-health-member-search-overlay,.ofa-health-period-overlay'))return;
       if(healthMemberRequired(root,'healthReportMember'))form.requestSubmit();
@@ -929,11 +960,12 @@
         const run=get('healthRunReport');run.disabled=true;
         try{
           const privacy=val(root,'healthReportPrivacy'),reportType=val(root,'healthReportType');
-          const dates=periodDates(val(root,'healthReportPeriod'),val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
-          const filters=Object.assign({privacy,memberId:val(root,'healthReportMember'),recordType:val(root,'healthReportRecordType'),category:val(root,'healthReportCategory'),subCategory:val(root,'healthReportSub'),doctor:val(root,'healthReportDoctor'),facility:val(root,'healthReportFacility'),description:val(root,'healthReportDescription')},dates);
+          const periodChoice=val(root,'healthReportPeriod');
+          const dates=periodDates(periodChoice,val(root,'healthReportAnchor'),val(root,'healthReportFrom'),val(root,'healthReportTo'));
+          const filters=Object.assign({privacy,memberId:val(root,'healthReportMember'),recordType:val(root,'healthReportRecordType'),category:val(root,'healthReportCategory'),subCategory:val(root,'healthReportSub'),doctor:val(root,'healthReportDoctor'),facility:val(root,'healthReportFacility'),description:val(root,'healthReportDescription'),followUpDate:val(root,'healthReportFollow'),testType:val(root,'healthReportTest'),vaccination:val(root,'healthReportVaccine')},dates);
           if(privacy!=='Normal')await ensureAccess(root);
           status(root,'Loading report…');const res=await request('healthList',{filters:JSON.stringify(filters)},ctx);
-          if(root.isConnected)renderReport(res.records,members,reportType,ctx,privacy);
+          if(root.isConnected)renderReport(res.records,members,reportType,ctx,privacy,periodChoice);
         }catch(err){if(root.isConnected)status(root,err.message,'error');}
         finally{run.disabled=false;}
       };
@@ -976,14 +1008,45 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
     menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>close(true),{capture:true}));
     return close;
   }
-  function renderReport(records,members,type,ctx,privacy){
+  function healthTestTypeText(record){
+    const details=record.details||{};
+    if(record.recordType==='Diagnostic Tests')return details.testType||record.subCategory||'';
+    if(record.recordType==='Lab Tests'){
+      const names=(Array.isArray(details.testResults)?details.testResults:[]).map(row=>row.name).filter(Boolean);
+      return names.length?[...new Set(names)].join('; '):record.subCategory||record.category||'';
+    }
+    return '';
+  }
+  function healthVaccinationText(record){return record.recordType==='Vaccination'?(record.details||{}).vaccine||'':'';}
+  function healthAbstractPeriod(record,period){
+    const d=String(record.recordDate||'');
+    if(period==='Daily')return {key:d,label:healthDisplayDate(d)};
+    if(period==='Weekly'){
+      const range=periodDates('Week',d,'','');
+      return {key:range.from,label:healthDisplayDate(range.from)+' to '+healthDisplayDate(range.to)};
+    }
+    if(period==='Monthly')return {key:d.slice(0,7),label:HEALTH_MONTHS[Number(d.slice(5,7))-1]+' '+d.slice(0,4)};
+    if(period==='Yearly')return {key:d.slice(0,4),label:d.slice(0,4)};
+    return {key:'',label:''};
+  }
+  function healthAbstractData(records,names,period){
+    const grouped=['Daily','Weekly','Monthly','Yearly'].includes(period),groups=new Map();
+    records.forEach(record=>{
+      const date=healthAbstractPeriod(record,period),key=JSON.stringify([date.key,record.memberId,record.recordType]);
+      let item=groups.get(key);
+      if(!item){item={date,name:names.get(record.memberId)||record.memberId,type:record.recordType,count:0};groups.set(key,item);}
+      item.count++;
+    });
+    return Array.from(groups.values()).sort((a,b)=>b.date.key.localeCompare(a.date.key)||a.name.localeCompare(b.name)||a.type.localeCompare(b.type)).map((row,i)=>[i+1,...(grouped?[row.date.label]:[]),row.name,row.type,row.count]);
+  }
+  function renderReport(records,members,type,ctx,privacy,period='All'){
     const names=new Map(members.map(m=>[m.memberId,m.name+(m.source==='Other'?' (Other)':'')]));
-    const headers=type==='Abstract'?['S.No','Member','Record Type','Total']:['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Details','Follow-up Date','Reminder','Privacy','Attachments'];
+    const grouped=['Daily','Weekly','Monthly','Yearly'].includes(period);
+    const headers=type==='Abstract'?['S.No',...(grouped?[{Daily:'Date',Weekly:'Week',Monthly:'Month',Yearly:'Year'}[period]]:[]),'Member','Record Type','Total']:['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Test Type / Name','Vaccination','Details','Follow-up Date','Reminder','Privacy','Attachments'];
     let data=[];
     if(type==='Abstract'){
-      const groups=new Map();records.forEach(r=>{const key=JSON.stringify([r.memberId,r.recordType]);const item=groups.get(key)||[names.get(r.memberId)||r.memberId,r.recordType,0];item[2]++;groups.set(key,item);});
-      data=Array.from(groups.values()).map((r,i)=>[i+1,...r]);
-    }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,detailText(r),r.followUpDate,window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')]);
+      data=healthAbstractData(records,names,period);
+    }else data=records.map((r,i)=>[i+1,r.recordDate,r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,healthTestTypeText(r),healthVaccinationText(r),detailText(r),r.followUpDate,window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')]);
     const pureTable='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
     const table='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit / Files</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button>'+records[i].attachments.map((a,j)=>'<button class="ofa-health-link" data-attachment="'+i+':'+j+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>':'')+'</tr>').join('')+'</tbody></table>';
     const root=page(type+' Medical Reports','<div class="ofa-health-count">'+records.length+' record(s)</div><div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([healthDownloadMarkup(),button('healthReportBack','Back'),button('healthHome','Home')]));
