@@ -365,3 +365,16 @@
 .ofa-health .ofa-health-period-month-year{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;}
 .ofa-health .ofa-health-period-preview{text-align:center;font-size:13px;padding:7px 0;color:#2d5274;}
 @media(max-width:600px){.ofa-health #healthReportPeriodDisplay{font-size:10px!important;padding:0 1px!important;}.ofa-health .ofa-health-period-control:not(.is-full) #healthReportPeriod{font-size:12px!important;}}
+
+/* v20 Health member selection and registry */
+.ofa-health .ofa-health-main-member{max-width:480px;margin:0 auto 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+.ofa-health .ofa-health-main-member #healthMemberList{min-height:34px;white-space:nowrap}
+.ofa-health .ofa-health-menu .grid-btn:disabled{opacity:.40;cursor:not-allowed;pointer-events:none}
+.ofa-health .ofa-health-registry-dialog{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.ofa-health .ofa-health-registry-list{max-height:52vh;overflow:auto;margin:8px 0}
+.ofa-health .ofa-health-registry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:7px 0;border-bottom:1px solid #d7e5f2;gap:5px;font-size:14px}
+.ofa-health .ofa-health-registry-row>span{overflow-wrap:anywhere}
+.ofa-health .ofa-health-registry-options{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.ofa-health .ofa-health-registry-options[hidden]{display:none!important}
+
+.ofa-health input[type="hidden"]{display:none!important}
