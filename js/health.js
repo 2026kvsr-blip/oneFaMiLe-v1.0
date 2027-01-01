@@ -775,11 +775,15 @@
         healthLockedMember('healthMember',selected)+
         select('healthType','Record Type',profile?['Health Profile']:TYPES,r.recordType,'Select Type',true,profile||!!r.version)+
         field('healthDate','Record Date',r.recordDate,'date',true)+field('healthTime','Record Time',r.recordTime,'time')+
-        (profile?'':select('healthCategory','Category',[],r.category,'Select Type first')+select('healthSub','Sub Category',[],r.subCategory,'Select Category first')+field('healthDoctor','Doctor Name',r.doctor)+field('healthFacility','Hospital / Clinic / Lab',r.facility))+
-        field('healthDescription','Description',r.description,'textarea',false,true)+
+        (profile?field('healthDescription','Description',r.description,'textarea',false,true):
+          '<div id="healthCommonFields" class="ofa-health-grid wide">'+
+          select('healthCategory','Category',[],r.category,'Select Type first')+select('healthSub','Sub Category',[],r.subCategory,'Select Category first')+
+          field('healthDoctor','Doctor Name',r.doctor)+field('healthFacility','Hospital / Clinic / Lab',r.facility)+
+          field('healthDescription','Description',r.description,'textarea',false,true)+'</div>')+
         '<div id="healthDetails" class="wide"></div>'+
-        (profile?'':field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,false)+
-        window.ONEFAMILE_HEALTH_REMINDER.markup())+
+        (profile?'':'<details id="healthPrescriptionOptional" class="ofa-health-optional wide" hidden><summary>Other Prescription Details (optional)</summary><div id="healthPrescriptionOptionalBody" class="ofa-health-grid"></div></details>'+
+        field('healthFollow','Follow-up Date',r.followUpDate,'date')+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,false)+
+        '<details class="ofa-health-optional wide"'+(r.reminder&&r.reminder.enabled?' open':'')+'><summary>Reminder (optional)</summary>'+window.ONEFAMILE_HEALTH_REMINDER.markup()+'</details>')+
         '<div class="wide ofa-health-field"><label>Attachments (PDF / Photos)</label>'+
         '<div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="healthChooseFiles">Choose File</button><div id="healthAttachments" class="ofa-health-profile-slots"></div></div>'+
         '<span id="healthFileCount">0 files selected</span>'+
@@ -789,7 +793,18 @@
       nav(root);if(profile)root.querySelector('#healthBack').onclick=()=>openMenu();
       else if(fromReports)root.querySelector('#healthBack').onclick=e=>{e.stopImmediatePropagation();openReports();};
       const form=root.querySelector('#ofaHealthForm'),type=root.querySelector('#healthType'),details=root.querySelector('#healthDetails');
+      // Native validation can focus date/required controls even when optional sections are collapsed.
+      form.addEventListener('invalid',e=>{let section=e.target.closest('details');while(section){section.open=true;section=section.parentElement?.closest('details');}},true);
+
       const cat=root.querySelector('#healthCategory'),sub=root.querySelector('#healthSub');
+      const commonFields=root.querySelector('#healthCommonFields'),prescriptionOptional=root.querySelector('#healthPrescriptionOptional'),optionalBody=root.querySelector('#healthPrescriptionOptionalBody');
+      function arrangeCommonFields(){
+        if(profile)return;
+        const prescription=type.value==='Prescription';
+        prescriptionOptional.hidden=!prescription;
+        if(prescription){optionalBody.appendChild(commonFields);commonFields.classList.add('wide');}
+        else {details.parentElement.insertBefore(commonFields,details);}
+      }
       let rowCounter=0,kept=(r.attachments||[]).slice(),pending=[],busy=false,reviewBusy=false,reviewedKey='',importedKey='',sensitiveImported=false;
       if(!members.some(m=>m.memberId===selected.memberId)){rememberHealthMember(ctx,null);openMenu();return;}
       function syncSub(selected=''){if(!sub)return;const s=SCHEMA[type.value];sub.innerHTML=options(s&&cat.value?s.categories[cat.value]||[]:[],'Select Sub Category',selected);sub.disabled=!cat.value;}
@@ -797,7 +812,17 @@
         const list=details.querySelector('#healthDetailRows');
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return null;}
         const i=++rowCounter,block=document.createElement('div');block.className='ofa-health-detail-row';block.dataset.row=String(i);
-        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div><div class="ofa-health-grid">'+cfg.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthRow'+i+'_'+d.key,data[d.key]||'')).join('')+'</div>';
+        const renderFields=defs=>defs.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthRow'+i+'_'+d.key,data[d.key]||'')).join('');
+        let body;
+        if(cfg.key==='medicines'){
+          const order=['name','strength','dosage','frequency','startDate','endDate','medicineStatus'];
+          const core=order.map(key=>cfg.fields.find(d=>d.key===key)).filter(Boolean);
+          const optional=cfg.fields.filter(d=>!order.includes(d.key));
+          block.classList.add('ofa-health-medicine-card');
+          body='<div class="ofa-health-grid">'+renderFields(core)+
+            '<details class="ofa-health-optional wide medicine-more"><summary>More Medicine Details (optional)</summary><div class="ofa-health-grid">'+renderFields(optional)+'</div></details></div>';
+        }else body='<div class="ofa-health-grid">'+renderFields(cfg.fields)+'</div>';
+        block.innerHTML='<div class="ofa-health-detail-head"><strong>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove" aria-label="Remove '+esc(cfg.label)+'">Remove</button></div>'+body;
         if(cfg.key==='testResults'){
           const heading=block.querySelector('.ofa-health-detail-head strong');
           heading.style.color='#18864b';heading.style.fontWeight='700';
@@ -811,7 +836,7 @@
         const btn=details.querySelector('#healthReviewMedicines'),hint=details.querySelector('#healthReviewHint');
         if(!btn||!hint)return;
         btn.disabled=reviewBusy||!reviewCondition()||!val(root,'healthDate')||importedRows().length>0;
-        hint.textContent=!reviewCondition()?'Enter the same Treatment / Condition used in previous records.':reviewedKey===reviewKey()?'Previous medicines reviewed.':'Review previous medicines for this condition.';
+        hint.textContent=!reviewCondition()?'Use the same condition name for history.':reviewedKey===reviewKey()?'Reviewed.':'';
       }
       async function reviewPrevious(){
         if(reviewBusy||!same(ctx,current())||!root.isConnected||!reviewCondition())return false;
@@ -858,14 +883,19 @@
       }
       function syncType(data={},category='',subCategory=''){
         const s=SCHEMA[type.value];
+        arrangeCommonFields();
         if(cat){cat.innerHTML=options(s?Object.keys(s.categories):[],'Select Category',category);cat.disabled=!s;syncSub(subCategory);}
         if(!s){details.innerHTML='';return;}
-        details.innerHTML='<div class="ofa-health-section"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+s.fields.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthDetail_'+d.key,data[d.key]||'')).join('')+'</div>'+
-        (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+'</div>';
+        const render=defs=>defs.map(d=>dynamicField(Object.assign({},d,{required:false}),'healthDetail_'+d.key,data[d.key]||'')).join('');
+        const prescription=type.value==='Prescription',core=prescription?s.fields.filter(d=>d.key==='treatmentCondition'):s.fields;
+        const more=prescription?s.fields.filter(d=>d.key!=='treatmentCondition'):[];
+        details.innerHTML='<div class="ofa-health-section'+(prescription?' ofa-health-prescription-section':'')+'"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+render(core)+'</div>'+
+        (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+
+        (more.length?'<details class="ofa-health-optional"><summary>Prescription Notes (optional)</summary><div class="ofa-health-grid">'+render(more)+'</div></details>':'')+'</div>';
         if(type.value==='Prescription'&&!r.version){
           const condition=details.querySelector('#healthDetail_treatmentCondition');
           const review=document.createElement('div');review.className='ofa-health-prescription-review';
-          review.innerHTML=button('healthReviewMedicines','Review Previous Medicines')+'<small id="healthReviewHint"></small>';
+          review.innerHTML=button('healthReviewMedicines','Previous Medicines')+'<small id="healthReviewHint"></small>';
           condition.parentElement.insertAdjacentElement('afterend',review);
           review.querySelector('button').onclick=reviewPrevious;
           condition.addEventListener('input',syncReview);syncReview();
@@ -1458,33 +1488,66 @@ button('healthWord','Word')+button('healthExcel','Excel')+button('healthPDF','PD
       return medicines.length>1?([m.name,m.strength].filter(Boolean).join(' ')||'Medicine')+': '+(value||'—'):(value||'—');
     }).join('\n');
   }
+  function healthPrescriptionOtherDetails(r,m){
+    const d=r.details||{},lines=[];
+    const append=(label,value)=>{if(value)lines.push(label+': '+value);};
+    append('Time',r.recordTime);append('Category',r.category);append('Sub Category',r.subCategory);
+    append('Doctor',r.doctor);append('Hospital / Clinic / Lab',r.facility);
+    append('Description',r.description);append('Prescription Notes',d.remarks);
+    if(m){append('Food',m.food);append('Medicine Time',m.time);append('Instructions',m.notes);}
+    append('Follow-up Date',formatHealthDate(r.followUpDate));
+    if(r.reminder&&r.reminder.enabled)append('Reminder',window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder));
+    append('Privacy',r.privacy);
+    return lines.join(' • ');
+  }
+  function healthDetailedReportData(records,names,view){
+    const medicineRows=healthReportMedicineRows(records,view);
+    const showMedicines=records.some(r=>r.recordType==='Prescription');
+    const prescriptionOnly=records.length>0&&records.every(r=>r.recordType==='Prescription');
+    const medicineHeaders=['Treatment / Condition','Medicine','Strength','Dosage','Frequency','Status','Start Date','End Date'];
+    // Prescription-only reports omit unrelated columns; optional saved metadata is in Other Details.
+    const headers=prescriptionOnly?['S.No','Date','Member',...medicineHeaders,'Other Details','Attachments']:
+      ['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Test Type / Name','Vaccination',...(showMedicines?medicineHeaders:[]),'Details','Follow-up Date','Reminder','Privacy','Attachments'];
+    const data=[],recordIndexes=[];
+    records.forEach((r,recordIndex)=>{
+      const isPrescription=r.recordType==='Prescription';
+      const list=isPrescription&&medicineRows[recordIndex].length?medicineRows[recordIndex]:[null];
+      list.forEach(m=>{
+        const attachmentNames=r.attachments.map(a=>a.name).join('; ');
+        const medCells=isPrescription?[(r.details||{}).treatmentCondition||'Not entered',m?.name||'',m?.strength||'',m?.dosage||'',m?.frequency||'',m?(m.medicineStatus||'Unknown'):'',m?formatHealthDate(m.startDate):'',m?formatHealthDate(m.endDate):'']:Array(8).fill('');
+        let other=isPrescription?healthPrescriptionOtherDetails(r,m):detailText(r);
+        if(isPrescription&&view==='Latest'&&!m)other=['No medicine marked New / Continue / Active.',other].filter(Boolean).join('\n');
+        const common=[data.length+1,formatHealthDate(r.recordDate)];
+        const member=names.get(r.memberId)||r.memberId;
+        let row;
+        if(prescriptionOnly)row=[...common,member,...medCells,other,attachmentNames];
+        else{
+          // Prescriptions already have the common metadata in separate cells.
+          const detail=isPrescription?[(r.details||{}).remarks,m?.food?'Food: '+m.food:'',m?.time?'Medicine Time: '+m.time:'',m?.notes?'Instructions: '+m.notes:'',view==='Latest'&&!m?'No medicine marked New / Continue / Active.':''].filter(Boolean).join('\n'):detailText(r);
+          row=[...common,r.recordTime,member,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,healthTestTypeText(r),healthVaccinationText(r),...(showMedicines?medCells:[]),detail,formatHealthDate(r.followUpDate),window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,attachmentNames];
+        }
+        data.push(row);recordIndexes.push(recordIndex);
+      });
+    });
+    return {headers,data,recordIndexes,prescriptionOnly};
+  }
   function renderReport(records,members,type,ctx,privacy,period='All',recordView='History'){
     const names=new Map(members.map(m=>[m.memberId,m.name]));
     const grouped=['Daily','Weekly','Monthly','Yearly'].includes(period);
-    const showMedicines=type==='Detailed'&&records.some(r=>r.recordType==='Prescription');
-    const medicineHeaders=showMedicines?['Treatment / Condition','Medicine','Medicine Status','Medicine Start Date','Medicine End Date']:[];
-    const medicineRows=healthReportMedicineRows(records,recordView);
-    const headers=type==='Abstract'?['S.No',...(grouped?[{Daily:'Date',Weekly:'Week',Monthly:'Month',Yearly:'Year'}[period]]:[]),'Member','Record Type','Total']:['S.No','Date','Time','Member','Record Type','Category','Sub Category','Doctor','Hospital / Clinic / Lab','Description','Test Type / Name','Vaccination',...medicineHeaders,'Details','Follow-up Date','Reminder','Privacy','Attachments'];
-    let data=[];
-    if(type==='Abstract'){
-      data=healthAbstractData(records,names,period);
-    }else data=records.map((r,i)=>{
-      const medicines=medicineRows[i],isPrescription=r.recordType==='Prescription';
-      const displayRecord=isPrescription?Object.assign({},r,{details:Object.assign({},r.details,{medicines})}):r;
-      let detail=detailText(displayRecord);
-      if(isPrescription&&recordView==='Latest'&&!medicines.length)detail=[detail,'No medicine marked New / Continue / Active in the latest matching prescription.'].filter(Boolean).join('\n');
-      const medCells=showMedicines?(isPrescription?[(r.details||{}).treatmentCondition||'Not entered',healthMedicineColumn(medicines,'name'),healthMedicineColumn(medicines,'medicineStatus'),healthMedicineColumn(medicines,'startDate'),healthMedicineColumn(medicines,'endDate')]:['','','','','']):[];
-      return [i+1,formatHealthDate(r.recordDate),r.recordTime,names.get(r.memberId)||r.memberId,r.recordType,r.category,r.subCategory,r.doctor,r.facility,r.description,healthTestTypeText(r),healthVaccinationText(r),...medCells,detail,formatHealthDate(r.followUpDate),window.ONEFAMILE_HEALTH_REMINDER.format(r.reminder),r.privacy,r.attachments.map(a=>a.name).join('; ')];
-    });
+    const detailed=type==='Detailed'?healthDetailedReportData(records,names,recordView):null;
+    const headers=detailed?detailed.headers:['S.No',...(grouped?[{Daily:'Date',Weekly:'Week',Monthly:'Month',Yearly:'Year'}[period]]:[]),'Member','Record Type','Total'];
+    const data=detailed?detailed.data:healthAbstractData(records,names,period);
     const pureTable='<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-    // Attachment links live in their own column; the last column is Edit only.
-    const table='<table><thead><tr>'+headers.map(h=>'<th'+(h==='Details'?' class="ofa-health-details-col"':'')+'>'+esc(h)+'</th>').join('')+(type==='Detailed'?'<th>Edit</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>'<tr>'+row.map((v,j)=>{
-      if(type==='Detailed'&&j===headers.length-1){
-        return '<td>'+records[i].attachments.map((a,k)=>'<button class="ofa-health-link" data-attachment="'+i+':'+k+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>';
-      }
-      return '<td'+(headers[j]==='Details'?' class="ofa-health-details-col"':'')+'>'+esc(v)+'</td>';
-    }).join('')+(type==='Detailed'?'<td><button type="button" class="ofa-health-link" data-edit="'+i+'">Edit</button></td>':'')+'</tr>').join('')+'</tbody></table>';
-    const root=page(type+' Medical Reports','<div class="ofa-health-count">'+(type==='Detailed'?(recordView==='Latest'?'Latest recorded entries':'History')+' • ':'')+records.length+' record(s)</div>'+(type==='Detailed'&&recordView==='Latest'?'<small>Latest matching records. Prescriptions show New / Continue / Active medicines only. Untagged prescriptions and other statuses remain in History. This is recorded status, not verified current use.</small>':'')+'<div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([healthDownloadMarkup(),button('healthReportBack','Back'),button('healthHome','Home')]));
+    const colClass=h=>h==='Details'?' class="ofa-health-details-col"':h==='Other Details'?' class="ofa-health-prescription-notes"':h==='Start Date'||h==='End Date'?' class="ofa-health-report-date-col"':'';
+    const table='<table'+(detailed?.prescriptionOnly?' class="ofa-health-prescription-table"':'')+'><thead><tr>'+headers.map(h=>'<th'+colClass(h)+'>'+esc(h)+'</th>').join('')+(detailed?'<th>Edit</th>':'')+'</tr></thead><tbody>'+data.map((row,i)=>{
+      const recordIndex=detailed?detailed.recordIndexes[i]:-1,record=detailed?records[recordIndex]:null;
+      return '<tr>'+row.map((v,j)=>{
+        if(detailed&&j===headers.length-1)return '<td>'+record.attachments.map((a,k)=>'<button class="ofa-health-link" data-attachment="'+recordIndex+':'+k+'" type="button">'+esc(a.name)+'</button>').join('')+'</td>';
+        return '<td'+colClass(headers[j])+'>'+esc(v)+'</td>';
+      }).join('')+(detailed?'<td><button type="button" class="ofa-health-link" data-edit="'+recordIndex+'">Edit</button></td>':'')+'</tr>';
+    }).join('')+'</tbody></table>';
+    const count=records.length+' record(s)'+(detailed&&detailed.data.length!==records.length?' • '+detailed.data.length+' rows':'');
+    const root=page(type+' Medical Reports','<div class="ofa-health-count">'+(detailed?(recordView==='Latest'?'Latest recorded entries':'History')+' • ':'')+count+'</div>'+(detailed&&recordView==='Latest'?'<small>Latest matching records. Prescriptions show New / Continue / Active medicines only. Untagged prescriptions and other statuses remain in History. This is recorded status, not verified current use.</small>':'')+'<div class="ofa-health-table">'+(data.length?table:'No matching records.')+'</div>',actions([healthDownloadMarkup(),button('healthReportBack','Back'),button('healthHome','Home')]));
     const closeDownload=bindHealthDownload(root);
     bind(root,'healthReportBack',()=>{closeDownload();openReports();});
     bind(root,'healthHome',()=>{closeDownload();goHome();});
