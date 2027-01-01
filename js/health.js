@@ -665,7 +665,98 @@
     return '<div class="ofa-health-field'+(wide?' wide':'')+'"><label for="'+id+'">'+esc(label)+(required?' *':'')+'</label>'+tag+'</div>';
   }
   function val(root,id){const e=root.querySelector('#'+id);return e?e.value.trim():'';}
+  // Editable condition field: suggestions are labels, not validation rules.
+  const HEALTH_CONDITION_OPTIONS=Object.freeze([
+    ['BP','BP – High Blood Pressure (Hypertension)'],
+    ['Sugar','Sugar – Diabetes'],
+    ['Cholesterol','Cholesterol'],
+    ['Thyroid','Thyroid'],
+    ['Heart Disease','Heart Disease'],
+    ['Asthma','Asthma'],
+    ['Respiratory Condition','Respiratory Condition'],
+    ['Kidney Disease','Kidney Disease'],
+    ['Liver Disease','Liver Disease'],
+    ['Gastric / Acidity','Gastric / Acidity'],
+    ['Arthritis','Arthritis / Joint Pain'],
+    ['Bone / Muscle Condition','Bone / Muscle Condition'],
+    ['Neurological Condition','Neurological / Nerve Condition'],
+    ['Migraine','Migraine'],
+    ['Allergy','Allergy'],
+    ['Skin Condition','Skin Condition'],
+    ['Eye Condition','Eye Condition'],
+    ['ENT Condition','ENT Condition'],
+    ['Dental Condition','Dental Condition'],
+    ['Vitamin Deficiency','Vitamin Deficiency'],
+    ['Infection','Infection'],
+    ['Other Pain','Other Pain']
+  ]);
+  function healthConditionChoices(text=''){
+    const q=String(text).trim().toLowerCase();
+    return HEALTH_CONDITION_OPTIONS.filter(([value,label])=>!q||value.toLowerCase().includes(q)||label.toLowerCase().includes(q));
+  }
+  function healthConditionField(id,label,value='',wide=false,required=false){
+    return '<div class="ofa-health-field'+(wide?' wide':'')+'"><label for="'+id+'">'+esc(label)+(required?' *':'')+'</label>'+
+      '<div class="ofa-health-condition-picker" data-health-condition-picker>'+
+      '<div class="ofa-health-condition-input"><input id="'+id+'" type="text" maxlength="250" autocomplete="off" placeholder="Select or type" value="'+esc(value)+'"'+(required?' required':'')+'>'+
+      '<button type="button" class="ofa-health-condition-toggle" aria-label="Choose treatment or condition" aria-expanded="false" aria-controls="'+id+'Choices">▾</button></div>'+
+      '<div id="'+id+'Choices" class="ofa-health-condition-options" aria-label="Suggested conditions" hidden></div></div></div>';
+  }
+  function bindHealthCondition(root,id){
+    const input=root.querySelector('#'+id);
+    if(!input)return null;
+    const picker=input.closest('[data-health-condition-picker]');
+    if(!picker)return null;
+    const toggle=picker.querySelector('.ofa-health-condition-toggle'),list=picker.querySelector('.ofa-health-condition-options');
+    const close=()=>{list.hidden=true;toggle.setAttribute('aria-expanded','false');};
+    function render(query){
+      list.replaceChildren();
+      const choices=healthConditionChoices(query);
+      for(const [value,label] of choices){
+        const option=document.createElement('button');
+        option.type='button';option.className='ofa-health-condition-choice';option.textContent=label;
+        option.addEventListener('pointerdown',e=>e.preventDefault());
+        option.onclick=()=>{
+          if(input.disabled)return;
+          input.value=value;close();input.focus();
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          input.dispatchEvent(new Event('change',{bubbles:true}));
+          close();
+        };
+        list.appendChild(option);
+      }
+      if(!choices.length){
+        const hint=document.createElement('div');hint.className='ofa-health-condition-hint';
+        hint.textContent='No matching suggestion. Your typed condition can be used.';list.appendChild(hint);
+      }
+    }
+    function show(query=''){
+      if(input.disabled)return;
+      render(query);list.hidden=false;toggle.setAttribute('aria-expanded','true');
+    }
+    picker._healthCloseCondition=close;
+    picker._healthSyncCondition=()=>{toggle.disabled=input.disabled;if(input.disabled)close();};
+    toggle.onclick=()=>{if(!input.disabled){if(list.hidden)show();else close();}};
+    input.addEventListener('input',()=>show(input.value));
+    picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))close();});
+    picker.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!list.hidden){e.preventDefault();close();input.focus();return;}
+      if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+      if(list.hidden){if(e.key!=='ArrowDown')return;show();}
+      const items=Array.from(list.querySelectorAll('button'));
+      if(!items.length)return;
+      e.preventDefault();
+      const index=items.indexOf(document.activeElement),next=index<0?0:(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      items[next].focus();
+    });
+    if(!root._healthConditionOutsideBound){
+      root._healthConditionOutsideBound=true;
+      root.addEventListener('click',e=>root.querySelectorAll('[data-health-condition-picker]').forEach(p=>{if(!p.contains(e.target))p._healthCloseCondition?.();}));
+    }
+    picker._healthSyncCondition();
+    return picker;
+  }
   function dynamicField(def,id,value){
+    if(def.key==='treatmentCondition')return healthConditionField(id,def.label,value,!!def.wide,!!def.required);
     return def.type==='select'?select(id,def.label,def.choices,value,def.required?'Select':'Optional',!!def.required):field(id,def.label,value,def.type,!!def.required,!!def.wide);
   }
   async function ensureAccess(root){
@@ -892,11 +983,12 @@
         details.innerHTML='<div class="ofa-health-section'+(prescription?' ofa-health-prescription-section':'')+'"><h3>'+esc(type.value)+'</h3><div class="ofa-health-grid">'+render(core)+'</div>'+
         (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+
         (more.length?'<details class="ofa-health-optional"><summary>Prescription Notes (optional)</summary><div class="ofa-health-grid">'+render(more)+'</div></details>':'')+'</div>';
+        if(type.value==='Prescription')bindHealthCondition(root,'healthDetail_treatmentCondition');
         if(type.value==='Prescription'&&!r.version){
           const condition=details.querySelector('#healthDetail_treatmentCondition');
           const review=document.createElement('div');review.className='ofa-health-prescription-review';
           review.innerHTML=button('healthReviewMedicines','Previous Medicines')+'<small id="healthReviewHint"></small>';
-          condition.parentElement.insertAdjacentElement('afterend',review);
+          condition.closest('.ofa-health-field').insertAdjacentElement('afterend',review);
           review.querySelector('button').onclick=reviewPrevious;
           condition.addEventListener('input',syncReview);syncReview();
         }
@@ -1348,16 +1440,18 @@
       select('healthReportCategory','Category',[],'','Any')+select('healthReportSub','Sub Category',[],'','Any')+
       field('healthReportDoctor','Doctor Name')+field('healthReportFacility','Hospital / Clinic / Lab')+
       field('healthReportFollow','Follow-up Date','','date')+field('healthReportTest','Test Type / Name')+
-      field('healthReportVaccine','Vaccination')+field('healthReportCondition','Treatment / Condition')+field('healthReportDescription','Description','','text',false,true)+'</div></form>',actions([button('healthRunReport','Show Report',true),button('healthReportReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]));
+      field('healthReportVaccine','Vaccination')+healthConditionField('healthReportCondition','Treatment / Condition')+field('healthReportDescription','Description','','text',false,true)+'</div></form>',actions([button('healthRunReport','Show Report',true),button('healthReportReset','Reset'),button('healthBack','Back'),button('healthHome','Home')]));
     nav(root);bind(root,'healthReportReset',openReports);
     const get=id=>root.querySelector('#'+id),form=get('healthReportForm');
     const syncCategory=()=>{const t=get('healthReportRecordType').value,all=t?Object.keys(SCHEMA[t].categories):[...new Set(TYPES.flatMap(t=>Object.keys(SCHEMA[t].categories)))];get('healthReportCategory').innerHTML=options(all,'Any');syncSub();};
     const syncSub=()=>{const cat=get('healthReportCategory').value,t=get('healthReportRecordType').value;const list=t?(SCHEMA[t].categories[cat]||[]):[...new Set(TYPES.flatMap(t=>SCHEMA[t].categories[cat]||[]))];get('healthReportSub').innerHTML=options(list,'Any');get('healthReportSub').disabled=!cat;};
     bindHealthReportPeriod(root);
+    const reportConditionPicker=bindHealthCondition(root,'healthReportCondition');
     function syncRecordFilters(){
       syncCategory();
       const type=get('healthReportRecordType').value,test=get('healthReportTest'),vaccine=get('healthReportVaccine'),condition=get('healthReportCondition');
       condition.disabled=!!type&&type!=='Prescription';if(condition.disabled)condition.value='';
+      reportConditionPicker?._healthSyncCondition();
       test.disabled=!!type&&!['Lab Tests','Diagnostic Tests'].includes(type);
       vaccine.disabled=!!type&&type!=='Vaccination';
       if(test.disabled)test.value='';
