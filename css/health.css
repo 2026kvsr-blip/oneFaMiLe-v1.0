@@ -378,3 +378,18 @@
 .ofa-health .ofa-health-registry-options[hidden]{display:none!important}
 
 .ofa-health input[type="hidden"]{display:none!important}
+
+/* v21: fixed date display while native ISO date inputs retain native picker and validation */
+.ofa-health .ofa-health-date-format{position:relative;display:block;width:100%;min-width:0;height:34px;box-sizing:border-box}
+.ofa-health .ofa-health-date-format[hidden]{display:none!important}
+.ofa-health .ofa-health-date-format .ofa-health-date-text{display:flex;align-items:center;box-sizing:border-box;height:34px;width:100%;padding:0 7px;border:1px solid #9bb9d4;border-radius:8px;background:#fff;color:#20364b;font-size:15px;white-space:nowrap;overflow:hidden;pointer-events:none}
+.ofa-health .ofa-health-date-format input[type=date]{position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;opacity:0!important;z-index:1;cursor:pointer}
+.ofa-health .ofa-health-date-format.is-disabled .ofa-health-date-text{background:#eaf4ff;color:#526b80}
+.ofa-health .ofa-health-date-format:focus-within .ofa-health-date-text{outline:2px solid #4A9FE8;outline-offset:0}
+.ofa-health .ofa-health-reminder .ofa-health-date-text{justify-content:center;font-size:11px;padding:0 1px}
+.ofa-health .ofa-health-table .ofa-health-details-col{min-width:650px!important;width:650px!important;max-width:800px!important;white-space:pre-wrap;overflow-wrap:break-word}
+.ofa-health .ofa-health-prescription-review{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ofa-health .ofa-health-medicine-dialog{width:min(510px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.ofa-health .ofa-health-medicine-list{max-height:48vh;overflow:auto;margin:8px 0}
+.ofa-health .ofa-health-medicine-row{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #d7e5f2;padding:8px 0;overflow-wrap:anywhere}
+.ofa-health .ofa-health-medicine-dialog>small{display:block;margin:6px 0}
