@@ -393,3 +393,22 @@
 .ofa-health .ofa-health-medicine-list{max-height:48vh;overflow:auto;margin:8px 0}
 .ofa-health .ofa-health-medicine-row{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #d7e5f2;padding:8px 0;overflow-wrap:anywhere}
 .ofa-health .ofa-health-medicine-dialog>small{display:block;margin:6px 0}
+
+/* v22: compact prescription editing and single-medicine report rows */
+.ofa-health .ofa-health-optional{border:1px solid #c8d9eb;background:#f7fbff;border-radius:8px;padding:7px 8px;margin:3px 0;min-width:0;box-sizing:border-box}
+.ofa-health .ofa-health-optional[hidden]{display:none!important}
+.ofa-health .ofa-health-optional>summary{color:#2d5274;font-weight:600;font-size:13px;cursor:pointer}
+.ofa-health .ofa-health-optional[open]>summary{margin-bottom:8px}
+.ofa-health .ofa-health-optional #healthCommonFields{margin:0}
+.ofa-health .ofa-health-medicine-card{border:1px solid #c2d5e7;border-radius:10px;background:#fff;padding:8px;margin:7px 0}
+.ofa-health .ofa-health-medicine-card .ofa-health-detail-head{margin:0 0 7px}
+.ofa-health .ofa-health-medicine-card .medicine-more{margin:2px 0 0}
+.ofa-health .ofa-health-prescription-section{padding:7px 8px}
+.ofa-health .ofa-health-prescription-review{margin-bottom:5px}
+.ofa-health .ofa-health-prescription-review small:empty{display:none}
+.ofa-health .ofa-health-prescription-table th,.ofa-health .ofa-health-prescription-table td{padding:6px 8px;white-space:normal;vertical-align:top}
+.ofa-health .ofa-health-table .ofa-health-prescription-notes{min-width:420px;width:420px;max-width:560px;white-space:pre-wrap;overflow-wrap:break-word}
+.ofa-health .ofa-health-table .ofa-health-report-date-col{min-width:108px;width:108px;white-space:nowrap;text-align:center}
+.ofa-health .ofa-health-prescription-table th:nth-child(4),.ofa-health .ofa-health-prescription-table td:nth-child(4){min-width:120px}
+.ofa-health .ofa-health-prescription-table th:nth-child(5),.ofa-health .ofa-health-prescription-table td:nth-child(5){min-width:150px}
+.ofa-health .ofa-health-prescription-table th:nth-child(6),.ofa-health .ofa-health-prescription-table td:nth-child(6){min-width:80px}
