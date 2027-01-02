@@ -212,7 +212,7 @@
 /* oneFaMiLe - Health & Medical. Load AFTER common.js and app.js. */
 (function () {
   'use strict';
-  const SCHEMA = {"Doctor Consultation":{"categories":{"General Medicine":["General Consultation","Follow-up","Health Checkup"],"Specialist":["Cardiology","Orthopaedics","Neurology","Dermatology","ENT","Eye","Dental","Gynaecology","Paediatrics","Other Specialist"],"Others":["Other"]},"fields":[{"key":"reason","label":"Reason for Consultation","type":"textarea","wide":true},{"key":"symptoms","label":"Symptoms","type":"textarea","wide":true},{"key":"diagnosis","label":"Diagnosis","type":"textarea","wide":true},{"key":"advice","label":"Doctor’s Advice","type":"textarea","wide":true},{"key":"suggestedTests","label":"Suggested Tests","type":"textarea","wide":true},{"key":"prescribedMedicines","label":"Prescribed Medicines","type":"textarea","wide":true},{"key":"hospitalised","label":"Hospitalisation","type":"select","choices":["Yes","No"]},{"key":"admission","label":"Admission Date","type":"date"},{"key":"discharge","label":"Discharge Date","type":"date"},{"key":"treatment","label":"Treatment Details","type":"textarea","wide":true},{"key":"procedureDone","label":"Surgery / Procedure","type":"select","choices":["Yes","No"]},{"key":"procedureName","label":"Surgery / Procedure Name","type":"text"},{"key":"procedureDate","label":"Procedure Date","type":"date"},{"key":"surgeon","label":"Surgeon Name","type":"text"},{"key":"procedureDetails","label":"Procedure Details","type":"textarea","wide":true}],"rows":{"label":"Medicine","key":"medicines","fields":[{"key":"name","label":"Medicine Name (with strength)","type":"text"},{"key":"condition","label":"Treatment / Condition","type":"text"},{"key":"dosage","label":"Dosage / Schedule","type":"text"},{"key":"medicineChange","label":"Medicine Change","type":"select","choices":["First Medicine","In Addition To","Replacement","Continue","Stop"]},{"key":"medicineStatus","label":"Medicine Status","type":"select","choices":["New","Continue","Active","Stopped","Completed","Unknown"]},{"key":"startDate","label":"Start Date","type":"date"},{"key":"endDate","label":"End Date","type":"date"}]}},"Health Measurements":{"categories":{"Vitals":["Blood Pressure","Pulse","Temperature","Oxygen Saturation"],"Blood Sugar":["Fasting","Post Meal","Random"],"Body Measurements":["Weight","Height"],"Others":["Other"]},"fields":[{"key":"remarks","label":"Remarks","type":"textarea","wide":true}],"rows":{"label":"Measurement","key":"measurements","fields":[{"key":"measurement","label":"Measurement","type":"select","choices":["Blood Pressure (BP)","Pulse","Blood Sugar","Weight","Height","Temperature","SpO₂","Respiratory Rate","Other","Systolic BP (mmHg)","Diastolic BP (mmHg)","Pulse (bpm)","Blood Sugar (mg/dL)","Weight (kg)","Height (cm)","Temperature (°F)","Temperature (°C)","SpO₂ (%)"],"required":true},{"key":"value","label":"Value","type":"text","required":true},{"key":"context","label":"Measurement context","type":"select","choices":["Not specified","Fasting","Post Meal","Random","Before Medicine","After Medicine","Other"]},{"key":"unit","label":"Unit","type":"text"},{"key":"reference","label":"Reference Range","type":"text"},{"key":"referenceSource","label":"Reference Source","type":"text"},{"key":"remarks","label":"Notes","type":"text"}]}},"Lab Tests":{"categories":{"Blood":["Blood Count","Blood Sugar","Lipid Profile","Kidney Function","Liver Function","Thyroid","Other"],"Urine":["Routine","Culture","Other"],"Others":["Other"]},"fields":[{"key":"remarks","label":"Remarks","type":"textarea","wide":true}],"rows":{"label":"Test Result","key":"testResults","fields":[{"key":"name","label":"Test Name","type":"text","required":true},{"key":"value","label":"Result Value","type":"text"},{"key":"unit","label":"Unit","type":"text"},{"key":"reference","label":"Reference Range","type":"text"},{"key":"remarks","label":"Remarks","type":"text"},{"key":"referenceSource","label":"Reference Source","type":"text"}]}},"Diagnostic Tests":{"categories":{"Imaging":["X-Ray","MRI","CT Scan","Ultrasound","Other"],"Cardiac":["ECG","Echo","Other"],"Others":["Other"]},"fields":[{"key":"testType","label":"Test Type","type":"text"},{"key":"bodyPart","label":"Body Part","type":"text"},{"key":"findings","label":"Findings","type":"textarea","wide":true},{"key":"impression","label":"Impression","type":"textarea","wide":true},{"key":"remarks","label":"Doctor’s Remarks","type":"textarea","wide":true}]},"Prescription":{"categories":{"Prescription":["New Prescription","Repeat Prescription","Medication Change"],"Others":["Other"]},"fields":[{"key":"treatmentCondition","label":"Treatment / Condition","type":"text","wide":true},{"key":"remarks","label":"Prescription Notes","type":"textarea","wide":true}],"rows":{"label":"Medicine","key":"medicines","fields":[{"key":"name","label":"Medicine Name","type":"text","required":true},{"key":"medicineStatus","label":"Medicine Status","type":"select","choices":["New","Continue","Active","Stopped","Completed","Unknown"]},{"key":"strength","label":"Strength","type":"text"},{"key":"dosage","label":"Dosage (as prescribed)","type":"text"},{"key":"frequency","label":"Frequency (as prescribed)","type":"text"},{"key":"food","label":"Food Instruction","type":"select","choices":["Not specified","Before Food","After Food","With Food","Other"]},{"key":"startDate","label":"Start Date","type":"date"},{"key":"endDate","label":"End Date","type":"date"},{"key":"time","label":"Reminder / medicine time (as recorded)","type":"time"},{"key":"notes","label":"Additional instructions","type":"textarea","wide":true}]}},"Hospitalisation":{"categories":{"Hospitalisation":["Inpatient","Day Care","Emergency","Other"]},"fields":[{"key":"admission","label":"Admission Date","type":"date"},{"key":"discharge","label":"Discharge Date","type":"date"},{"key":"reason","label":"Reason for Admission","type":"textarea","wide":true},{"key":"diagnosis","label":"Diagnosis","type":"textarea","wide":true},{"key":"treatment","label":"Treatment Details","type":"textarea","wide":true},{"key":"summary","label":"Discharge Summary","type":"textarea","wide":true}]},"Surgery / Procedure":{"categories":{"Surgery":["Major Surgery","Minor Surgery","Other"],"Procedure":["Diagnostic Procedure","Treatment Procedure","Other"]},"fields":[{"key":"name","label":"Surgery / Procedure Name","type":"text","required":true},{"key":"surgeon","label":"Surgeon Name","type":"text"},{"key":"reason","label":"Reason","type":"textarea","wide":true},{"key":"procedure","label":"Procedure Details","type":"textarea","wide":true},{"key":"instructions","label":"Post-operative Instructions","type":"textarea","wide":true}]},"Vaccination":{"categories":{"Vaccination":["Routine","Booster","Travel","Other"]},"fields":[{"key":"vaccine","label":"Vaccine Name","type":"text","required":true},{"key":"dose","label":"Dose Number","type":"text"},{"key":"batch","label":"Batch Number","type":"text"},{"key":"nextDose","label":"Next Dose Date","type":"date"},{"key":"remarks","label":"Remarks","type":"textarea","wide":true}]},"Others":{"categories":{"Others":["Other"]},"fields":[{"key":"title","label":"Title","type":"text","required":true},{"key":"remarks","label":"Remarks","type":"textarea","wide":true}]},"Health Profile":{"categories":{},"fields":[{"key":"bloodGroup","label":"Blood Group","type":"select","choices":["Unknown","A+","A-","B+","B-","AB+","AB-","O+","O-"]},{"key":"height","label":"Height","type":"text"},{"key":"heightUnit","label":"Height Unit","type":"text"},{"key":"weight","label":"Weight","type":"text"},{"key":"weightUnit","label":"Weight Unit","type":"text"},{"key":"familyDoctor","label":"Family Doctor","type":"text"},{"key":"conditions","label":"Existing Health Conditions","type":"textarea","wide":true},{"key":"allergies","label":"Allergies","type":"textarea","wide":true},{"key":"medicines","label":"Regular Medicines (recorded)","type":"textarea","wide":true},{"key":"surgeries","label":"Previous Surgeries","type":"textarea","wide":true},{"key":"insurance","label":"Health Insurance Details","type":"textarea","wide":true}]}};
+  const SCHEMA = {"Doctor Consultation":{"categories":{"General Medicine":["General Consultation","Follow-up","Health Checkup"],"Specialist":["Cardiology","Orthopaedics","Neurology","Dermatology","ENT","Eye","Dental","Gynaecology","Paediatrics","Other Specialist"],"Others":["Other"]},"fields":[{"key":"reason","label":"Reason for Consultation","type":"textarea","wide":true},{"key":"symptoms","label":"Symptoms","type":"textarea","wide":true},{"key":"diagnosis","label":"Diagnosis","type":"textarea","wide":true},{"key":"advice","label":"Doctor’s Advice","type":"textarea","wide":true},{"key":"suggestedTests","label":"Suggested Tests","type":"textarea","wide":true},{"key":"prescribedMedicines","label":"Prescribed Medicines","type":"textarea","wide":true},{"key":"hospitalised","label":"Hospitalisation","type":"select","choices":["Yes","No"]},{"key":"admission","label":"Admission Date","type":"date"},{"key":"discharge","label":"Discharge Date","type":"date"},{"key":"treatment","label":"Treatment Details","type":"textarea","wide":true},{"key":"procedureDone","label":"Surgery / Procedure","type":"select","choices":["Yes","No"]},{"key":"procedureName","label":"Surgery / Procedure Name","type":"text"},{"key":"procedureDate","label":"Procedure Date","type":"date"},{"key":"surgeon","label":"Surgeon Name","type":"text"},{"key":"procedureDetails","label":"Procedure Details","type":"textarea","wide":true}],"rows":{"label":"Medicine","key":"medicines","fields":[{"key":"name","label":"Medicine Name (with strength)","type":"text"},{"key":"condition","label":"Treatment / Condition","type":"text"},{"key":"dosage","label":"Dosage / Schedule","type":"text"},{"key":"medicineChange","label":"Medicine Change","type":"select","choices":["First Medicine","In Addition To","Replacement","Continue","Stop"]},{"key":"medicineStatus","label":"Medicine Status","type":"select","choices":["New","Continue","Active","Stopped","Completed","Unknown"]},{"key":"startDate","label":"Start Date","type":"date"},{"key":"endDate","label":"End Date","type":"date"}]}},"Health Measurements":{"categories":{"Vitals":["Blood Pressure","Pulse","Temperature","Oxygen Saturation"],"Blood Sugar":["Fasting","Post Meal","Random"],"Body Measurements":["Weight","Height"],"Others":["Other"]},"fields":[{"key":"remarks","label":"Remarks","type":"textarea","wide":true}],"rows":{"label":"Measurement","key":"measurements","fields":[{"key":"measurement","label":"Measurement","type":"select","choices":["Blood Pressure (BP)","Pulse","Blood Sugar","Weight","Height","Temperature","SpO₂","Respiratory Rate","Other","Systolic BP (mmHg)","Diastolic BP (mmHg)","Pulse (bpm)","Blood Sugar (mg/dL)","Weight (kg)","Height (cm)","Temperature (°F)","Temperature (°C)","SpO₂ (%)"],"required":true},{"key":"value","label":"Value","type":"text","required":true},{"key":"context","label":"Measurement context","type":"select","choices":["Not specified","Fasting","Post Meal","Random","Before Medicine","After Medicine","Other"]},{"key":"unit","label":"Unit","type":"text"},{"key":"reference","label":"Reference Range","type":"text"},{"key":"referenceSource","label":"Reference Source","type":"text"},{"key":"remarks","label":"Notes","type":"text"}]}},"Lab Tests":{"categories":{"Blood":["Blood Count","Blood Sugar","Lipid Profile","Kidney Function","Liver Function","Thyroid","Other"],"Urine":["Routine","Culture","Other"],"Others":["Other"]},"fields":[{"key":"remarks","label":"Remarks","type":"textarea","wide":true}],"rows":{"label":"Test Result","key":"testResults","fields":[{"key":"name","label":"Test Name","type":"text","required":true},{"key":"value","label":"Result Value","type":"text"},{"key":"unit","label":"Unit","type":"text"},{"key":"reference","label":"Reference Range","type":"text"},{"key":"remarks","label":"Remarks","type":"text"},{"key":"referenceSource","label":"Reference Source","type":"text"}]}},"Diagnostic Tests":{"categories":{"Imaging":["X-Ray","MRI","CT Scan","Ultrasound","Other"],"Cardiac":["ECG","Echo","Other"],"Others":["Other"]},"fields":[{"key":"testType","label":"Test Type","type":"text"},{"key":"bodyPart","label":"Body Part","type":"text"},{"key":"findings","label":"Findings","type":"textarea","wide":true},{"key":"impression","label":"Impression","type":"textarea","wide":true},{"key":"remarks","label":"Doctor’s Remarks","type":"textarea","wide":true}]},"Prescription":{"categories":{"Prescription":["New Prescription","Repeat Prescription","Medication Change"],"Others":["Other"]},"fields":[{"key":"treatmentCondition","label":"Treatment / Condition","type":"text","wide":true},{"key":"remarks","label":"Prescription Notes","type":"textarea","wide":true}],"rows":{"label":"Medicine","key":"medicines","fields":[{"key":"name","label":"Medicine Name","type":"text","required":true},{"key":"medicineStatus","label":"Medicine Status","type":"select","choices":["New","Continue","Active","Stopped","Completed","Unknown"]},{"key":"strength","label":"Strength","type":"text"},{"key":"dosage","label":"Dosage (as prescribed)","type":"text"},{"key":"frequency","label":"Frequency (as prescribed)","type":"text"},{"key":"food","label":"Food Instruction","type":"select","choices":["Not specified","Before Food","After Food","With Food","Other"]},{"key":"startDate","label":"Start Date","type":"date"},{"key":"endDate","label":"End Date","type":"date"},{"key":"time","label":"Reminder / medicine time (as recorded)","type":"time"},{"key":"notes","label":"Additional instructions","type":"textarea","wide":true}]}},"Hospitalisation":{"categories":{"Hospitalisation":["Inpatient","Day Care","Emergency","Other"]},"fields":[{"key":"admission","label":"Admission Date","type":"date"},{"key":"discharge","label":"Discharge Date","type":"date"},{"key":"reason","label":"Reason for Admission","type":"textarea","wide":true},{"key":"diagnosis","label":"Diagnosis","type":"textarea","wide":true},{"key":"treatment","label":"Treatment Details","type":"textarea","wide":true},{"key":"summary","label":"Discharge Summary","type":"textarea","wide":true}]},"Surgery / Procedure":{"categories":{"Surgery":["Major Surgery","Minor Surgery","Other"],"Procedure":["Diagnostic Procedure","Treatment Procedure","Other"]},"fields":[{"key":"name","label":"Surgery / Procedure Name","type":"text","required":true},{"key":"surgeon","label":"Surgeon Name","type":"text"},{"key":"reason","label":"Reason","type":"textarea","wide":true},{"key":"procedure","label":"Procedure Details","type":"textarea","wide":true},{"key":"instructions","label":"Post-operative Instructions","type":"textarea","wide":true}]},"Vaccination":{"categories":{"Vaccination":["Routine","Booster","Travel","Other"]},"fields":[{"key":"vaccine","label":"Vaccine Name","type":"text","required":true},{"key":"dose","label":"Dose Number","type":"text"},{"key":"batch","label":"Batch Number","type":"text"},{"key":"nextDose","label":"Next Dose Date","type":"date"},{"key":"remarks","label":"Remarks","type":"textarea","wide":true}]},"Others":{"categories":{"Others":["Other"]},"fields":[{"key":"title","label":"Title","type":"text","required":true},{"key":"remarks","label":"Remarks","type":"textarea","wide":true}]},"Health Profile":{"categories":{},"fields":[{"key":"bloodGroup","label":"Blood Group","type":"select","choices":["Unknown","A+","A-","B+","B-","AB+","AB-","O+","O-"]},{"key":"dob","label":"Date of Birth","type":"date"},{"key":"height","label":"Height","type":"text"},{"key":"heightUnit","label":"Height Unit","type":"text"},{"key":"weight","label":"Weight","type":"text"},{"key":"weightUnit","label":"Weight Unit","type":"text"},{"key":"familyDoctor","label":"Family Doctor","type":"text"},{"key":"conditions","label":"Existing Health Conditions","type":"textarea","wide":true},{"key":"allergies","label":"Allergies","type":"textarea","wide":true},{"key":"medicines","label":"Regular Medicines (recorded)","type":"textarea","wide":true},{"key":"surgeries","label":"Previous Surgeries","type":"textarea","wide":true},{"key":"insurance","label":"Health Insurance Details","type":"textarea","wide":true}]}};
   const TYPES=Object.keys(SCHEMA).filter(t=>t!=='Health Profile');
   const $=id=>document.getElementById(id);
   const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
@@ -855,7 +855,7 @@
   }
   function healthEntryFormMarkup(r,selected,profile){
     const attachments='<div class="wide ofa-health-field ofa-health-entry-files"><label>Attachments (PDF / Photos)</label>'+
-      '<div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="healthChooseFiles">Choose File</button><div id="healthAttachments" class="ofa-health-profile-slots"></div></div>'+
+      '<div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="healthChooseFiles" class="ofa-health-choose-files">Choose File</button><div id="healthAttachments" class="ofa-health-profile-slots"></div></div>'+
       '<span id="healthFileCount">0 files selected</span>'+
       '<input id="healthFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>'+
       '<small>Max 5 files • Photo 8 MB before compression • PDF 2 MB • 5 MB total saved</small></div>';
@@ -1001,30 +1001,86 @@
     catch(err){if(controller.signal.aborted)throw Error('Unable to load saved details. Try again.');throw err;}
     finally{clearTimeout(timer);}
   }
+  // V29: one editable field with an attached list button (no separate Saved List control).
   function healthEntryLookupField(id,label,value='',key='doctor',type='text',wide=false){
     const plain=field(id,label,value,type,false,wide);
-    return plain.replace('</div>','<select id="'+id+'History" data-health-lookup-key="'+key+'" data-health-lookup-input="'+id+'" aria-label="Saved '+esc(label)+'" disabled><option value="">Saved list</option></select></div>');
+    const start=plain.indexOf('<input'),control=plain.slice(start,-6);
+    return plain.slice(0,start)+'<div class="ofa-health-lookup-picker" data-health-lookup-key="'+key+'" data-health-lookup-input="'+id+'"><div class="ofa-health-lookup-control">'+control+
+      '<button type="button" class="ofa-health-lookup-toggle" aria-label="Open '+esc(label)+' list" aria-expanded="false" aria-controls="'+id+'History">▾</button></div>'+
+      '<div id="'+id+'History" class="ofa-health-lookup-options" aria-label="'+esc(label)+' suggestions" role="group" hidden></div></div></div>';
   }
-  function healthBindEntryLookups(root,rows){
+  function healthEntryLookupChoices(rows,key,id,active,all=false){
+    const matched=healthLookupValues(rows,key,all||['reason','diagnosis','dosage'].includes(key)?{}:active);
+    const presets=key==='reason'?HEALTH_REASON_PRESETS:key==='diagnosis'?HEALTH_DIAGNOSIS_PRESETS:key==='dosage'?HEALTH_DOSAGE_PRESETS:key==='test'?(id==='healthDetail_testType'?HEALTH_DIAGNOSTIC_PRESETS:HEALTH_TEST_PRESETS):[];
+    const seen=new Set();
+    return presets.concat(matched).filter(v=>{const n=healthLookupNorm(v);if(seen.has(n))return false;seen.add(n);return true;});
+  }
+  function healthCloseEntryLookup(picker,focus=false){
+    const menu=picker.querySelector('.ofa-health-lookup-options'),toggle=picker.querySelector('.ofa-health-lookup-toggle');
+    menu.hidden=true;menu.innerHTML='';menu._signature='';toggle.setAttribute('aria-expanded','false');
+    picker._lookupQuery='';picker._lookupAll=false;
+    if(focus&&!toggle.disabled)toggle.focus();
+  }
+  function healthBindEntryLookups(root,rows,state={}){
     const items=Array.from(root.querySelectorAll('[data-health-lookup-key]'));
-    const gather=()=>{const out={},tests=new Set();for(const el of items){const k=el.dataset.healthLookupKey,input=root.querySelector('#'+el.dataset.healthLookupInput);if(input?.value){if(k==='test')tests.add(input.value.trim());else out[k]=input.value.trim();}}if(tests.size===1)out.test=[...tests][0];return out;};
+    const gather=()=>{const out={},tests=new Set();for(const el of items){const k=el.dataset.healthLookupKey,input=root.querySelector('#'+el.dataset.healthLookupInput);if(input?.value){if(k==='test')tests.add(input.value.trim());else if(HEALTH_LOOKUP_KEYS.includes(k))out[k]=input.value.trim();}}if(tests.size===1)out.test=[...tests][0];return out;};
+    const allowed=()=>!state.canInteract||state.canInteract();
     function refresh(){
       const active=gather();
       for(const el of items){
-        const key=el.dataset.healthLookupKey,input=root.querySelector('#'+el.dataset.healthLookupInput);if(!input)continue;
-        // For the diagnostic field, offer standard test names even when no previous test is recorded.
-        let choices=healthLookupValues(rows,key,['reason','diagnosis','dosage'].includes(key)?{}:active);
-        const presets=key==='reason'?HEALTH_REASON_PRESETS:key==='diagnosis'?HEALTH_DIAGNOSIS_PRESETS:key==='dosage'?HEALTH_DOSAGE_PRESETS:key==='test'?(el.dataset.healthLookupInput==='healthDetail_testType'?HEALTH_DIAGNOSTIC_PRESETS:HEALTH_TEST_PRESETS):[];
-        const seen=new Set();choices=presets.concat(choices).filter(v=>{const n=healthLookupNorm(v);if(seen.has(n))return false;seen.add(n);return true;});
-        el.innerHTML=healthLookupOptions(choices,key,'Saved list',input.value);
-        el.value=choices.includes(input.value)?input.value:'';
-        el.disabled=!choices.length;
+        const key=el.dataset.healthLookupKey,id=el.dataset.healthLookupInput,input=root.querySelector('#'+id),menu=el.querySelector('.ofa-health-lookup-options');
+        if(!input||menu.hidden)continue;
+        const linked=healthEntryLookupChoices(rows,key,id,active,false),all=healthEntryLookupChoices(rows,key,id,active,true),query=healthLookupNorm(el._lookupQuery);
+        const choices=(el._lookupAll?all:linked).filter(v=>!query||healthLookupNorm(key==='followUpDate'?formatHealthDate(v):v).includes(query));
+        const showAll=!el._lookupAll&&all.length>linked.length;
+        const signature=JSON.stringify([choices,showAll,el._lookupAll,state.loading,state.error,state.loadLabel]);
+        if(menu._signature!==signature){
+          menu._signature=signature;
+          menu.innerHTML=choices.map(v=>'<button type="button" class="ofa-health-lookup-choice" data-lookup-value="'+esc(v)+'">'+esc(key==='followUpDate'?formatHealthDate(v):v)+'</button>').join('')+
+            (!choices.length?'<div class="ofa-health-lookup-hint">'+(state.loading?'Loading saved details…':query?'No matching entries. Continue typing manually.':'No matching saved entries. '+(key==='followUpDate'?'Choose a date directly.':'Enter manually.'))+'</div>':'')+
+            (showAll?'<button type="button" class="ofa-health-lookup-choice ofa-health-lookup-action" data-lookup-action="all">Show all saved entries</button>':'')+
+            (el._lookupAll?'<button type="button" class="ofa-health-lookup-choice ofa-health-lookup-action" data-lookup-action="linked">Show linked entries</button>':'')+
+            (state.error?'<div class="ofa-health-lookup-hint" role="status">'+esc(state.error)+'</div>':'')+
+            (state.request?'<button type="button" class="ofa-health-lookup-choice ofa-health-lookup-action" data-lookup-action="load"'+(state.loading?' disabled':'')+'>'+esc(state.loading?'Loading…':state.loadLabel||'Refresh Lists')+'</button>':'');
+        }
+        const rect=el.getBoundingClientRect();
+        menu.classList.toggle('opens-up',window.innerHeight-rect.bottom<Math.min(230,menu.scrollHeight+8)&&rect.top>window.innerHeight-rect.bottom);
       }
     }
     for(const el of items){
-      const input=root.querySelector('#'+el.dataset.healthLookupInput);if(!input)continue;
-      el.onchange=()=>{if(el.value){input.value=el.value;input._healthDateRefresh?.();input.dispatchEvent(new Event('change',{bubbles:true}));refresh();}};
-      input.oninput=refresh;input.onchange=()=>{refresh();if(el.dataset.healthLookupKey==='facility')root.querySelectorAll('[data-v26row]').forEach(row=>row._healthV28Refresh?.());};
+      const input=root.querySelector('#'+el.dataset.healthLookupInput),toggle=el.querySelector('.ofa-health-lookup-toggle'),menu=el.querySelector('.ofa-health-lookup-options');
+      if(!input)continue;
+      function open(){
+        if(!allowed())return;
+        items.forEach(other=>{if(other!==el)healthCloseEntryLookup(other);});
+        el._lookupAll=false;el._lookupQuery='';menu.hidden=false;toggle.setAttribute('aria-expanded','true');refresh();
+      }
+      toggle.onclick=()=>{if(!allowed())return;if(menu.hidden)open();else healthCloseEntryLookup(el);};
+      menu.onclick=e=>{
+        const b=e.target.closest('button');if(!b||b.disabled||!allowed())return;e.stopPropagation();
+        if(b.dataset.lookupAction==='all'||b.dataset.lookupAction==='linked'){
+          el._lookupAll=b.dataset.lookupAction==='all';el._lookupQuery='';refresh();return;
+        }
+        if(b.dataset.lookupAction==='load'){state.request?.();return;}
+        if(b.dataset.lookupValue!==undefined){
+          input.value=b.dataset.lookupValue;healthCloseEntryLookup(el);input._healthDateRefresh?.();
+          input.dispatchEvent(new Event('change',{bubbles:true}));toggle.focus();refresh();
+        }
+      };
+      input.oninput=()=>{if(!menu.hidden&&input.type!=='date')el._lookupQuery=input.value;refresh();};
+      input.onchange=()=>{refresh();if(el.dataset.healthLookupKey==='facility')root.querySelectorAll('[data-v26row]').forEach(row=>row._healthV28Refresh?.());};
+      input.onkeydown=e=>{
+        if(e.key==='ArrowDown'&&input.type!=='date'&&allowed()){e.preventDefault();if(menu.hidden)open();menu.querySelector('button:not(:disabled)')?.focus();}
+        if(e.key==='Enter'&&!menu.hidden&&input.type!=='date'){e.preventDefault();const choice=menu.querySelector('[data-lookup-value]');if(choice&&menu.querySelectorAll('[data-lookup-value]').length===1)choice.click();else healthCloseEntryLookup(el);}
+      };
+      el.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();healthCloseEntryLookup(el,true);}};
+    }
+    if(!root._healthEntryLookupOutsideBound){
+      root._healthEntryLookupOutsideBound=true;
+      root.addEventListener('click',e=>{
+        if(e.target.closest('.ofa-health-modal'))return;
+        root.querySelectorAll('[data-health-lookup-key]').forEach(p=>{if(!p.contains(e.target)&&!p.querySelector('.ofa-health-lookup-options').hidden)healthCloseEntryLookup(p);});
+      });
     }
     refresh();
   }
@@ -1078,8 +1134,50 @@
     return [];
   }
   // General adult reference only. Do not interpret a result, compare children or propose a treatment target.
-  function healthV28Reference(name,unit){
+  // Numeric references are general screening guides, not treatment/weight targets.
+  function healthV29Age(dob,date){
+    const valid=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+    if(!valid(dob)||!valid(date)||dob>date)return null;
+    const age=Number(date.slice(0,4))-Number(dob.slice(0,4))-(date.slice(5)<dob.slice(5)?1:0);
+    return age>=0&&age<=125?age:null;
+  }
+  function healthV29HeightMeters(value,unit){
+    const s=String(value||'').trim(),u=String(unit||'').trim().toLowerCase();let m;
+    if(u==='ft/in'){
+      const v=s.match(/^(\d+)\s*(?:'|ft|\/|-)\s*(\d+(?:\.\d+)?)\s*(?:"|in)?$/i);
+      if(!v||Number(v[2])>=12)return null;
+      m=(Number(v[1])*12+Number(v[2]))*.0254;
+    }else{
+      if(!/^\d+(?:\.\d+)?$/.test(s))return null;
+      const n=Number(s);
+      m=u==='cm'?n/100:u==='m'?n:u==='in'?n*.0254:NaN;
+    }
+    return Number.isFinite(m)&&m>=.4&&m<=2.8?m:null;
+  }
+  function healthV29GlucoseReference(unit,context){
+    if(!['mg/dL','mmol/L'].includes(unit))return {text:'',source:'Use the reference for the selected unit from the laboratory or clinician.'};
+    const mg=unit==='mg/dL';
+    if(context==='Fasting')return {text:mg?'70–99 mg/dL':'3.9–5.5 mmol/L',source:'MedlinePlus – fasting blood glucose general lab reference (8+ hours); not a personal target.'};
+    if(context==='Post Meal')return {text:mg?'<140 mg/dL (2 h)':'<7.8 mmol/L (2 h)',source:'NHM – 2-hour post-meal plasma glucose general reference; not a diabetes treatment target or diagnosis. Use only for a 2-hour reading.'};
+    if(context==='Random')return {text:mg?'Often ≤125 mg/dL':'Often ≤6.9 mmol/L',source:'MedlinePlus – random blood glucose varies with last meal and timing; no fixed normal range.'};
+    return {text:'',source:'Select Fasting, Post Meal (2 hours), or Random. Other contexts require the lab/clinician reference.'};
+  }
+  function healthV29WeightReference(unit,info={}){
+    const age=healthV29Age(info.dob,info.date);
+    if(age===null)return {text:'',source:'Date of birth and record date are needed for an age-appropriate reference.'};
+    if(age<20)return {text:'',source:'CDC – ages under 20 need age/sex-specific growth assessment; no adult BMI weight range.'};
+    const m=healthV29HeightMeters(info.height,info.heightUnit);
+    if(!m)return {text:'',source:'Enter Height in this record or use the authorized Health Profile height.'};
+    if(!['kg','lb'].includes(unit))return {text:'',source:'Choose kg or lb, or enter the clinician’s reference for another unit.'};
+    const multiplier=unit==='lb'?2.20462262185:1;
+    const lo=(18.5*m*m*multiplier).toFixed(1),hi=(25*m*m*multiplier).toFixed(1);
+    return {text:'≈ '+lo+'–<'+hi+' '+unit,source:'CDC – adult BMI screening category (18.5 to below 25); approximate range, not a weight goal.'+(info.profile?' Sensitive profile details.':' Current record height.'),protected:!!info.profile};
+  }
+
+  function healthV28Reference(name,unit,context='',info={}){
     const k=healthMeasureKey(name),u=String(unit||'');
+    if(k==='glucose')return healthV29GlucoseReference(u,context);
+    if(k==='weight')return healthV29WeightReference(u,info);
     if(k==='bp'&&u==='mmHg')return {text:'Systolic <120 and diastolic <80 mmHg',source:'AHA 2025 – general adult category, not personal target'};
     if(k==='systolic'&&u==='mmHg')return {text:'Systolic <120 mmHg (both BP values matter)',source:'AHA 2025 – general adult category'};
     if(k==='diastolic'&&u==='mmHg')return {text:'Diastolic <80 mmHg (both BP values matter)',source:'AHA 2025 – general adult category'};
@@ -1088,7 +1186,7 @@
     if(k==='pulse'&&u==='bpm')return {text:'60–100 bpm',source:'MedlinePlus – average healthy adult at rest'};
     if(k==='resp'&&u==='breaths/min')return {text:'12–18 breaths/min',source:'MedlinePlus – average healthy adult at rest'};
     if(k==='spo2'&&u==='%')return {text:'95–100%',source:'FDA – most healthy individuals; may vary with condition and altitude'};
-    return {text:'',source: k==='glucose'?'Reference depends on fasting/meal timing, measurement method and individual target.':k==='weight'||k==='height'?'No single reference range; depends on age and individual context.':''};
+    return {text:'',source:k==='height'?'No single reference height; depends on age and individual context.':''};
   }
   function healthV28PriorRange(rows,name,facility,unit,date=''){
     if(!name||!facility||!unit)return null;
@@ -1099,8 +1197,8 @@
     const list=[...new Set([...choices,...(unit?[unit]:[])])].filter(Boolean),selected=unit||list[0]||'';
     return '<div class="ofa-health-field ofa-health-v28-value-field"><label for="'+valueId+'">'+esc(label)+' / Unit</label><div class="ofa-health-v28-value-unit"><input id="'+valueId+'" type="text" inputmode="text" maxlength="250" value="'+esc(value||'')+'" placeholder="Value"><select id="'+unitId+'" aria-label="'+esc(label)+' unit">'+options(list,'Unit',selected)+'<option value="'+HEALTH_CUSTOM_UNIT+'">Custom…</option></select></div><input id="'+unitId+'Custom" type="text" maxlength="80" placeholder="Custom Unit" hidden></div>';
   }
-  function healthV28ReferenceMarkup(prefix,data){
-    return '<div class="ofa-health-field wide"><label for="'+prefix+'reference">Reference Range</label><input id="'+prefix+'reference" type="text" maxlength="250" value="'+esc(data.reference||'')+'" placeholder="Reference range (if available)"><input type="hidden" id="'+prefix+'referenceSource" value="'+esc(data.referenceSource||'')+'"><small id="'+prefix+'referenceHint" class="ofa-health-v28-reference-hint">'+esc(data.referenceSource||'')+'</small></div>';
+  function healthV28ReferenceMarkup(prefix,data,wide=true){
+    return '<div class="ofa-health-field'+(wide?' wide':'')+'"><label for="'+prefix+'reference">Reference Range</label><input id="'+prefix+'reference" type="text" maxlength="250" value="'+esc(data.reference||'')+'" placeholder="Reference range"><input type="hidden" id="'+prefix+'referenceSource" value="'+esc(data.referenceSource||'')+'"><small id="'+prefix+'referenceHint" class="ofa-health-v28-reference-hint">'+esc(data.referenceSource||'')+'</small><button type="button" id="'+prefix+'profileReference" class="ofa-health-reference-profile" hidden>Use Profile Details</button></div>';
   }
   function healthV28UnitValue(scope,id){
     const v=val(scope,id);
@@ -1117,46 +1215,69 @@
     const choices=isLab?healthV28TestUnits(name):healthV28MeasureUnits(name);
     const title=isLab?healthEntryLookupField(nameId,'Test Name',name,'test'):select(nameId,'Measurement',HEALTH_MEASURE_CHOICES.concat(name&&!HEALTH_MEASURE_CHOICES.includes(name)?[name]:[]),name,'Select Measurement');
     return title+healthV28UnitMarkup(prefix+'value',prefix+'unit',isLab?'Result':'Value',data.value||'',data.unit||'',choices)+
-      (isLab?'':select(prefix+'context','Measurement Context',cfg.fields.find(d=>d.key==='context').choices,data.context||'','Optional'))+
-      healthV28ReferenceMarkup(prefix,data)+field(prefix+'remarks','Notes',data.remarks||'','text',false,true);
+      (isLab?'':select(prefix+'context','Measurement Context',cfg.fields.find(d=>d.key==='context').choices.map(v=>v==='Post Meal'?{memberId:v,name:'Post Meal (2 hours)'}:v),data.context||'','Optional'))+
+      healthV28ReferenceMarkup(prefix,data,isLab)+field(prefix+'remarks','Notes',data.remarks||'','text',false,true);
   }
-  function healthV28BindMeasurement(block,prefix,cfg,data,root,lookupRows,preserveSaved=false){
-    const lab=cfg.key==='testResults',nameId=prefix+(lab?'name':'measurement'),name=block.querySelector('#'+nameId),unit=block.querySelector('#'+prefix+'unit'),custom=block.querySelector('#'+prefix+'unitCustom'),value=block.querySelector('#'+prefix+'value'),ref=block.querySelector('#'+prefix+'reference'),source=block.querySelector('#'+prefix+'referenceSource'),hint=block.querySelector('#'+prefix+'referenceHint');
-    let lastName=healthLookupNorm(name.value),manual=!!ref.value&&(!source.value||source.value==='Entered by user'),lastAuto=ref.value||'';
-    const setRef=(v,s,h)=>{ref.value=v;source.value=s;hint.textContent=h||s;lastAuto=v;};
-    function refresh(explicit=false){
+  function healthV28BindMeasurement(block,prefix,cfg,data,root,lookupRows,preserveSaved=false,weightAccess={}){
+    const lab=cfg.key==='testResults',nameId=prefix+(lab?'name':'measurement'),name=block.querySelector('#'+nameId),unit=block.querySelector('#'+prefix+'unit'),custom=block.querySelector('#'+prefix+'unitCustom'),value=block.querySelector('#'+prefix+'value'),ref=block.querySelector('#'+prefix+'reference'),source=block.querySelector('#'+prefix+'referenceSource'),hint=block.querySelector('#'+prefix+'referenceHint'),context=block.querySelector('#'+prefix+'context'),profileButton=block.querySelector('#'+prefix+'profileReference');
+    let lastName=healthLookupNorm(name.value),manual=!!ref.value&&(!source.value||source.value.startsWith('Entered by user')),protectedReference=/Sensitive profile/i.test(source.value);
+    const setRef=(v,s,h,protectedValue=false)=>{ref.value=v;ref.title=v;source.value=s;hint.textContent=h||s;protectedReference=protectedValue;};
+    function refresh(){
       const current=healthLookupNorm(name.value),facility=val(root,'healthFacility'),date=val(root,'healthDate');
       const nameChanged=current!==lastName;
       if(nameChanged){lastName=current;if(value.value)value.value='';manual=false;setRef('','','');}
+      if(protectedReference&&(!weightAccess.permitted?.())){
+        manual=false;setRef('','','');
+      }
       const priorUnit=healthV28UnitValue(block,prefix+'unit'),prevChoice=unit.value;
       const matching=lab?lookupRows().filter(r=>healthLookupNorm(r.test)===current&&facility&&healthLookupNorm(r.facility)===healthLookupNorm(facility)&&r.unit).map(r=>r.unit):[];
       const units=[...new Set([...(lab?healthV28TestUnits(name.value):healthV28MeasureUnits(name.value)),...matching,...(!nameChanged&&priorUnit?[priorUnit]:[])])];
       const chosen=nameChanged?units[0]||'':prevChoice===HEALTH_CUSTOM_UNIT?HEALTH_CUSTOM_UNIT:priorUnit||units[0]||'';
-      unit.innerHTML=options(units,'Unit',chosen)+'<option value="'+HEALTH_CUSTOM_UNIT+'">Custom…</option>';
-      unit.value=chosen;custom.hidden=chosen!==HEALTH_CUSTOM_UNIT;
+      const opts=options(units,'Unit',chosen)+'<option value="'+HEALTH_CUSTOM_UNIT+'">Custom…</option>';
+      if(unit._healthOptions!==opts){unit.innerHTML=opts;unit._healthOptions=opts;}
+      unit.value=chosen;unit.title=healthV28UnitValue(block,prefix+'unit');custom.hidden=chosen!==HEALTH_CUSTOM_UNIT;
+      if(profileButton)profileButton.hidden=true;
       if(!current){if(!manual)setRef('','','');return;}
-      const selected=healthV28UnitValue(block,prefix+'unit');
-      if(manual){hint.textContent='Entered reference – confirm for this result and unit.';return;}
+      const selected=healthV28UnitValue(block,prefix+'unit'),kind=healthMeasureKey(name.value);
+      const info=!lab&&kind==='weight'?weightAccess.info?.()||{}:{};
+      if(!lab&&kind==='weight'){
+        const age=healthV29Age(info.dob,info.date),needsProfile=(age===null||age>=20&&!healthV29HeightMeters(info.height,info.heightUnit));
+        if(needsProfile&&weightAccess.offer?.()){
+          profileButton.hidden=false;profileButton.disabled=!!weightAccess.loading?.();
+          profileButton.textContent=weightAccess.loading?.()?'Loading…':'Use Profile Details';
+          if(!manual&&!ref.value)weightAccess.auto?.();
+        }
+      }
+      if(manual){hint.textContent=source.value||'Entered reference – confirm for this result and unit.';return;}
       if(lab){
         const prior=healthV28PriorRange(lookupRows(),name.value,facility,selected,date);
         if(prior)setRef(prior.reference,'Previous lab range; verify against current report','Previous range ('+formatHealthDate(prior.recordDate||'')+'). Confirm against current lab report.');
-        else setRef('','','Enter reference range printed on current laboratory report.');
+        else{
+          const testContext=/fasting blood sugar|fasting (?:plasma )?glucose|^fbs$/.test(current)?'Fasting':/^(?:postprandial blood sugar|postprandial glucose|ppbs)$/.test(current)?'Post Meal':/random blood sugar|random (?:plasma )?glucose|^rbs$/.test(current)?'Random':'';
+          const fallback=testContext?healthV29GlucoseReference(selected,testContext):null;
+          if(fallback?.text)setRef(fallback.text,fallback.source,fallback.source+' Confirm the timing and reference printed on the current lab report.');
+          else setRef('','','Enter reference range printed on current laboratory report.');
+        }
       }else{
-        const v=healthV28Reference(name.value,selected);
-        setRef(v.text,v.text?v.source:'',v.source||'Enter a reference only if applicable.');
+        const v=healthV28Reference(name.value,selected,context?.value||'',info);
+        setRef(v.text,v.text?v.source:'',v.source||'Enter a reference only if applicable.',!!v.protected);
       }
     }
-    ref.addEventListener('input',()=>{manual=true;source.value=ref.value?'Entered by user':'';hint.textContent='';});
-    name.addEventListener('change',()=>refresh(true));
-    healthV28BindUnit(block,prefix+'unit',prefix+'value',()=>{manual=false;setRef('','','');refresh();});
+    ref.addEventListener('input',()=>{manual=true;ref.title=ref.value;source.value=ref.value?(protectedReference?'Entered by user – based on Sensitive profile details':'Entered by user'):'';hint.textContent=source.value;});
+    name.addEventListener('change',()=>{refresh();weightAccess.refresh?.();});
+    context?.addEventListener('change',()=>{manual=false;setRef('','','');refresh();});
+    value.addEventListener('input',()=>{if(!lab&&healthMeasureKey(name.value)==='height')weightAccess.refresh?.();});
+    healthV28BindUnit(block,prefix+'unit',prefix+'value',()=>{manual=false;setRef('','','');refresh();weightAccess.refresh?.();});
+    if(profileButton)profileButton.onclick=()=>weightAccess.request?.();
     block._healthV28Refresh=()=>refresh();
-    // Existing ranges were saved with their source; do not erase them before saved history loads.
+    // Keep previously saved references until the user changes context or unit. Protected
+    // sources cannot be copied into Normal records via an automatic reference.
     if(data.reference&&preserveSaved){manual=true;hint.textContent=data.referenceSource||'Previously recorded reference – confirm for this result.';}
     refresh();
   }
 
   function healthV26FileMarkup(id,title){
-    return '<div class="ofa-health-field wide ofa-health-v26-file"><label>'+esc(title)+'</label><div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="'+id+'Choose">Choose File</button><div id="'+id+'Slots" class="ofa-health-profile-slots"></div></div><input id="'+id+'Input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><small id="'+id+'Count">0 files selected</small></div>';
+    return '<div class="ofa-health-field wide ofa-health-v26-file"><label>'+esc(title)+'</label><div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="'+id+'Choose" class="ofa-health-choose-files">Choose File</button><div id="'+id+'Slots" class="ofa-health-profile-slots"></div></div><input id="'+id+'Input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><small id="'+id+'Count">0 files selected</small></div>';
   }
   function healthV26RowFields(cfg){
     const keys=cfg.key==='medicines'?['name','condition','dosage','medicineChange','medicineStatus','startDate','endDate']:cfg.key==='testResults'?['name','value','unit','reference','remarks','referenceSource']:['measurement','value','unit','context','reference','remarks','referenceSource'];
@@ -1186,7 +1307,7 @@
     return '<form id="ofaHealthForm" class="ofa-health-v26" autocomplete="off"><div class="ofa-health-v26-block ofa-health-v26-head"><div class="ofa-health-grid">'+
       healthLockedMember('healthMember',selected)+select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null)+
       select('healthV26Type','Record Type',HEALTH_V26_TYPES,logical,'Select Record Type',true,!!r.version)+field('healthDate','Record Date',r.recordDate,'date',true)+'</div></div>'+
-      '<div id="healthV26Content" hidden><div class="ofa-health-v27-lookup-action">'+button('healthV27Lookup','Load Sensitive Lists')+'</div><div id="healthV26TestKind" class="ofa-health-v26-tests" hidden>'+
+      '<div id="healthV26Content" hidden><div id="healthV26TestKind" class="ofa-health-v26-tests" hidden>'+
       ['Lab Tests','Diagnostic Tests'].map(t=>'<label><input type="radio" name="healthV26TestKind" value="'+t+'"'+(t===kind?' checked':'')+(r.version?' disabled':'')+'><span>'+t+'</span></label>').join('')+'</div>'+
       '<div id="healthV26Details"></div><div class="ofa-health-v26-block ofa-health-grid">'+field('healthDescription','Remarks / Notes',r.description,'textarea',false,true)+healthEntryLookupField('healthFollow','Follow-up Date',r.followUpDate,'followUpDate','date',true)+'</div>'+
       '<div class="ofa-health-v26-block">'+window.ONEFAMILE_HEALTH_REMINDER.markup()+'</div><small class="ofa-health-v26-limit">Max 5 files per record • 2 MB per saved file • 5 MB total</small></div></form>';
@@ -1209,30 +1330,75 @@
       const isHere=()=>root.isConnected&&same(ctx,current());
       const physical=()=>healthV26Physical(typeChoice.value,root.querySelector('[name=healthV26TestKind]:checked')?.value);
       let activeType='',rowId=0,busy=false,kept=(r.attachments||[]).slice(),pending=[],snapshot={doctor:r.doctor,facility:r.facility};
-      let lookupRows=[],normalLookupRows=[],lookupSeq=0,lookupSensitive=false;
-      const lookupBtn=q('healthV27Lookup');
-      function refreshEntryLookups(){if(isHere()){healthBindEntryLookups(root,lookupRows);root.querySelectorAll('[data-v26row]').forEach(row=>row._healthV28Refresh?.());}}
-      async function loadEntryLookup(sensitive=false){
-        const seq=++lookupSeq;
-        try{
-          if(sensitive)await ensureAccess(root);
-          if(!isHere()||seq!==lookupSeq)return;
-          const res=await healthTimedLookup({lookup:true,memberId:selected.memberId,privacy:sensitive?'All':'Normal'},ctx);
-          if(!isHere()||seq!==lookupSeq||sensitive&&!accessToken())return;
-          lookupRows=Array.isArray(res.lookup)?res.lookup:[];
-          lookupSensitive=sensitive;if(!sensitive)normalLookupRows=lookupRows;
-          refreshEntryLookups();
-          if(sensitive)status(root,'Saved lists loaded.','success');
-        }catch(err){if(isHere()&&seq===lookupSeq&&sensitive)status(root,err.message,'error');}
+      let lookupRows=[],normalLookupRows=[],lookupSeq=0,lookupSensitive=false,lookupLoading=false,lookupError='',normalLoaded=false;
+      let profileData=null,profileSeq=0,profileLoading=false,profileTried=false,profileError='';
+      const registryDob=members.find(m=>m.memberId===selected.memberId)?.dob||selected.dob||'';
+      const sensitive=()=>val(root,'healthPrivacy')==='Sensitive';
+      const profilePermitted=()=>sensitive()&&!!accessToken();
+      function refreshMeasurements(){if(isHere())root.querySelectorAll('[data-v26row]').forEach(row=>row._healthV28Refresh?.());}
+      function clearProfile(){profileSeq++;profileData=null;profileLoading=false;profileTried=false;profileError='';}
+      function dropExpired(){
+        if(lookupSensitive&&!accessToken()){lookupSeq++;lookupSensitive=false;lookupLoading=false;lookupRows=normalLookupRows;lookupError='';}
+        if(profileData&&!profilePermitted())clearProfile();
       }
-      lookupBtn.onclick=async()=>{if(busy||lookupBtn.disabled||root.querySelector('.ofa-health-modal'))return;lookupBtn.disabled=true;try{await loadEntryLookup(val(root,'healthPrivacy')==='Sensitive');}finally{if(isHere())lookupBtn.disabled=false;}};
-      function updateLookupButton(){lookupBtn.textContent=val(root,'healthPrivacy')==='Sensitive'?'Load Sensitive Lists':'Refresh Saved Lists';}
-      updateLookupButton();
+      function refreshEntryLookups(){
+        if(!isHere())return;
+        dropExpired();
+        healthBindEntryLookups(root,lookupRows,{
+          loading:lookupLoading,error:lookupError,loadLabel:sensitive()&&!lookupSensitive?'Load Sensitive Lists':'Refresh Lists',
+          canInteract:()=>{if(!isHere()||busy||root.querySelector('.ofa-health-modal'))return false;if(lookupSensitive&&!accessToken()){refreshEntryLookups();return false;}return true;},
+          request:()=>loadEntryLookup(sensitive())
+        });refreshMeasurements();
+      }
+      async function loadEntryLookup(loadSensitive=false){
+        if(!isHere()||busy||lookupLoading||root.querySelector('.ofa-health-modal'))return;
+        const seq=++lookupSeq;lookupLoading=true;lookupError='';refreshEntryLookups();
+        try{
+          if(loadSensitive)await ensureAccess(root);
+          if(!isHere()||seq!==lookupSeq)return;
+          const res=await healthTimedLookup({lookup:true,memberId:selected.memberId,privacy:loadSensitive?'All':'Normal'},ctx);
+          if(!isHere()||seq!==lookupSeq||loadSensitive&&(!accessToken()||!sensitive()))return;
+          lookupRows=Array.isArray(res.lookup)?res.lookup:[];
+          lookupSensitive=loadSensitive;if(!loadSensitive){normalLookupRows=lookupRows;normalLoaded=true;}
+        }catch(err){if(isHere()&&seq===lookupSeq)lookupError=err.message||'Unable to load saved details.';}
+        finally{if(isHere()&&seq===lookupSeq){lookupLoading=false;refreshEntryLookups();}}
+      }
+      function currentHeight(){
+        let result=null;
+        for(const row of details.querySelectorAll('[data-v26row]')){
+          const prefix='v26row'+row.dataset.v26row+'_';
+          if(healthMeasureKey(val(row,prefix+'measurement'))!=='height')continue;
+          const h=val(row,prefix+'value'),u=healthV28UnitValue(row,prefix+'unit');
+          if(healthV29HeightMeters(h,u))result={height:h,heightUnit:u};
+        }
+        return result;
+      }
+      function weightInfo(){
+        const date=val(root,'healthDate'),local=currentHeight(),profile=profilePermitted()&&profileData&&(!profileData.recordDate||profileData.recordDate<=date)?profileData:null;
+        const fromProfileDob=!registryDob&&!!profile?.dob,fromProfileHeight=!local&&!!profile?.height;
+        return {date,dob:registryDob||profile?.dob||'',height:local?.height||profile?.height||'',heightUnit:local?.heightUnit||profile?.heightUnit||'',profile:fromProfileDob||fromProfileHeight};
+      }
+      async function loadWeightProfile(auto=false){
+        if(!isHere()||busy||!sensitive()||profileLoading||root.querySelector('.ofa-health-modal')||auto&&(!accessToken()||profileTried))return;
+        const seq=++profileSeq;profileLoading=true;profileTried=true;profileError='';refreshMeasurements();
+        try{
+          if(!auto)await ensureAccess(root);
+          if(!isHere()||seq!==profileSeq||!profilePermitted())return;
+          const res=await healthTimedLookup({profile:true,privacy:'Sensitive',memberId:selected.memberId},ctx);
+          if(!isHere()||seq!==profileSeq||!profilePermitted())return;
+          if(!Array.isArray(res.records)||res.records.length>1)throw Error('Unable to read a unique Health Profile.');
+          const p=res.records[0],d=p?.details||{};
+          profileData={recordDate:p?.recordDate||'',height:d.height||'',heightUnit:d.heightUnit||'cm',dob:d.dob||''};
+          if(!profileData.height&&!profileData.dob)profileError='No profile height or DOB saved.';
+        }catch(err){if(isHere()&&seq===profileSeq)profileError=err.message||'Unable to load profile.';}
+        finally{if(isHere()&&seq===profileSeq){profileLoading=false;refreshMeasurements();if(profileError&&!auto)status(root,profileError,'error');}}
+      }
+      const weightAccess={info:weightInfo,permitted:profilePermitted,offer:()=>sensitive(),loading:()=>profileLoading,auto:()=>{if(profilePermitted()&&!profileTried&&!profileLoading)loadWeightProfile(true);},request:()=>loadWeightProfile(false),refresh:refreshMeasurements};
 
       const reminder=window.ONEFAMILE_HEALTH_REMINDER.bind(root,r.reminder||{});
       const previews=new Map();
       const closePreview=item=>{const entry=previews.get(item);if(entry){entry.dead=true;if(entry.url)URL.revokeObjectURL(entry.url);previews.delete(item);}};
-      const timer=setInterval(()=>{if(!isHere()){clearInterval(timer);for(const item of previews.keys())closePreview(item);}else if(r.privacy==='Sensitive'&&!accessToken()){for(const item of kept)closePreview(item);root.querySelectorAll('[data-v26-saved-preview]').forEach(img=>img.remove());}if(lookupSensitive&&!accessToken()){lookupSeq++;lookupSensitive=false;lookupRows=normalLookupRows;refreshEntryLookups();}},1000);
+      const timer=setInterval(()=>{if(!isHere()){clearInterval(timer);for(const item of previews.keys())closePreview(item);}else if(r.privacy==='Sensitive'&&!accessToken()){for(const item of kept)closePreview(item);root.querySelectorAll('[data-v26-saved-preview]').forEach(img=>img.remove());}if(lookupSensitive&&!accessToken()||profileData&&!profilePermitted()){dropExpired();refreshEntryLookups();}},1000);
       function addRow(cfg,data={}){
         const list=q('healthV26Rows');if(!list)return;
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
@@ -1242,8 +1408,8 @@
         const replacement=cfg.key==='medicines'?'<div class="ofa-health-field wide ofa-health-v27-replacement" hidden><label>Medicines to Replace</label>'+button(prefix+'chooseReplacement','Select Medicines to Replace')+'<small data-v27-replacement-names></small></div>':'';
         block._v27Replaces=Array.isArray(data.replaces)?data.replaces.slice():[];
         block.innerHTML='<div class="ofa-health-detail-head"><strong'+(cfg.key==='testResults'?' style="color:#18864b"':'')+'>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove">Remove</button></div><div class="ofa-health-grid">'+fields+replacement+'</div>';
-        block.querySelector('button').onclick=()=>{if(!busy)block.remove();};list.appendChild(block);syncHealthDates(block);healthBindConditionSelect(root,ctx);refreshEntryLookups();
-        if(cfg.key==='medicines')bindMedicineChange(block,prefix);else healthV28BindMeasurement(block,prefix,cfg,data,root,()=>lookupRows,!!r.version);
+        block.querySelector('button').onclick=()=>{if(!busy){block.remove();refreshEntryLookups();}};list.appendChild(block);syncHealthDates(block);healthBindConditionSelect(root,ctx);refreshEntryLookups();
+        if(cfg.key==='medicines')bindMedicineChange(block,prefix);else healthV28BindMeasurement(block,prefix,cfg,data,root,()=>lookupRows,!!r.version,weightAccess);
       }
       function medicineChangeLabel(block){
         const e=block.querySelector('[data-v27-replacement-names]');
@@ -1388,7 +1554,7 @@
       typeChoice.onchange=()=>syncType();testKind.querySelectorAll('input').forEach(i=>i.onchange=()=>syncType());
       syncType(true);syncHealthDates(root);
       q('healthDate').addEventListener('change',()=>{resetReplacements();refreshEntryLookups();});
-      q('healthPrivacy').addEventListener('change',()=>{resetReplacements();lookupSeq++;lookupSensitive=false;lookupRows=normalLookupRows;updateLookupButton();refreshEntryLookups();});
+      q('healthPrivacy').addEventListener('change',()=>{resetReplacements();lookupSeq++;lookupSensitive=false;lookupLoading=false;lookupError='';lookupRows=normalLookupRows;clearProfile();refreshEntryLookups();if(!normalLoaded)loadEntryLookup(false);});
       loadEntryLookup(false);
 
       bind(root,'healthReset',()=>{if(!busy)openHealthEntryV26(existing,members,fromReports);});
@@ -1396,7 +1562,7 @@
       form.onsubmit=async e=>{
         e.preventDefault();if(busy||root.querySelector('.ofa-health-modal')||!healthMemberRequired(root,'healthMember')||!form.reportValidity())return;
         const t=physical();if(!t){status(root,'Select Record Type.','error');return;}
-        const extra=readDetails(t);
+        refreshMeasurements();const extra=readDetails(t);
         if(t==='Doctor Consultation'){
           const changed=extra.medicines.filter(m=>m.medicineChange);
           if(changed.some(m=>!m.name||!m.condition)){status(root,'Enter Medicine Name and Treatment / Condition for Medicine Change.','error');return;}
@@ -1515,6 +1681,7 @@
         if(cat){cat.innerHTML=options(s?Object.keys(s.categories):[],'Select Category',category);cat.disabled=!s;syncSub(subCategory);}
         if(!s){details.innerHTML='';return;}
         const render=defs=>defs.filter(d=>!profile||!['heightUnit','weightUnit'].includes(d.key)).map(d=>{
+          if(profile&&d.key==='dob')return field('healthDetail_dob','Date of Birth',members.find(m=>m.memberId===selected.memberId)?.dob||data.dob||'','date');
           if(profile&&['height','weight'].includes(d.key))return healthV28UnitMarkup('healthDetail_'+d.key,'healthDetail_'+d.key+'Unit',d.label,data[d.key]||'',data[d.key+'Unit']||'',healthV28MeasureUnits(d.key));
           return dynamicField(Object.assign({},d,{required:false}),'healthDetail_'+d.key,data[d.key]||'');
         }).join('');
@@ -1525,7 +1692,7 @@
           (s.rows?'<div id="healthDetailRows"></div>'+button('healthAddRow','+ Add '+s.rows.label):'')+
           (more.length?'<details class="ofa-health-optional"><summary>'+(prescription?'Prescription Notes':'More '+esc(type.value)+' Details')+' (optional)</summary><div class="ofa-health-grid">'+render(more)+'</div></details>':'')+
           (prescription&&!r.version?'<details class="ofa-health-optional ofa-health-previous-optional"><summary>Previous Medicines (optional)</summary><div class="ofa-health-prescription-review">'+button('healthReviewMedicines','Load Previous Medicines')+'<small id="healthReviewHint" aria-live="polite"></small></div></details>':'')+'</div>';
-        if(profile){for(const k of ['height','weight'])healthV28BindUnit(details,'healthDetail_'+k+'Unit','healthDetail_'+k);}
+        if(profile){for(const k of ['height','weight'])healthV28BindUnit(details,'healthDetail_'+k+'Unit','healthDetail_'+k);const dob=details.querySelector('#healthDetail_dob');if(dob){dob.max=today();dob.min='1900-01-01';if(members.find(m=>m.memberId===selected.memberId)?.dob)dob.readOnly=true;}}
         if(prescription)bindHealthCondition(root,'healthDetail_treatmentCondition');
         if(prescription&&!r.version){
           details.querySelector('#healthReviewMedicines').onclick=reviewPrevious;
