@@ -333,12 +333,33 @@
     dialog.append(h,p);overlay.appendChild(dialog);root.appendChild(overlay);return ()=>overlay.remove();
   }
   function refreshHealthMemberCache(ctx,members){
+
     const active=members.filter(m=>m.status!=='Archived');
-    if(healthMemberPending&&same(healthMemberPending.context,ctx))healthMemberPending=null;
-    healthMemberCache={context:ctx,members:active,expires:Date.now()+300000};
+
+    if(healthMemberPending &&
+       same(healthMemberPending.context,ctx))
+        healthMemberPending=null;
+
+    const now=Date.now();
+
+    healthMemberCache={
+        context:ctx,
+        members:active,
+        refreshAt:now+300000,
+        expires:now+1800000
+    };
+
     const selected=selectedHealthMember(ctx);
-    rememberHealthMember(ctx,selected?active.find(m=>m.memberId===selected.memberId)||null:null);
-  }
+
+    rememberHealthMember(
+        ctx,
+        selected
+            ? active.find(m=>m.memberId===selected.memberId)||null
+            : null
+    );
+
+    return active;
+}
   async function openMenu(message=''){
     access=null;if(typeof message!=='string')message='';
     const ctx=current(),selected=selectedHealthMember(ctx);
@@ -346,26 +367,143 @@
     const items=[['healthProfile','Health Profile','Health1.png'],['healthAdd','Add Health','Add1.png'],['healthReports','Medical Reports','Reports1.png'],['healthAbout','About','About1.png']];
     const root=page('Health & Medical','<div class="ofa-health-main-member">'+healthMemberSelect('healthMainMember',[], '', 'Select Member',false,true,false)+'<button type="button" class="ofa-health-btn" id="healthMemberList" disabled>Members List</button></div><div class="ofa-health-menu">'+items.map(x=>'<button class="grid-btn" id="'+x[0]+'"'+(x[0]==='healthAbout'?'':' disabled')+'><img class="btn-icon" src="images/colorbtns/'+x[2]+'" alt=""><span>'+x[1]+'</span></button>').join('')+'</div>',actions([button('healthHome','Back')]));
     const el=root.querySelector('#healthMainMember');
-    let members=[];
-    function syncMenu(){
-      const member=!el.disabled?members.find(m=>m.memberId===el.value):null;
-      if(!el.disabled)rememberHealthMember(ctx,member||null);
-      ['healthProfile','healthAdd','healthReports'].forEach(id=>root.querySelector('#'+id).disabled=!member);
+   let members=[],initialized=false;
+
+const list=root.querySelector('#healthMemberList');
+
+
+function syncMenu(){
+
+    const member=!el.disabled
+        ? members.find(m=>m.memberId===el.value)
+        : null;
+
+    if(!el.disabled)
+        rememberHealthMember(ctx,member||null);
+
+    ['healthProfile','healthAdd','healthReports']
+        .forEach(id=>{
+            root.querySelector('#'+id).disabled=!member;
+        });
+}
+
+
+function applyMembers(next){
+
+    if(!root.isConnected||!same(ctx,current()))
+        return false;
+
+    const picked=initialized
+        ? el.value
+        : (selected?.memberId||'');
+
+    members=next;
+
+    el.disabled=false;
+
+    el.innerHTML=healthMemberOptions(
+        members,'Select Member',picked,false
+    );
+
+    el.value=members.some(m=>m.memberId===picked)
+        ? picked
+        : '';
+
+    if(!initialized){
+
+        installHealthMemberSearch(root,'healthMainMember');
+
+        el.addEventListener('change',syncMenu);
+
+        initialized=true;
     }
-    bind(root,'healthProfile',()=>openProfile());bind(root,'healthAdd',()=>openForm());bind(root,'healthReports',()=>openReports());bind(root,'healthAbout',openAbout);nav(root);
-    try{
-      members=await loadMembers(root,ctx);
-      if(!root.isConnected||!same(ctx,current()))return;
-      el.disabled=false;el.innerHTML=healthMemberOptions(members,'Select Member',selected?.memberId||'',true);
-      if(selected&&members.some(m=>m.memberId===selected.memberId))el.value=selected.memberId;
-      installOtherMemberPicker(root,'healthMainMember',members,ctx);installHealthMemberSearch(root,'healthMainMember');
-      el.addEventListener('change',syncMenu);syncMenu();
-      const list=root.querySelector('#healthMemberList');list.disabled=false;
-      list.onclick=()=>openHealthMembersList(root,ctx);
-      if(message)status(root,message,'success');
-    }catch(err){if(root.isConnected)status(root,err.message,'error');}
-  }
-  async function openHealthMembersList(root,ctx){
+
+    syncHealthMemberSearch(el);
+
+    syncMenu();
+
+    list.disabled=false;
+
+    return true;
+}
+
+
+list.onclick=()=>openHealthMembersList(root,ctx);
+
+bind(root,'healthProfile',()=>openProfile());
+bind(root,'healthAdd',()=>openForm());
+bind(root,'healthReports',()=>openReports());
+bind(root,'healthAbout',openAbout);
+
+nav(root);
+
+
+try{
+
+    const cached=cachedHealthMembers(ctx);
+
+    if(cached){
+
+        if(!applyMembers(cached))
+            return;
+
+        if(message)
+            status(root,message,'success');
+
+        const snapshot=healthMemberCache;
+
+        if(snapshot.refreshAt<=Date.now()){
+
+            loadMembers(root,ctx,true)
+
+                .then(updated=>applyMembers(updated))
+
+                .catch(err=>{
+
+                    if(!same(ctx,current()) ||
+                       healthMemberCache!==snapshot)
+                        return;
+
+                    healthMemberCache=null;
+
+                    rememberHealthMember(ctx,null);
+
+                    if(!root.isConnected)
+                        return;
+
+                    members=[];
+
+                    el.innerHTML=healthMemberOptions(
+                        [],'Select Member'
+                    );
+
+                    el.value='';
+                    el.disabled=true;
+
+                    syncHealthMemberSearch(el);
+
+                    syncMenu();
+
+                    status(root,err.message,'error');
+                });
+        }
+
+        return;
+    }
+
+    const next=await loadMembers(root,ctx);
+
+    if(applyMembers(next)&&message)
+        status(root,message,'success');
+
+}catch(err){
+
+    if(root.isConnected&&same(ctx,current()))
+        status(root,err.message,'error');
+}
+
+}
+   async function openHealthMembersList(root,ctx){
     if(!root.isConnected||root.querySelector('.ofa-health-registry-modal'))return;
     const popup=document.createElement('div');popup.className='ofa-health-modal ofa-health-registry-modal';
     popup.innerHTML='<div class="ofa-health-dialog ofa-health-registry-dialog" role="dialog" aria-modal="true" aria-label="Members List"><h3>Members List</h3><input type="search" placeholder="Search Member" aria-label="Search Member" data-query><div class="ofa-health-registry-list"></div><div class="ofa-health-actions"><button type="button" class="ofa-health-btn primary" data-add>+ Add New Member</button><button type="button" class="ofa-health-btn" data-close>Close</button></div></div>';
@@ -782,29 +920,92 @@
       pin.focus();
     });
   }
-  function cachedHealthMembers(ctx=current()){
-    return healthMemberCache&&same(healthMemberCache.context,ctx)&&healthMemberCache.expires>Date.now()?healthMemberCache.members:null;
-  }
-  async function loadMembers(root,ctx=current()){
-    if(root&&!root.isConnected)throw Error('Page closed.');
+ function cachedHealthMembers(ctx=current()){
+
+    if(!same(ctx,current()) ||
+       !ctx.familyId ||
+       !ctx.sessionToken)
+        return null;
+
+    if(!healthMemberCache)
+        return null;
+
+    if(!same(healthMemberCache.context,ctx) ||
+       healthMemberCache.expires<=Date.now()){
+
+        healthMemberCache=null;
+
+        return null;
+    }
+
+    return healthMemberCache.members;
+}
+
+
+async function loadMembers(root,ctx=current(),force=false){
+
+    if(root&&!root.isConnected)
+        throw Error('Page closed.');
+
+    if(!same(ctx,current()))
+        throw Error('Family or login changed. Please reopen Health.');
+
     const cached=cachedHealthMembers(ctx);
-    if(cached)return cached;
-    if(!healthMemberPending||!same(healthMemberPending.context,ctx)){
-      healthMemberPending={context:ctx,promise:request('healthMembers',{},ctx)};
+
+    if(cached&&!force)
+        return cached;
+
+    if(!healthMemberPending ||
+       !same(healthMemberPending.context,ctx)){
+
+        healthMemberPending={
+            context:ctx,
+            promise:request('healthMembers',{},ctx)
+        };
     }
+
     const pending=healthMemberPending;
+
     try{
-      const res=await pending.promise;
-      if(!same(ctx,current()))throw Error('Family or login changed. Please reopen Health.');
-      if(!Array.isArray(res.members))throw Error('Unable to load Health members.');
-      if(Array.isArray(res.conditions))healthSetConditions(ctx,res.conditions);
-      if(healthMemberPending===pending)healthMemberCache={context:ctx,members:res.members,expires:Date.now()+300000};
-      if(root&&!root.isConnected)throw Error('Page closed.');
-      return res.members;
+
+        const res=await pending.promise;
+
+        if(!same(ctx,current()))
+            throw Error('Family or login changed. Please reopen Health.');
+
+        if(root&&!root.isConnected &&
+           healthMemberPending!==pending)
+            throw Error('Page closed.');
+
+        if(healthMemberPending!==pending){
+
+            const latest=cachedHealthMembers(ctx);
+
+            if(latest)return latest;
+
+            throw Error('Health Member list changed. Please reopen Health.');
+        }
+
+        if(!Array.isArray(res.members))
+            throw Error('Unable to load Health members.');
+
+        if(Array.isArray(res.conditions))
+            healthSetConditions(ctx,res.conditions);
+
+        const members=refreshHealthMemberCache(ctx,res.members);
+
+        if(root&&!root.isConnected)
+            throw Error('Page closed.');
+
+        return members;
+
     }finally{
-      if(healthMemberPending===pending)healthMemberPending=null;
+
+        if(healthMemberPending===pending)
+            healthMemberPending=null;
+
     }
-  }
+}
   const blank=(memberId='',profile=false)=>({recordId:unique(),version:0,memberId:memberId,recordType:profile?'Health Profile':'',recordDate:today(),recordTime:'',category:'',subCategory:'',doctor:'',facility:'',description:'',followUpDate:'',privacy:'Sensitive',details:{},reminder:{enabled:false,repeat:'Once',date:'',time:''},attachments:[]});
   function healthEnteredValue(value){
     if(Array.isArray(value))return value.some(healthEnteredValue);
