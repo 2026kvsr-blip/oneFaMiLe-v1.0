@@ -55,7 +55,7 @@
 /* HEALTH ATTACHMENTS BUTTON */
 .ofa-health #healthFiles[hidden]{display:none!important;}
 .ofa-health-file-picker{display:flex;align-items:center;gap:10px;}
-.ofa-health #healthChooseFiles{
+.ofa-health .ofa-health-choose-files{
     height:34px;min-height:34px;padding:0 12px;
     border:1px solid #9bb9d4;border-radius:8px;
     background:#eaf4ff;color:#2477c8;
@@ -345,7 +345,7 @@
 
 /* HEALTH PROFILE / ADD HEALTH - shared five attachment slots */
 .ofa-health .ofa-health-profile-picker{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;}
-.ofa-health .ofa-health-profile-picker #healthChooseFiles{flex:0 0 auto!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:12px!important;white-space:nowrap!important;}
+.ofa-health .ofa-health-profile-picker .ofa-health-choose-files{flex:0 0 auto!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important;padding:0 6px!important;font-size:12px!important;white-space:nowrap!important;}
 .ofa-health .ofa-health-profile-slots{flex:1 1 0!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;}
 .ofa-health .ofa-health-profile-slot{position:relative!important;height:34px!important;min-height:34px!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;border:1px solid #b8c9d9!important;border-radius:6px!important;background:#fff!important;}
 .ofa-health .ofa-health-profile-slot.filled{background:#e3f4e8!important;border-color:#8bc69d!important;}
@@ -468,7 +468,6 @@
 /* V27: existing list dropdown and replacement choices. */
 .ofa-health .ofa-health-v27-lookup-action{display:flex;justify-content:flex-end;margin:4px 0}
 .ofa-health .ofa-health-v27-lookup-action button{min-height:28px!important;height:28px!important;min-width:0!important;width:auto!important;padding:0 9px!important;font-size:12px}
-.ofa-health .ofa-health-field select[data-health-lookup-key]{height:28px!important;min-height:28px!important;font-size:13px!important;margin-top:2px;background:#f2f8ff}
 .ofa-health .ofa-health-v27-replacement{border:1px solid #bad2ec;background:#f5faff;padding:6px;border-radius:8px}
 .ofa-health .ofa-health-v27-replacement button{height:32px!important;min-height:32px!important;max-width:100%;font-size:13px}
 .ofa-health .ofa-health-v27-replacement small{display:block;color:#2d5274;overflow-wrap:anywhere}
@@ -481,7 +480,7 @@
 
 /* V28: one combined value/unit control, including Health Profile */
 .ofa-health .ofa-health-v28-value-unit{
- display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+ display:grid;grid-template-columns:minmax(0,7fr) minmax(58px,3fr);
  width:100%;min-width:0;box-sizing:border-box;align-items:center;
  border:1px solid #9bb9d4;border-radius:8px;background:#fff;overflow:hidden;
 }
@@ -494,7 +493,7 @@
 .ofa-health .ofa-health-v28-value-unit input{text-align:right!important;padding:0 6px!important}
 .ofa-health .ofa-health-v28-value-unit select{
  border-left:1px solid #b8c9d9!important;text-align:left!important;text-align-last:left!important;
- padding:0 9px 0 2px!important;font-size:12px!important;
+ padding:0 9px 0 2px!important;font-size:16px!important;
  -webkit-appearance:none;appearance:none;
  background-image:linear-gradient(45deg,transparent 50%,#597188 50%),linear-gradient(135deg,#597188 50%,transparent 50%);
  background-position:calc(100% - 5px) 50%,calc(100% - 2px) 50%;
@@ -505,3 +504,29 @@
 .ofa-health .ofa-health-v28-reference-hint{color:#526b80;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .ofa-health .ofa-health-v28-reference-hint:empty{display:none}
 /* Numeric values and units come from the entered or selected record; do not use green/red diagnostic colors. */
+
+
+/* V29 — integrated editable dropdown boxes */
+.ofa-health .ofa-health-lookup-picker{position:relative;min-width:0;width:100%}
+.ofa-health .ofa-health-lookup-control{display:flex;align-items:center;width:100%;min-width:0;height:34px;box-sizing:border-box;border:1px solid #9bb9d4;border-radius:8px;background:#fff}
+.ofa-health .ofa-health-lookup-control>input,
+.ofa-health .ofa-health-lookup-control>.ofa-health-date-format{flex:1 1 0!important;width:0!important;min-width:0!important;height:32px!important;min-height:32px!important;border:0!important;border-radius:7px 0 0 7px!important;padding:0 7px!important;box-sizing:border-box!important;font-size:16px!important}
+.ofa-health .ofa-health-lookup-control>.ofa-health-date-format{padding:0!important}
+.ofa-health .ofa-health-lookup-control .ofa-health-date-text{border:0!important;border-radius:7px 0 0 7px!important;height:32px!important;padding:0 7px!important;font-size:16px!important}
+.ofa-health .ofa-health-lookup-control:focus-within{outline:2px solid rgba(74,159,232,.28)}
+.ofa-health .ofa-health-lookup-toggle{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:0!important;border-left:1px solid #b8c9d9!important;border-radius:0 7px 7px 0!important;background:#fff!important;color:#2d5274!important;font-size:18px!important;line-height:1!important;box-shadow:none!important;cursor:pointer}
+.ofa-health .ofa-health-lookup-toggle:disabled{background:#eaf4ff!important;opacity:.65;cursor:default}
+.ofa-health .ofa-health-lookup-options{position:absolute;top:calc(100% + 3px);left:0;min-width:100%;width:max-content;max-width:min(300px,calc(100vw - 35px));max-height:230px;overflow:auto;-webkit-overflow-scrolling:touch;z-index:999;box-sizing:border-box;background:#fff;border:1px solid #9bb9d4;border-radius:8px;padding:3px;box-shadow:0 5px 16px rgba(23,50,77,.15)}
+.ofa-health .ofa-health-grid>.ofa-health-field:nth-child(even) .ofa-health-lookup-options{left:auto;right:0}
+.ofa-health .ofa-health-lookup-options.opens-up{top:auto;bottom:calc(100% + 3px)}
+.ofa-health .ofa-health-lookup-options[hidden]{display:none!important}
+.ofa-health .ofa-health-lookup-choice{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;padding:7px 8px!important;margin:0!important;border:0!important;border-radius:4px!important;background:#fff!important;color:#20364b!important;font-family:inherit;font-size:14px!important;font-weight:400!important;text-align:left!important;white-space:normal!important;line-height:1.25!important;box-shadow:none!important;cursor:pointer}
+.ofa-health .ofa-health-lookup-choice:hover,.ofa-health .ofa-health-lookup-choice:focus-visible{background:#eaf4ff!important;outline:1px solid #4a9fe8}
+.ofa-health .ofa-health-lookup-choice.ofa-health-lookup-action{color:#2477c8!important;background:#f0f7ff!important;font-weight:600!important;border-top:1px solid #dce6f1!important}
+.ofa-health .ofa-health-lookup-choice:disabled{opacity:.6;cursor:default}
+.ofa-health .ofa-health-lookup-hint{padding:7px 8px;color:#526b80;font-size:12px;max-width:220px;overflow-wrap:anywhere}
+.ofa-health .ofa-health-reference-profile{width:100%!important;min-width:0!important;min-height:28px!important;padding:4px 5px!important;font-size:12px!important;border:1px solid #9bb9d4!important;border-radius:7px!important;color:#2477c8!important;background:#f0f7ff!important;box-shadow:none!important}
+.ofa-health .ofa-health-reference-profile[hidden]{display:none!important}
+.ofa-health .ofa-health-v28-value-unit input,.ofa-health .ofa-health-v28-value-unit select{font-family:inherit!important;font-size:16px!important}
+.ofa-health .ofa-health-profile-picker .ofa-health-choose-files{display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;flex:0 0 auto!important;padding:0 7px!important;margin:0!important;border:1px solid #9bb9d4!important;border-radius:8px!important;background:#eaf4ff!important;color:#2477c8!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer}
+.ofa-health .ofa-health-profile-picker .ofa-health-choose-files:disabled{opacity:.55;cursor:default}
