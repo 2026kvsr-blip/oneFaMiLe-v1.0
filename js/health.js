@@ -1223,9 +1223,32 @@
     const isLab=cfg.key==='testResults',name=data[isLab?'name':'measurement']||'',nameId=prefix+(isLab?'name':'measurement');
     const choices=isLab?healthV28TestUnits(name):healthV28MeasureUnits(name);
     const title=isLab?healthEntryLookupField(nameId,'Test Name',name,'test'):select(nameId,'Measurement',HEALTH_MEASURE_CHOICES.concat(name&&!HEALTH_MEASURE_CHOICES.includes(name)?[name]:[]),name,'Select Measurement');
-    return title+healthV28UnitMarkup(prefix+'value',prefix+'unit',isLab?'Result':'Value',data.value||'',data.unit||'',choices)+
-      (isLab?'':select(prefix+'context','Measurement Context',cfg.fields.find(d=>d.key==='context').choices.map(v=>v==='Post Meal'?{memberId:v,name:'Post Meal (2 hours)'}:v),data.context||'','Optional'))+
-      healthV28ReferenceMarkup(prefix,data,isLab)+field(prefix+'remarks','Notes',data.remarks||'','text',false,true);
+    return title+
+
+    (isLab?'':select(
+        prefix+'context',
+        'Measurement Context',
+        cfg.fields.find(d=>d.key==='context')
+        .choices.map(v=>v==='Post Meal'
+            ? {memberId:v,name:'Post Meal (2 hours)'}
+            : v),
+        data.context||'',
+        'Optional'
+    ))+
+
+    healthV28UnitMarkup(
+        prefix+'value',
+        prefix+'unit',
+        isLab?'Result':'Value',
+        data.value||'',
+        data.unit||'',
+        choices
+    )+
+
+    healthV28ReferenceMarkup(prefix,data,isLab)+
+
+    field(prefix+'remarks','Notes',
+        data.remarks||'','text',false,true);
   }
   // V30: strictly identified blood-test examples, matched to the selected unit.
   // Sources: medlineplus.gov/ency/article/003642.htm (CBC), /003647.htm (platelets),
@@ -1315,10 +1338,8 @@ if(!lab && context){
     const k=healthMeasureKey(name.value);
 
     const allowed=k==='glucose'
-        ? ['Fasting','Post Meal','Random','Other']
-        : ['bp','systolic','diastolic'].includes(k)
-            ? ['Before Medicine','After Medicine','Other']
-            : [];
+    ? ['Fasting','Post Meal','Random']
+    : [];
 
     const previous=nameChanged?'':context.value;
 
