@@ -426,3 +426,41 @@
 .ofa-health .ofa-health-condition-hint{padding:8px;color:#526b80;font-size:13px;max-width:220px}
 .ofa-health #healthReportConditionChoices{left:auto;right:0}
 @media(max-width:600px){.ofa-health .ofa-health-condition-options{max-width:calc(100vw - 38px)}}
+
+/* v24 — Add Health: compact entry, optional information tucked below */
+.ofa-health .ofa-health-simple-entry .ofa-health-grid{gap:6px 8px}
+.ofa-health .ofa-health-simple-entry #healthDetails:empty{display:none}
+.ofa-health .ofa-health-simple-entry .ofa-health-section{margin:2px 0;padding:8px;box-shadow:none}
+.ofa-health .ofa-health-simple-entry .ofa-health-medicine-card:first-child{margin-top:8px}
+.ofa-health .ofa-health-simple-entry .ofa-health-medicine-card{padding:7px;margin-bottom:7px}
+.ofa-health .ofa-health-simple-entry .ofa-health-medicine-card .ofa-health-detail-head{margin-bottom:5px}
+.ofa-health .ofa-health-simple-entry .ofa-health-optional{margin:2px 0;padding:7px 8px}
+.ofa-health .ofa-health-simple-entry .ofa-health-optional summary{font-weight:600}
+.ofa-health .ofa-health-simple-entry #healthAddRow{min-height:32px!important;height:32px!important;padding:4px 11px!important;margin:2px 0 4px!important}
+.ofa-health .ofa-health-simple-entry .ofa-health-previous-optional .ofa-health-prescription-review{margin:0;gap:6px}
+.ofa-health .ofa-health-simple-entry .ofa-health-entry-files{padding:5px 0 0!important;gap:3px}
+.ofa-health .ofa-health-simple-entry .ofa-health-entry-files small{font-size:11px;line-height:1.25}
+@media(max-width:600px){.ofa-health .ofa-health-simple-entry .ofa-health-grid{gap:5px 7px}.ofa-health .ofa-health-simple-entry .ofa-health-section{padding:6px}.ofa-health .ofa-health-simple-entry .ofa-health-medicine-card{padding:6px}}
+
+/* V26: five-type Add Health page. All controls remain inside the same scoped module. */
+.ofa-health:has(.ofa-health-v26)>.ofa-health-panel{padding:0;border:none;background:transparent}
+.ofa-health .ofa-health-v26,.ofa-health .ofa-health-v26 #healthV26Content,.ofa-health .ofa-health-v26 #healthV26Details{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ofa-health .ofa-health-v26 [hidden]{display:none!important}
+.ofa-health .ofa-health-v26 .ofa-health-v26-block{min-width:0;box-sizing:border-box;padding:8px;background:#fff;border:1px solid #bdd2e7;border-radius:9px}
+.ofa-health .ofa-health-v26 .ofa-health-v26-head{background:#f0f7ff}
+.ofa-health .ofa-health-v26 .ofa-health-grid{gap:6px 8px}
+.ofa-health .ofa-health-v26 .ofa-health-v26-block h3{margin:0 0 6px;font-size:15px}
+.ofa-health .ofa-health-v26 .ofa-health-v26-row{border-top:1px solid #dce6f1;padding:6px 0;margin:6px 0}
+.ofa-health .ofa-health-v26 .ofa-health-v26-row:first-child{border-top:0;margin-top:0;padding-top:0}
+.ofa-health .ofa-health-v26 .ofa-health-v26-file{margin-top:7px!important;gap:3px}
+.ofa-health .ofa-health-v26 #healthV26AddRow{display:block;width:auto!important;min-height:32px!important;height:32px!important;margin:6px auto 2px!important}
+.ofa-health .ofa-health-v26 #healthV26Admission,.ofa-health .ofa-health-v26 #healthV26Procedure,.ofa-health .ofa-health-v26 #healthV26HospitalDocs{margin-top:7px;padding-top:6px;border-top:1px solid #dce6f1}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests{display:flex;border:1px solid #9bb9d4;border-radius:8px;overflow:hidden;background:#fff;gap:0}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests label{position:relative;display:flex;flex:1;justify-content:center;min-width:0;align-items:center;font-size:14px;color:#2477c8;cursor:pointer}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests label+label{border-left:1px solid #9bb9d4}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests input{position:absolute!important;opacity:0!important;inset:0;width:100%!important;height:100%!important;cursor:pointer;z-index:1}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests span{width:100%;text-align:center;padding:8px 4px;box-sizing:border-box}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests input:checked+span{background:#4a9fe8;color:white;font-weight:600}
+.ofa-health .ofa-health-v26 .ofa-health-v26-tests input:focus-visible+span{outline:2px solid #2477c8;outline-offset:-2px}
+.ofa-health .ofa-health-v26-limit{font-size:11px;text-align:center;color:#526b80}
+@media(max-width:600px){.ofa-health .ofa-health-v26 .ofa-health-v26-block{padding:6px}.ofa-health .ofa-health-v26 .ofa-health-grid{gap:5px 7px}.ofa-health .ofa-health-v26 .ofa-health-v26-row{padding:5px 0;margin:5px 0}}
