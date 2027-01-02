@@ -1308,6 +1308,45 @@
       if(protectedReference&&(!weightAccess.permitted?.())){
         manual=false;setRef('','','');
       }
+       // V31 - Measurement Context Enable / Disable
+
+if(!lab && context){
+
+    const k=healthMeasureKey(name.value);
+
+    const allowed=k==='glucose'
+        ? ['Fasting','Post Meal','Random','Other']
+        : ['bp','systolic','diastolic'].includes(k)
+            ? ['Before Medicine','After Medicine','Other']
+            : [];
+
+    const previous=nameChanged?'':context.value;
+
+    const items=allowed.slice();
+
+    if(previous&&!items.includes(previous))
+        items.push(previous);
+
+    const contextOptions=options(
+        items.map(v=>v==='Post Meal'
+            ? {memberId:v,name:'Post Meal (2 hours)'}
+            : v),
+        allowed.length?'Optional':'Not Applicable',
+        previous
+    );
+
+    if(context._healthContextOptions!==contextOptions){
+
+        context.innerHTML=contextOptions;
+        context._healthContextOptions=contextOptions;
+
+    }
+
+    context.value=previous;
+
+    context.disabled=allowed.length===0;
+
+}
       const priorUnit=healthV28UnitValue(block,prefix+'unit'),prevChoice=unit.value;
       const matching=lab?lookupRows().filter(r=>healthLookupNorm(r.test)===current&&facility&&healthLookupNorm(r.facility)===healthLookupNorm(facility)&&r.unit).map(r=>r.unit):[];
       const units=[...new Set([...(lab?healthV28TestUnits(name.value):healthV28MeasureUnits(name.value)),...matching,...(!nameChanged&&priorUnit?[priorUnit]:[])])];
