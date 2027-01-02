@@ -464,3 +464,16 @@
 .ofa-health .ofa-health-v26 .ofa-health-v26-tests input:focus-visible+span{outline:2px solid #2477c8;outline-offset:-2px}
 .ofa-health .ofa-health-v26-limit{font-size:11px;text-align:center;color:#526b80}
 @media(max-width:600px){.ofa-health .ofa-health-v26 .ofa-health-v26-block{padding:6px}.ofa-health .ofa-health-v26 .ofa-health-grid{gap:5px 7px}.ofa-health .ofa-health-v26 .ofa-health-v26-row{padding:5px 0;margin:5px 0}}
+
+/* V27: existing list dropdown and replacement choices. */
+.ofa-health .ofa-health-v27-lookup-action{display:flex;justify-content:flex-end;margin:4px 0}
+.ofa-health .ofa-health-v27-lookup-action button{min-height:28px!important;height:28px!important;min-width:0!important;width:auto!important;padding:0 9px!important;font-size:12px}
+.ofa-health .ofa-health-field select[data-health-lookup-key]{height:28px!important;min-height:28px!important;font-size:13px!important;margin-top:2px;background:#f2f8ff}
+.ofa-health .ofa-health-v27-replacement{border:1px solid #bad2ec;background:#f5faff;padding:6px;border-radius:8px}
+.ofa-health .ofa-health-v27-replacement button{height:32px!important;min-height:32px!important;max-width:100%;font-size:13px}
+.ofa-health .ofa-health-v27-replacement small{display:block;color:#2d5274;overflow-wrap:anywhere}
+.ofa-health .ofa-health-v27-replacement[hidden]{display:none!important}
+.ofa-health .ofa-health-v27-choice-list{max-height:52vh;overflow:auto}
+.ofa-health .ofa-health-v27-choice-list label{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #d6e4f4;text-align:left}
+.ofa-health .ofa-health-v27-choice-list input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px!important;margin:0}
+.ofa-health .ofa-health-v27-choice-list small{color:#526b80}
