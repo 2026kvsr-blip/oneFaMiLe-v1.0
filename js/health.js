@@ -1333,13 +1333,15 @@
       }
        // V31 - Measurement Context Enable / Disable
 
+// V31 - Measurement Context Layout
+
 if(!lab && context){
 
-    const k=healthMeasureKey(name.value);
+    const show=healthMeasureKey(name.value)==='glucose';
 
-    const allowed=k==='glucose'
-    ? ['Fasting','Post Meal','Random']
-    : [];
+    const allowed=show
+        ? ['Fasting','Post Meal','Random']
+        : [];
 
     const previous=nameChanged?'':context.value;
 
@@ -1352,7 +1354,7 @@ if(!lab && context){
         items.map(v=>v==='Post Meal'
             ? {memberId:v,name:'Post Meal (2 hours)'}
             : v),
-        allowed.length?'Optional':'Not Applicable',
+        'Optional',
         previous
     );
 
@@ -1364,8 +1366,11 @@ if(!lab && context){
     }
 
     context.value=previous;
+    context.disabled=!show;
 
-    context.disabled=allowed.length===0;
+    context.parentElement.hidden=!show;
+
+    name.parentElement.classList.toggle('wide',!show);
 
 }
       const priorUnit=healthV28UnitValue(block,prefix+'unit'),prevChoice=unit.value;
