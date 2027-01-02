@@ -1220,36 +1220,64 @@
     custom.addEventListener('change',()=>{if(value.value)value.value='';onChange?.();});
   }
   function healthV28MeasurementMarkup(prefix,cfg,data){
-    const isLab=cfg.key==='testResults',name=data[isLab?'name':'measurement']||'',nameId=prefix+(isLab?'name':'measurement');
-    const choices=isLab?healthV28TestUnits(name):healthV28MeasureUnits(name);
-    const title=isLab?healthEntryLookupField(nameId,'Test Name',name,'test'):select(nameId,'Measurement',HEALTH_MEASURE_CHOICES.concat(name&&!HEALTH_MEASURE_CHOICES.includes(name)?[name]:[]),name,'Select Measurement');
-    return title+
 
-    (isLab?'':select(
+    const isLab=cfg.key==='testResults';
+
+    const name=data[isLab?'name':'measurement']||'';
+
+    const nameId=prefix+(isLab?'name':'measurement');
+
+    const choices=isLab
+        ? healthV28TestUnits(name)
+        : healthV28MeasureUnits(name);
+
+    const title=isLab
+        ? healthEntryLookupField(
+            nameId,'Test Name',name,'test'
+          )
+        : select(
+            nameId,
+            'Measurement',
+            HEALTH_MEASURE_CHOICES.concat(
+                name&&!HEALTH_MEASURE_CHOICES.includes(name)
+                    ? [name]:[]
+            ),
+            name,
+            'Select Measurement'
+          );
+
+    const contextMarkup=isLab?'':select(
         prefix+'context',
         'Measurement Context',
         cfg.fields.find(d=>d.key==='context')
-        .choices.map(v=>v==='Post Meal'
-            ? {memberId:v,name:'Post Meal (2 hours)'}
-            : v),
+            .choices.map(v=>v==='Post Meal'
+                ? {memberId:v,name:'Post Meal (2 hours)'}
+                : v),
         data.context||'',
         'Optional'
-    ))+
+    );
 
-    healthV28UnitMarkup(
-        prefix+'value',
-        prefix+'unit',
-        isLab?'Result':'Value',
-        data.value||'',
-        data.unit||'',
-        choices
-    )+
+    const firstRow=isLab
+        ? title
+        : '<div class="ofa-health-measure-pair wide">'+
+          title+contextMarkup+'</div>';
 
-    healthV28ReferenceMarkup(prefix,data,isLab)+
+    return firstRow+
 
-    field(prefix+'remarks','Notes',
-        data.remarks||'','text',false,true);
-  }
+        healthV28UnitMarkup(
+            prefix+'value',
+            prefix+'unit',
+            isLab?'Result':'Value',
+            data.value||'',
+            data.unit||'',
+            choices
+        )+
+
+        healthV28ReferenceMarkup(prefix,data,isLab)+
+
+        field(prefix+'remarks','Notes',
+            data.remarks||'','text',false,true);
+}
   // V30: strictly identified blood-test examples, matched to the selected unit.
   // Sources: medlineplus.gov/ency/article/003642.htm (CBC), /003647.htm (platelets),
   // /003468.htm (CMP), /003687.htm (T3), /003705.htm (B12),
