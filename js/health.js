@@ -1697,10 +1697,119 @@ if(!lab && context){
   function healthV26FileMarkup(id,title){
     return '<div class="ofa-health-field wide ofa-health-v26-file"><label>'+esc(title)+'</label><div class="ofa-health-file-picker ofa-health-profile-picker"><button type="button" id="'+id+'Choose" class="ofa-health-choose-files">Choose File</button><div id="'+id+'Slots" class="ofa-health-profile-slots"></div></div><input id="'+id+'Input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><small id="'+id+'Count">0 files selected</small></div>';
   }
-  function healthV26RowFields(cfg){
-    const keys=cfg.key==='medicines'?['name','condition','dosage','medicineChange','medicineStatus','startDate','endDate']:cfg.key==='testResults'?['name','value','unit','reference','remarks','referenceSource']:['measurement','value','unit','context','reference','remarks','referenceSource'];
-    return keys.map(k=>cfg.fields.find(f=>f.key===k)).filter(Boolean);
-  }
+ function healthV26RowFields(cfg){
+
+    const keys=cfg.key==='medicines'
+        ? ['name','condition','dosage',
+           'medicineChange','startDate','endDate']
+
+        : cfg.key==='testResults'
+        ? ['name','value','unit','reference',
+           'remarks','referenceSource']
+
+        : ['measurement','value','unit','context',
+           'reference','remarks','referenceSource'];
+
+    return keys.map(k=>cfg.fields.find(f=>f.key===k))
+        .filter(Boolean);
+}
+
+
+function healthMedicineActionSpec(data={}){
+
+    const items=[
+
+        {
+            memberId:'First Medicine',
+            name:'First Medicine',
+            change:'First Medicine',
+            status:'New'
+        },
+
+        {
+            memberId:'In Addition To',
+            name:'In Addition To',
+            change:'In Addition To',
+            status:'New'
+        },
+
+        {
+            memberId:'Replacement',
+            name:'Replacement',
+            change:'Replacement',
+            status:'New'
+        },
+
+        {
+            memberId:'Continue',
+            name:'Continue',
+            change:'Continue',
+            status:'Continue'
+        },
+
+        {
+            memberId:'Stop',
+            name:'Stopped',
+            change:'Stop',
+            status:'Stopped'
+        },
+
+        {
+            memberId:'Completed',
+            name:'Completed',
+            change:'',
+            status:'Completed'
+        }
+
+    ];
+
+    const change=String(data.medicineChange||'');
+    const status=String(data.medicineStatus||'');
+
+    let selected=items.find(
+        x=>x.change===change&&x.status===status
+    )?.memberId||'';
+
+    if(!selected&&(change||status)){
+
+        selected='__RECORDED__';
+
+        items.push({
+            memberId:selected,
+            name:(change||status)+' (Recorded)',
+            change,
+            status
+        });
+
+    }
+
+    return {items,selected};
+
+}
+
+
+function healthMedicineActionMarkup(prefix,data){
+
+    const spec=healthMedicineActionSpec(data);
+
+    const hidden=
+        '<input type="hidden" style="display:none!important" id="'+
+        prefix+'medicineChange" value="'+
+        esc(data.medicineChange||'')+'">'+
+
+        '<input type="hidden" style="display:none!important" id="'+
+        prefix+'medicineStatus" value="'+
+        esc(data.medicineStatus||'')+'">';
+
+    return select(
+        prefix+'medicineAction',
+        'Medicine Status / Change',
+        spec.items,
+        spec.selected,
+        'Select'
+    ).replace('</div>',hidden+'</div>');
+
+}
   function healthV26DetailsMarkup(type,data,r){
     const df=(key,label,kind='text',wide=false)=>field('healthDetail_'+key,label,data[key]||'',kind,false,wide);
     if(type==='Doctor Consultation')return '<div class="ofa-health-v26-block"><div class="ofa-health-grid">'+
@@ -1824,8 +1933,40 @@ if(!lab && context){
         if(list.children.length>=20){status(root,'Maximum 20 rows.','error');return;}
         const n=++rowId,block=document.createElement('div');block.dataset.v26row=String(n);block.className='ofa-health-v26-row';
         const prefix='v26row'+n+'_';
-        const fields=cfg.key==='medicines'?healthV26RowFields(cfg).map(d=>d.key==='condition'?healthConditionSelectMarkup(prefix+'condition',d.label,data.condition||''):d.key==='dosage'?healthEntryLookupField(prefix+'dosage',d.label,data.dosage||'','dosage'):dynamicField({...d,required:false},prefix+d.key,data[d.key]||'')).join(''):healthV28MeasurementMarkup(prefix,cfg,data);
-        const replacement=cfg.key==='medicines'?'<div class="ofa-health-field wide ofa-health-v27-replacement" hidden><label>Medicines to Replace</label>'+button(prefix+'chooseReplacement','Select Medicines to Replace')+'<small data-v27-replacement-names></small></div>':'';
+const fields=cfg.key==='medicines'
+
+    ? healthV26RowFields(cfg).map(d=>{
+
+        if(d.key==='condition')
+            return healthConditionSelectMarkup(
+                prefix+'condition',
+                d.label,
+                data.condition||''
+            );
+
+        if(d.key==='dosage')
+            return healthEntryLookupField(
+                prefix+'dosage',
+                d.label,
+                data.dosage||'',
+                'dosage'
+            );
+
+        if(d.key==='medicineChange')
+            return healthMedicineActionMarkup(
+                prefix,data
+            );
+
+        return dynamicField(
+            {...d,required:false},
+            prefix+d.key,
+            data[d.key]||''
+        );
+
+    }).join('')
+
+    : healthV28MeasurementMarkup(prefix,cfg,data);    
+         const replacement=cfg.key==='medicines'?'<div class="ofa-health-field wide ofa-health-v27-replacement" hidden><label>Medicines to Replace</label>'+button(prefix+'chooseReplacement','Select Medicines to Replace')+'<small data-v27-replacement-names></small></div>':'';
         block._v27Replaces=Array.isArray(data.replaces)?data.replaces.slice():[];
         block.innerHTML='<div class="ofa-health-detail-head"><strong'+(cfg.key==='testResults'?' style="color:#18864b"':'')+'>'+esc(cfg.label)+'</strong><button type="button" class="ofa-health-remove">Remove</button></div><div class="ofa-health-grid">'+fields+replacement+'</div>';
         block.querySelector('button').onclick=()=>{if(!busy){block.remove();refreshEntryLookups();}};list.appendChild(block);syncHealthDates(block);healthBindConditionSelect(root,ctx);refreshEntryLookups();
@@ -1839,14 +1980,56 @@ if(!lab && context){
         details.querySelectorAll('[data-v26row]').forEach(block=>{block._v27Replaces=[];medicineChangeLabel(block);});
       }
       function bindMedicineChange(block,prefix){
-        const change=block.querySelector('#'+prefix+'medicineChange'),state=block.querySelector('#'+prefix+'medicineStatus'),cond=block.querySelector('#'+prefix+'condition'),wrap=block.querySelector('.ofa-health-v27-replacement'),choose=block.querySelector('#'+prefix+'chooseReplacement');
-        const sync=()=>{
-          wrap.hidden=change.value!=='Replacement';state.disabled=!!change.value;
-          if(change.value)state.value=change.value==='Stop'?'Stopped':change.value==='Continue'?'Continue':'New';
-          if(wrap.hidden)block._v27Replaces=[];
-          medicineChangeLabel(block);
-        };
-        change.onchange=()=>{block._v27Replaces=[];sync();};
+
+    const change=block.querySelector('#'+prefix+'medicineChange'),
+
+          state=block.querySelector('#'+prefix+'medicineStatus'),
+
+          action=block.querySelector('#'+prefix+'medicineAction'),
+
+          cond=block.querySelector('#'+prefix+'condition'),
+
+          wrap=block.querySelector('.ofa-health-v27-replacement'),
+
+          choose=block.querySelector('#'+prefix+'chooseReplacement');
+
+
+    const choices=healthMedicineActionSpec({
+
+        medicineChange:change.value,
+
+        medicineStatus:state.value
+
+    }).items;
+
+
+    const sync=()=>{
+
+        wrap.hidden=change.value!=='Replacement';
+
+        if(wrap.hidden)
+            block._v27Replaces=[];
+
+        medicineChangeLabel(block);
+
+    };
+
+
+    action.onchange=()=>{
+
+        const item=choices.find(
+            x=>x.memberId===action.value
+        );
+
+        change.value=item?.change||'';
+
+        state.value=item?.status||'';
+
+        block._v27Replaces=[];
+
+        sync();
+
+    };
         // Preserve the condition picker, and invalidate a replacement selected for a different condition.
         cond.addEventListener('change',()=>{if(cond.value!=='__ADD_CONDITION__'){block._v27Replaces=[];medicineChangeLabel(block);}});
         choose.onclick=async()=>{
