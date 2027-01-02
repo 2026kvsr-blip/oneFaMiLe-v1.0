@@ -558,3 +558,63 @@
     max-width: 100% !important;
     padding: 4px 9px !important;
 }
+/* =========================================
+   HEALTH - MEASUREMENT PARTITION BOX
+   ========================================= */
+
+.ofa-health .ofa-health-measure-pair {
+
+    grid-column: 1 / -1;
+
+    display: flex;
+
+    width: 100%;
+
+    gap: 0;
+
+    align-items: flex-end;
+
+    min-width: 0;
+}
+
+
+.ofa-health .ofa-health-measure-pair > .ofa-health-field {
+
+    flex: 1 1 0;
+
+    min-width: 0;
+}
+
+
+.ofa-health .ofa-health-measure-pair > .ofa-health-field[hidden] {
+
+    display: none !important;
+}
+
+
+/* LEFT PARTITION */
+
+.ofa-health .ofa-health-measure-pair > .ofa-health-field:first-child:not(.wide) > select {
+
+    border-radius: 8px 0 0 8px;
+
+    border-right: 0;
+}
+
+
+/* RIGHT PARTITION */
+
+.ofa-health .ofa-health-measure-pair > .ofa-health-field:nth-child(2) > select {
+
+    border-radius: 0 8px 8px 0;
+
+    border-left: 1px solid #9bb9d4;
+}
+
+
+/* CONTEXT LABEL */
+
+.ofa-health .ofa-health-measure-pair > .ofa-health-field:nth-child(2) > label {
+
+    padding-left: 8px;
+}
