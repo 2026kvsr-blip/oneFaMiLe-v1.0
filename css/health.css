@@ -529,3 +529,32 @@
 .ofa-health .ofa-health-v28-value-unit input,.ofa-health .ofa-health-v28-value-unit select{font-family:inherit!important;font-size:16px!important}
 .ofa-health .ofa-health-profile-picker .ofa-health-choose-files{display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;flex:0 0 auto!important;padding:0 7px!important;margin:0!important;border:1px solid #9bb9d4!important;border-radius:8px!important;background:#eaf4ff!important;color:#2477c8!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer}
 .ofa-health .ofa-health-profile-picker .ofa-health-choose-files:disabled{opacity:.55;cursor:default}
+/* =========================================
+   HEALTH V30 - FULL WIDTH REFERENCE MESSAGE
+   ========================================= */
+
+.ofa-health .ofa-health-grid > .ofa-health-v28-reference-hint.wide {
+    grid-column: 1 / -1 !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    margin-top: -2px;
+    font-size: 11px;
+    line-height: 1.3;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.ofa-health .ofa-health-grid > .ofa-health-v28-reference-hint.wide:empty {
+    display: none !important;
+}
+
+.ofa-health .ofa-health-grid > .ofa-health-reference-profile.wide {
+    grid-column: 1 / -1 !important;
+    justify-self: start;
+    width: auto !important;
+    max-width: 100% !important;
+    padding: 4px 9px !important;
+}
