@@ -859,9 +859,18 @@
     const head=healthLockedMember('healthMember',selected)+
       select('healthType','Record Type',profile?['Health Profile']:TYPES,r.recordType,'Select Type',true,profile||!!r.version)+
       field('healthDate','Record Date',r.recordDate,'date',true);
-    if(profile)return '<form id="ofaHealthForm" autocomplete="off"><div class="ofa-health-grid">'+head+
-      field('healthTime','Record Time',r.recordTime,'time')+field('healthDescription','Description',r.description,'textarea',false,true)+
-      '<div id="healthDetails" class="wide"></div>'+attachments+'</div></form>';
+   if(profile)return '<form id="ofaHealthForm" autocomplete="off"><div class="ofa-health-grid">'+head+
+
+    field('healthTime','Record Time',r.recordTime,'time')+
+
+    '<div id="healthDetails" class="wide"></div>'+
+
+    attachments+
+
+    field('healthDescription','Description',
+        r.description,'textarea',false,true)+
+
+    '</div></form>';
     return '<form id="ofaHealthForm" class="ofa-health-simple-entry" autocomplete="off"><div class="ofa-health-grid">'+head+
       select('healthPrivacy','Privacy',['Normal','Sensitive'],r.privacy,null,false)+
       '<div id="healthDetails" class="wide"></div>'+attachments+
@@ -885,11 +894,49 @@
     'Vaccination':['vaccine','dose','nextDose'],
     'Others':['title','remarks']
   });
-  function healthEntryFields(type){
+ function healthEntryFields(type){
+
     const fields=SCHEMA[type]?.fields||[];
+
+    if(type==='Health Profile'){
+
+        const order=[
+            'bloodGroup',
+            'dob',
+            'height',
+            'heightUnit',
+            'weight',
+            'weightUnit',
+            'familyDoctor',
+            'conditions',
+            'medicines',
+            'surgeries',
+            'allergies',
+            'insurance'
+        ];
+
+        return {
+            core:order
+                .map(k=>fields.find(f=>f.key===k))
+                .filter(Boolean)
+                .map(f=>({...f,wide:false})),
+            more:[]
+        };
+
+    }
+
     const keys=HEALTH_ENTRY_PRIMARY[type];
-    return {core:keys?fields.filter(f=>keys.includes(f.key)):fields,more:keys?fields.filter(f=>!keys.includes(f.key)):[]};
-  }
+
+    return {
+        core:keys
+            ? fields.filter(f=>keys.includes(f.key))
+            : fields,
+
+        more:keys
+            ? fields.filter(f=>!keys.includes(f.key))
+            : []
+    };
+}
   function healthEntryRowFields(cfg){
     let order;
     if(cfg.key==='medicines')order=['name','strength','dosage','medicineStatus','startDate','endDate'];
